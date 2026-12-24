@@ -31,6 +31,10 @@ export function confirmFacts(facts: ClaimFacts, paths: readonly string[]): Claim
 /** Stores a corrected value, or returns null when the claim would no longer make sense. */
 export function editFact(facts: ClaimFacts, path: string, value: unknown): ClaimFacts | null {
   const next = change(facts, path, (fact) => {
+    // A clause that says something else must not be quoted as support for the user's own answer.
+    if (path.startsWith('policy.') && JSON.stringify(value) !== JSON.stringify(fact.value)) {
+      fact.source = null;
+    }
     fact.value = value;
     fact.status = 'edited';
   });

@@ -51,7 +51,8 @@ export const deductionResultSchema = z
     needsProofMinor: minorAmountSchema,
     explanation: z.string().min(1),
     proofRequest: proofRequestSchema.nullable(),
-    clause: factSourceSchema.nullable(),
+    /** Every policy clause the result rests on, in the order the bill lines used them. */
+    clauses: z.array(factSourceSchema),
     rules: z.array(ruleUseSchema),
     steps: z.array(calculationStepSchema).min(1),
   })
@@ -64,6 +65,8 @@ export const deductionResultSchema = z
 export const claimFindingSchema = z.strictObject({
   ruleId: ruleIdSchema,
   ruleVersion: z.int().positive(),
+  /** The rule's status on the claim's own date. */
+  status: ruleStatusSchema,
   check: z.enum(['missing-documents', 'non-disclosure', 'no-policy-clause', 'committee-approval']),
   outcome: z.enum(['questionable', 'needs-proof', 'question-for-insurer']),
   explanation: z.string().min(1),

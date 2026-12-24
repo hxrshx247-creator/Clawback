@@ -223,7 +223,8 @@ legend {
 }
 
 input:not([type='checkbox']),
-select {
+select,
+textarea {
   width: 100%;
   min-height: 2.6rem;
   padding: 0.4rem 0.6rem;
@@ -404,4 +405,182 @@ fieldset {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+textarea {
+  max-width: 48rem;
+  padding: 1rem;
+  line-height: 1.6;
+}
+
+/* Results: an icon and a word carry the meaning. Colour only repeats it. */
+.verdict {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.verdict-valid {
+  color: var(--brand);
+}
+
+.verdict-questionable {
+  color: var(--alarm);
+}
+
+.verdict-needs-proof,
+.verdict-question-for-insurer {
+  color: #6b4e00;
+}
+
+.split {
+  display: flex;
+  gap: 3px;
+  height: 0.9rem;
+  margin: 1.25rem 0 0;
+}
+
+.split span {
+  flex-basis: 0;
+  min-width: 4px;
+}
+
+.split-valid {
+  background: var(--brand);
+}
+
+.split-questionable {
+  background: var(--alarm);
+}
+
+.split-needs-proof {
+  background: #b98a10;
+}
+
+.amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.result {
+  border-top: 1px solid var(--line);
+}
+
+.result:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.result summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  align-items: baseline;
+  padding: 1rem 0;
+  cursor: pointer;
+}
+
+.result summary::before {
+  content: '+';
+  width: 0.8rem;
+  font-weight: 700;
+}
+
+.result[open] summary::before {
+  content: '−';
+}
+
+.result-name {
+  flex: 1 1 14rem;
+  font-weight: 600;
+}
+
+.result-body {
+  padding: 0 0 1.5rem;
+}
+
+.result-body h3 {
+  margin: 1.5rem 0 0.5rem;
+}
+
+.steps {
+  max-width: 46rem;
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+.steps li {
+  padding: 0.35rem 0;
+}
+
+.steps li .amount {
+  float: right;
+  margin-left: 1rem;
+}
+
+.steps li::after {
+  content: '';
+  display: block;
+  clear: both;
+}
+
+.passport {
+  max-width: 46rem;
+  margin: 0.75rem 0 0;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  background: var(--tint);
+}
+
+.passport h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.passport dl {
+  margin: 0.75rem 0 0;
+}
+
+.passport dl > div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+}
+
+.passport dt {
+  color: var(--soft);
+}
+
+.passport dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 30rem) {
+  .passport dl > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  .screen-only,
+  header.site,
+  footer.site {
+    display: none;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  .letter-print {
+    font:
+      11pt/1.5 Georgia,
+      serif;
+    white-space: pre-wrap;
+  }
 }

@@ -1,6 +1,7 @@
 import { findRequiredFacts } from '@/engine';
 import {
   formatAmount,
+  formatDate,
   type BillLine,
   type ClaimFacts,
   type Currency,
@@ -249,12 +250,6 @@ export function listFactRows(facts: ClaimFacts): FactRow[] {
     fact: factAt(facts, path),
     ...textFor(facts, path),
   }));
-}
-
-export function formatDate(isoDate: string): string {
-  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(
-    new Date(`${isoDate}T00:00:00Z`),
-  );
 }
 
 /** The value in words, for reading. */

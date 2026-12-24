@@ -181,7 +181,7 @@ describe('F4 room and ratio', () => {
 
   it('shows the clause and numbered steps behind a result', () => {
     const result = check('exempt', () => undefined);
-    expect(result.clause).toMatchObject({ document: 'policy', page: 2, clause: '4.3' });
+    expect(result.clauses).toMatchObject([{ document: 'policy', page: 2, clause: '4.3' }]);
     expect(result.steps.at(-1)).toEqual({ text: 'Amount to dispute', amountMinor: 3000000 });
   });
 });

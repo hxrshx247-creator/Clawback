@@ -1,6 +1,6 @@
 {
   "id": "india",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "India",
   "country": "IN",
   "fictional": false,
@@ -332,6 +332,7 @@
     "subject": "Request to review claim {{claimNumber}} under policy {{policyNumber}}",
     "opening": "I am writing about your decision dated {{decisionDate}} on claim {{claimNumber}} under policy {{policyNumber}}. I ask you to review the points below.",
     "policyDeduction": "{{itemDescriptions}}: billed {{billedAmount}}, paid {{paidAmount}}. Clause {{clause}} of my policy says: \"{{clauseQuote}}\" On that wording the payable amount appears to be {{payableAmount}}, which is {{disputedAmount}} more than you paid.",
+    "plainDeduction": "{{itemDescriptions}}: billed {{billedAmount}}, paid {{paidAmount}}. Under the terms of my policy the payable amount appears to be {{payableAmount}}, which is {{disputedAmount}} more than you paid.",
     "ruleDeduction": "{{itemDescriptions}}: billed {{billedAmount}}, paid {{paidAmount}}. This cut appears to conflict with {{ruleCitation}}. The payable amount appears to be {{payableAmount}}, which is {{disputedAmount}} more than you paid.",
     "findings": {
       "missing-documents": "The claim was rejected for missing documents that the hospital holds. {{ruleCitation}} says insurers and administrators collect the required documents from the hospital. Please obtain them from the hospital and review the claim.",

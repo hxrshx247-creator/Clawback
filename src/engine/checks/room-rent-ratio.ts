@@ -66,10 +66,10 @@ function linkedPayable(
   { facts, bans, banUses }: Context,
 ): LinePayable | Stop {
   const treatment = facts.policy.ratioTreatments[category];
-  const full = (reason: string): LinePayable => ({
+  const full = (reason: string, clause = treatment.source): LinePayable => ({
     payableMinor: line.billedMinor,
     step: `${line.description}: ${reason}, so payable in full`,
-    clause: treatment.source,
+    clause,
   });
   if (treatment.value === 'exempt') return full('your policy exempts it from the ratio');
 
@@ -84,7 +84,8 @@ function linkedPayable(
   const limit = facts.policy.roomLimitPerDayMinor.value;
   // With a room inside the limit the ratio is never reached, whatever the policy says about it.
   if (rate !== null && limit !== null && rate <= limit) {
-    return full('the room was within the limit, so no ratio applies');
+    const { source } = facts.policy.roomLimitPerDayMinor;
+    return full('the room was within the limit, so no ratio applies', source);
   }
   if (treatment.value !== 'included') {
     for (const ban of covering) banUses.set(ban.ruleId, toRuleUse(ban, false));
@@ -168,7 +169,7 @@ export function checkRoomRentRatio(
     needsProofMinor: deductedMinor,
     explanation,
     proofRequest: request,
-    clause,
+    clauses: clause ? [clause] : [],
     rules: [...(ratioRule ? [toRuleUse(ratioRule, false)] : []), ...banUses.values()],
     steps: [{ text: 'Amount that needs proof', amountMinor: deductedMinor }],
   });
@@ -184,13 +185,19 @@ export function checkRoomRentRatio(
   const context: Context = { facts, banUses, bans: rulesOfType(pack, facts, 'ratio-ban') };
   const steps: CalculationStep[] = [];
   const amounts: MinorAmount[] = [];
-  let clause: FactSource | null = null;
+  const clauses: FactSource[] = [];
   for (const line of lines.filter((item) => item !== null)) {
     const outcome = linePayable(line, context);
     if ('request' in outcome) return needsProof(outcome);
     amounts.push(outcome.payableMinor);
     steps.push({ text: outcome.step, amountMinor: outcome.payableMinor });
-    clause ??= outcome.clause;
+    const { clause } = outcome;
+    if (
+      clause &&
+      !clauses.some(({ page, quote }) => page === clause.page && quote === clause.quote)
+    ) {
+      clauses.push(clause);
+    }
   }
 
   const payableMinor = sumMinor(amounts);
@@ -217,7 +224,7 @@ export function checkRoomRentRatio(
     needsProofMinor: 0,
     explanation,
     proofRequest: null,
-    clause,
+    clauses,
     rules: [toRuleUse(ratioRule, true), ...banUses.values()],
     steps,
   };

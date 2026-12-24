@@ -27,7 +27,8 @@ export function findClaimIssues(facts: ClaimFacts, pack: CountryPack): ClaimFind
       const opinion = check(facts, rule.config);
       const finding = opinion && withinRuleDates(opinion, rule);
       if (!finding) return [];
-      return [{ ruleId: rule.ruleId, ruleVersion: rule.version.version, check: type, ...finding }];
+      const { ruleId, version, status } = rule;
+      return [{ ruleId, ruleVersion: version.version, status, check: type, ...finding }];
     });
   return [
     ...run('missing-documents', checkMissingDocuments),

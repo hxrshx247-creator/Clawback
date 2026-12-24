@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST as check } from '@/app/api/check/route';
 import { GET as demo } from '@/app/api/demos/[id]/route';
+import { POST as letter } from '@/app/api/letter/route';
 import { GET as packs } from '@/app/api/packs/route';
 import { POST as read } from '@/app/api/read/route';
 import * as live from '@/app/_server/live-reading';
@@ -223,4 +224,38 @@ it('hides what went wrong inside, and never sends a stack trace', async () => {
   const response = await read(uploadRequest(demoFiles('d1')));
   expect(response.status).toBe(500);
   expect(JSON.stringify(await errorOf(response))).not.toMatch(/secret|at /);
+});
+
+describe('POST /api/letter', () => {
+  const details = { userName: '', policyNumber: '', claimNumber: '' };
+  const send = (body: unknown) => letter(checkRequest(body));
+
+  it('writes the letter from a fresh check', async () => {
+    const response = await send({ facts: readFacts('d1'), packId: 'india', details });
+    expect(response.status).toBe(200);
+    expect(((await response.json()) as { text: string }).text).toContain('₹30,000 more');
+  });
+
+  it('refuses a request that brings its own report or amount', async () => {
+    const body = { facts: readFacts('d1'), packId: 'india', details, report: {} };
+    expect((await send(body)).status).toBe(400);
+  });
+
+  it('answers 409 when there is nothing to dispute', async () => {
+    const response = await send({ facts: readFacts('d2'), packId: 'india', details });
+    expect(response.status).toBe(409);
+    expect((await errorOf(response)).code).toBe('nothing-to-dispute');
+  });
+
+  it('answers 422 for facts that are not confirmed', async () => {
+    const facts = readFacts('d1');
+    facts.bill.totalMinor.status = 'extracted';
+    expect((await send({ facts, packId: 'india', details })).status).toBe(422);
+  });
+
+  it('logs no name, amount or claim number', async () => {
+    const named = { userName: 'Meera Nair', policyNumber: 'P-1', claimNumber: 'C-9' };
+    await send({ facts: readFacts('d1'), packId: 'india', details: named });
+    expect(logged.join()).not.toMatch(/Meera|P-1|C-9|30,000/);
+  });
 });

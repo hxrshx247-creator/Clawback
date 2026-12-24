@@ -8,7 +8,7 @@ import {
   type TotalsDifference,
 } from './ready-to-check';
 
-export const engineVersion = '1.0.0';
+export const engineVersion = '1.1.0';
 
 export type CheckOutcome =
   | { ok: true; report: CheckReport }

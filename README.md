@@ -14,7 +14,7 @@ checks the math, and every rule shows its source, dates and status.
 | P0 Rules and setup            | Done, answers and rules accepted              |
 | P1 Checker                    | Built, matches D1 to D6                       |
 | P2 Reader and confirmation    | Built, not yet tried with the live AI service |
-| P3 Results and letter         | Not started                                   |
+| P3 Results and letter         | Built, not deployed. P2 must pass first       |
 | P4 Accounts and case tracking | Not started                                   |
 | P5 Controlled learning        | Not started                                   |
 | P6 Release                    | Not started                                   |
@@ -57,6 +57,18 @@ The model named in `src/reader/versions` keeps request data for 30 days.
 
 The demos use saved readings. **They were prepared by hand, not by the AI**, and the app says so.
 `npm run demos:pdf` redraws the demo PDFs.
+
+## Results and letter
+
+The results screen shows the check as it is and calculates nothing. Each cut opens to the quotes, the
+steps and the passport of every rule behind it.
+
+The letter is filled from a fixed template by code, not AI. The server runs the check again for every
+letter and refuses a request that brings its own amounts. A letter exists only when something is
+questionable. The user edits it, is warned if an amount changes, and must approve it before copying or
+printing. Clawback never sends it.
+
+`npm run build` and then `npm run e2e` run the browser tests in the Chrome on your computer.
 
 ## Changing a rule
 

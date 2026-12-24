@@ -42,6 +42,8 @@ export const letterTemplateSchema = z.strictObject({
   opening: templateTextSchema,
   /** Used for a deduction that conflicts with the policy's own wording. */
   policyDeduction: templateTextSchema,
+  /** Used when the user typed the policy facts, so there is no clause to quote. */
+  plainDeduction: templateTextSchema,
   /** Used for a deduction that conflicts with a verified rule in force. */
   ruleDeduction: templateTextSchema,
   findings: z.partialRecord(

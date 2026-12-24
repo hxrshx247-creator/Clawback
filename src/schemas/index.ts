@@ -7,3 +7,5 @@ export * from './check-report';
 export * from './case';
 export * from './amount-text';
 export * from './reading';
+export * from './date-text';
+export * from './letter';

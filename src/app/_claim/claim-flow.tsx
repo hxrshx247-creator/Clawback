@@ -4,24 +4,21 @@ import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import {
   checkReportSchema,
-  formatAmount,
+  letterSchema,
   readingSchema,
   sourceDocumentSchema,
   type ActionLogEntry,
   type CheckReport,
   type ClaimFacts,
-  type Currency,
+  type LetterDetails,
   type Reading,
 } from '@/schemas';
 import { ConfirmScreen } from './confirm-screen';
-import { blankFacts } from './fact-edit';
+import { blankFacts, logEntry } from './fact-edit';
+import { LetterScreen, type LetterWork } from './letter-screen';
+import type { PackChoice } from './pack-choice';
+import { ResultsScreen } from './results-screen';
 import { StartScreen, type DemoCard, type UploadFailure } from './start-screen';
-
-export interface PackChoice {
-  id: string;
-  name: string;
-  currency: Currency;
-}
 
 const demoSchema = z.object({
   packId: z.string(),
@@ -64,6 +61,8 @@ interface Work {
   preparedBy: 'by-hand' | 'live-reading' | null;
   log: ActionLogEntry[];
   report: CheckReport | null;
+  letter: LetterWork | null;
+  writing: boolean;
 }
 
 /** Start, check the facts, then see the outcome. Everything stays in this page until it is saved. */
@@ -73,7 +72,7 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: PackChoi
   const [failure, setFailure] = useState<UploadFailure | null>(null);
   const [checkError, setCheckError] = useState<string | null>(null);
   const main = useRef<HTMLElement>(null);
-  const stage = work === null ? 'start' : work.report ? 'done' : 'confirm';
+  const stage = !work ? 'start' : !work.report ? 'confirm' : work.writing ? 'letter' : 'results';
   const shownStage = useRef(stage);
 
   useEffect(() => {
@@ -100,7 +99,16 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: PackChoi
               affectedIds: [],
             },
           ];
-    setWork({ reading, facts: reading.facts, packId, preparedBy, log, report: null });
+    setWork({
+      reading,
+      facts: reading.facts,
+      packId,
+      preparedBy,
+      log,
+      report: null,
+      letter: null,
+      writing: false,
+    });
   };
 
   const openDemo = async (id: string) => {
@@ -132,23 +140,50 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: PackChoi
       body: JSON.stringify({ facts: current.facts, packId: current.packId }),
     });
     setBusy(false);
-    if (answer.ok) setWork({ ...current, report: answer.value });
-    else setCheckError(answer.error.message);
+    if (answer.ok) {
+      const log = [...current.log, logEntry('check-run', [], new Date().toISOString())];
+      setWork({ ...current, report: answer.value, log });
+    } else setCheckError(answer.error.message);
+  };
+
+  const writeLetter = async (current: Work, details: LetterDetails) => {
+    setBusy(true);
+    setCheckError(null);
+    const answer = await call('/api/letter', letterSchema, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ facts: current.facts, packId: current.packId, details }),
+    });
+    setBusy(false);
+    if (answer.ok) {
+      const { text } = answer.value;
+      setWork({ ...current, letter: { details, original: text, text, approved: false } });
+    } else setCheckError(answer.error.message);
+  };
+
+  const back = (current: Work) => {
+    setCheckError(null);
+    if (current.writing) setWork({ ...current, writing: false });
+    else if (current.report) setWork({ ...current, report: null });
+    else setWork(null);
   };
 
   return (
     <main ref={main}>
       {work && (
-        <div className="bar">
+        <div className="bar screen-only">
           <button
             type="button"
             className="quiet"
             onClick={() => {
-              if (work.report) setWork({ ...work, report: null });
-              else setWork(null);
+              back(work);
             }}
           >
-            {work.report ? '← Back to the facts' : '← Start again'}
+            {work.writing
+              ? '← Back to the results'
+              : work.report
+                ? '← Back to the facts'
+                : '← Start again'}
           </button>
           {work.reading.origin === 'saved' && (
             <p className="tag">
@@ -187,7 +222,8 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: PackChoi
             currency={pack.currency}
             busy={busy}
             onChange={(facts, entry) => {
-              setWork({ ...work, facts, log: entry ? [...work.log, entry] : work.log });
+              const log = entry ? [...work.log, entry] : work.log;
+              setWork({ ...work, facts, log, letter: null });
             }}
             onCheck={() => void check(work)}
           />
@@ -198,37 +234,42 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: PackChoi
           )}
         </>
       )}
-      {work?.report && <Outcome report={work.report} currency={pack.currency} />}
-    </main>
-  );
-}
-
-/** A short summary. The full results screen replaces it in phase P3. */
-function Outcome({ report, currency }: { report: CheckReport; currency: Currency }) {
-  const { totals, findings } = report;
-  return (
-    <>
-      <h1 tabIndex={-1}>The check is done</h1>
-      {totals ? (
-        <dl className="totals">
-          {(
-            [
-              ['✓ Valid cuts', totals.validMinor],
-              ['! Cuts to question', totals.questionableMinor],
-              ['? Cuts that need proof', totals.needsProofMinor],
-            ] as const
-          ).map(([label, minor]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{formatAmount(minor, currency)}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : (
-        <p>No amount was calculated, because the insurer’s decision covers the whole claim.</p>
+      {work?.report && !work.writing && (
+        <ResultsScreen
+          report={work.report}
+          facts={work.facts}
+          pack={pack}
+          onLetter={() => {
+            setWork({ ...work, writing: true });
+          }}
+        />
       )}
-      {findings.length > 0 && <p>Points about the whole claim: {findings.length}.</p>}
-      <p>The line-by-line results and the letter come next in the build.</p>
-    </>
+      {work?.report && work.writing && (
+        <LetterScreen
+          letter={work.letter}
+          currency={pack.currency}
+          busy={busy}
+          error={checkError}
+          onCreate={(details) => void writeLetter(work, details)}
+          onEdit={(text) => {
+            if (!work.letter) return;
+            const cleared = work.letter.approved
+              ? [logEntry('letter-approval-cleared', [], new Date().toISOString())]
+              : [];
+            const letter = { ...work.letter, text, approved: false };
+            setWork({ ...work, letter, log: [...work.log, ...cleared] });
+          }}
+          onApprove={() => {
+            if (!work.letter) return;
+            const entry = logEntry('letter-approved', [], new Date().toISOString());
+            setWork({
+              ...work,
+              letter: { ...work.letter, approved: true },
+              log: [...work.log, entry],
+            });
+          }}
+        />
+      )}
+    </main>
   );
 }
