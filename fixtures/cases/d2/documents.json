@@ -1,0 +1,12 @@
+{
+  "policy": [
+    "TARANGINI HEALTH INSURANCE (FICTIONAL COMPANY)\nFamily Care Policy\nFictional document for demonstration only\n\nPOLICY SCHEDULE\nPolicy number: THI-FC-204417\nInsured person: Meera Nair (fictional)\nPolicy period: 01 April 2026 to 31 March 2027\nSum insured: Rs. 5,00,000.00",
+    "SECTION 4: HOSPITAL EXPENSES\n\n4.1 Room rent is payable up to Rs. 5,000.00 per day.\n4.2 If the insured person occupies a room above the limit in clause 4.1, surgeon's fees, nursing charges and operation theatre charges are payable in the proportion that the limit bears to the actual room rent.\n4.3 The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.\n\nSECTION 9: COMPLAINTS\n\n9.1 Complaints may be sent to the grievance officer at the address in the schedule."
+  ],
+  "bill": [
+    "VASANTHA GROVE HOSPITAL (FICTIONAL)\nFinal hospital bill\nFictional document for demonstration only\n\nPatient: Meera Nair (fictional)\nAdmitted: 10 August 2026\nDischarged: 14 August 2026\n\nItem    Amount (Rs.)\nRoom rent, 4 days at Rs. 8,000.00 per day    32,000.00\nSurgeon's fees    70,000.00\nNursing charges    20,000.00\nOperation theatre charges    30,000.00\nMedicines and consumables    30,000.00\nImplants and medical devices    35,000.00\nDiagnostic tests    15,000.00\nTotal billed    2,32,000.00"
+  ],
+  "insurer-letter": [
+    "TARANGINI HEALTH INSURANCE (FICTIONAL COMPANY)\nClaim settlement letter\nFictional document for demonstration only\n\nClaim number: CLM-2026-007715\nPolicy number: THI-FC-204417\nDate of decision: 07 September 2026\nDate of admission: 10 August 2026\n\nItem    Billed    Paid    Deducted    Reason\nRoom, 4 days    32,000.00    20,000.00    12,000.00    Room rent above the limit, room rent ratio applied, clause 4.1\nSurgeon, nursing and theatre    1,20,000.00    75,000.00    45,000.00    Room rent ratio 62.5% applied, clause 4.2\nMedicines, implants and tests    80,000.00    80,000.00    0.00    Paid in full\n\nTotal billed: Rs. 2,32,000.00\nTotal paid: Rs. 1,75,000.00\nTotal deducted: Rs. 57,000.00"
+  ]
+}

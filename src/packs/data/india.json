@@ -1,0 +1,318 @@
+{
+  "id": "india",
+  "version": "1.0.0",
+  "name": "India",
+  "country": "IN",
+  "fictional": false,
+  "currency": {
+    "code": "INR",
+    "symbol": "₹",
+    "minorDigits": 2,
+    "grouping": "indian"
+  },
+  "rules": [
+    {
+      "id": "IN-ROOM-RATIO-01",
+      "country": "IN",
+      "versions": [
+        {
+          "version": 1,
+          "title": "Room-rent ratio, as worded in your policy",
+          "change": "introduced",
+          "changeNote": "First version recorded in Clawback.",
+          "triggerDate": "policy-period-start",
+          "sourceType": "policy-wording",
+          "check": {
+            "type": "room-rent-ratio",
+            "toleranceMinor": 100
+          },
+          "verification": {
+            "verified": true,
+            "by": "Claude",
+            "checkedOn": "2026-12-24",
+            "note": "The source is the clause in your own policy that you confirmed. No outside rule is relied on."
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "id": "IN-RATIO-CIRCULAR-01",
+      "country": "IN",
+      "versions": [
+        {
+          "version": 1,
+          "title": "2020 circular limiting proportionate deductions",
+          "change": "introduced",
+          "changeNote": "First version recorded in Clawback.",
+          "triggerDate": "policy-period-start",
+          "sourceType": "copy",
+          "sourceUrl": "https://taxguru.in/?p=725992",
+          "citation": "IRDAI/HLT/REG/CIR/151/06/2020 dated 11 June 2020, paras 4 to 8",
+          "startDate": "2020-10-01",
+          "endDate": "2024-05-29",
+          "replacedBy": "2024 Master Circular on health insurance (IRDAI/HLT/CIR/PRO/84/5/2024)",
+          "check": {
+            "type": "ratio-ban",
+            "bannedCategories": ["icu", "medicines-consumables", "implants-devices", "diagnostics"]
+          },
+          "verification": {
+            "verified": false,
+            "by": "Claude",
+            "checkedOn": "2026-12-24",
+            "note": "Superseded: it is item 19 of Annexure-6 in IRDAI's own copy of the 2024 Master Circular. Its start dates were read only from an unofficial copy (new products from 1 October 2020, existing ones at renewal from 1 April 2021), and another summary words them differently. It is background only and never changes a result."
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "id": "IN-MISSING-DOCS-01",
+      "country": "IN",
+      "versions": [
+        {
+          "version": 1,
+          "title": "Insurers collect claim documents from the hospital",
+          "change": "introduced",
+          "changeNote": "First version recorded in Clawback.",
+          "triggerDate": "insurer-decision",
+          "sourceType": "official",
+          "sourceUrl": "https://irdai.gov.in/document-detail?documentId=4942918",
+          "citation": "IRDAI/HLT/CIR/PRO/84/5/2024, para 17(c)",
+          "startDate": "2024-05-29",
+          "endDate": null,
+          "replacedBy": null,
+          "check": {
+            "type": "missing-documents",
+            "hospitalHeld": ["bill", "discharge-summary", "test-report", "prescription"]
+          },
+          "verification": {
+            "verified": true,
+            "by": "Claude",
+            "checkedOn": "2026-12-24",
+            "note": "Para 17(c) says who collects the documents. It does not say that a claim can never be rejected for lack of them. The clause names no document types, so the list treated as hospital-held is Clawback's own reading."
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "id": "IN-NON-DISCLOSURE-01",
+      "country": "IN",
+      "versions": [
+        {
+          "version": 1,
+          "title": "Non-disclosure cannot be raised after 60 months of continuous cover",
+          "change": "introduced",
+          "changeNote": "First version recorded in Clawback.",
+          "triggerDate": "insurer-decision",
+          "sourceType": "official",
+          "sourceUrl": "https://irdai.gov.in/document-detail?documentId=4942918",
+          "citation": "IRDAI/HLT/CIR/PRO/84/5/2024, para 13",
+          "startDate": "2024-05-29",
+          "endDate": null,
+          "replacedBy": null,
+          "check": {
+            "type": "non-disclosure",
+            "coverMonths": 60
+          },
+          "verification": {
+            "verified": true,
+            "by": "Claude",
+            "checkedOn": "2026-12-24",
+            "note": "Established fraud is an exception. Credits from ported and migrated policies count towards the 60 months."
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "id": "IN-POLICY-CLAUSE-01",
+      "country": "IN",
+      "versions": [
+        {
+          "version": 1,
+          "title": "A rejection or cut must refer to specific policy terms",
+          "change": "introduced",
+          "changeNote": "First version recorded in Clawback.",
+          "triggerDate": "insurer-decision",
+          "sourceType": "official",
+          "sourceUrl": "https://irdai.gov.in/document-detail?documentId=4942918",
+          "citation": "IRDAI/HLT/CIR/PRO/84/5/2024, para 17(b)",
+          "startDate": "2024-05-29",
+          "endDate": null,
+          "replacedBy": null,
+          "check": {
+            "type": "no-policy-clause"
+          },
+          "verification": {
+            "verified": true,
+            "by": "Claude",
+            "checkedOn": "2026-12-24",
+            "note": "Applies when a claim is rejected or partly disallowed."
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "id": "IN-COMMITTEE-01",
+      "country": "IN",
+      "versions": [
+        {
+          "version": 1,
+          "title": "A rejection needs approval by the insurer's committee",
+          "change": "introduced",
+          "changeNote": "First version recorded in Clawback.",
+          "triggerDate": "insurer-decision",
+          "sourceType": "official",
+          "sourceUrl": "https://irdai.gov.in/document-detail?documentId=4942918",
+          "citation": "IRDAI/HLT/CIR/PRO/84/5/2024, para 17(a)",
+          "startDate": "2024-05-29",
+          "endDate": null,
+          "replacedBy": null,
+          "check": {
+            "type": "committee-approval"
+          },
+          "verification": {
+            "verified": true,
+            "by": "Claude",
+            "checkedOn": "2026-12-24",
+            "note": "The paragraph does not say that the letter must mention the approval, so Clawback only asks the insurer to confirm it."
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "id": "IN-REPLY-TARGET-01",
+      "country": "IN",
+      "versions": [
+        {
+          "version": 1,
+          "title": "Insurer's target for answering a complaint",
+          "change": "introduced",
+          "changeNote": "First version recorded in Clawback.",
+          "triggerDate": "complaint-sent",
+          "sourceType": "copy",
+          "sourceUrl": "https://www.caalley.com/irdai_mc/MC_Protection_of_Policyholders_interests_2024.pdf",
+          "citation": "IRDAI/PP&GR/CIR/MISC/117/9/2024 dated 5 September 2024",
+          "startDate": "2024-09-05",
+          "endDate": null,
+          "replacedBy": null,
+          "check": {
+            "type": "insurer-reply-target",
+            "after": {
+              "amount": 14,
+              "unit": "days"
+            }
+          },
+          "verification": {
+            "verified": false,
+            "by": "Claude",
+            "checkedOn": "2026-12-24",
+            "note": "The 14 days come from unofficial sources. The official circular has not been read yet, so this date is a guide only."
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "id": "IN-OMBUDSMAN-ROUTE-01",
+      "country": "IN",
+      "versions": [
+        {
+          "version": 1,
+          "title": "When the Insurance Ombudsman can take a complaint",
+          "change": "introduced",
+          "changeNote": "First version recorded in Clawback.",
+          "triggerDate": "complaint-sent",
+          "sourceType": "official",
+          "sourceUrl": "https://cioins.co.in/OmbudsmanRules2017",
+          "citation": "Insurance Ombudsman Rules 2017, rule 14(3) and 14(5), as updated on 9 November 2023",
+          "startDate": "2017-04-27",
+          "endDate": null,
+          "replacedBy": null,
+          "check": {
+            "type": "escalation-window",
+            "opensAfter": {
+              "amount": 1,
+              "unit": "months"
+            },
+            "closesAfter": {
+              "amount": 12,
+              "unit": "months"
+            }
+          },
+          "verification": {
+            "verified": true,
+            "by": "Claude",
+            "checkedOn": "2026-12-24",
+            "note": "The one-month wait is worded two ways: from the insurer receiving the complaint in rule 14(3)(a)(ii), and from sending it in rule 14(3)(b)(iii). Clawback counts from sending. The Ombudsman can excuse a late complaint, and cannot take one already before a court, consumer forum or arbitrator."
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "id": "IN-OMBUDSMAN-CAP-01",
+      "country": "IN",
+      "versions": [
+        {
+          "version": 1,
+          "title": "Highest amount the Insurance Ombudsman can award",
+          "change": "introduced",
+          "changeNote": "First version recorded in Clawback.",
+          "triggerDate": "complaint-sent",
+          "sourceType": "official",
+          "sourceUrl": "https://cioins.co.in/OmbudsmanRules2017",
+          "citation": "Insurance Ombudsman Rules 2017, rule 17(3), as amended by G.S.R. 828(E) dated 9 November 2023",
+          "startDate": "2023-11-09",
+          "endDate": null,
+          "replacedBy": null,
+          "check": {
+            "type": "escalation-cap",
+            "maximumAmountMinor": 500000000
+          },
+          "verification": {
+            "verified": true,
+            "by": "Claude",
+            "checkedOn": "2026-12-24",
+            "note": "The limit is ₹50 lakh, including relevant expenses."
+          },
+          "approval": null
+        }
+      ]
+    }
+  ],
+  "complaintSteps": [
+    {
+      "id": "insurer",
+      "title": "Write to the insurer",
+      "description": "Send your complaint to the insurer's grievance officer and keep proof of the date you sent it.",
+      "link": null
+    },
+    {
+      "id": "ombudsman",
+      "title": "Go to the Insurance Ombudsman",
+      "description": "If the insurer rejects the complaint, gives an unsatisfactory reply, or does not answer within one month, you can complain to the Insurance Ombudsman.",
+      "link": "https://cioins.co.in/"
+    }
+  ],
+  "escalationAuthority": "Insurance Ombudsman",
+  "letter": {
+    "subject": "Request to review claim {{claimNumber}} under policy {{policyNumber}}",
+    "opening": "I am writing about your decision dated {{decisionDate}} on claim {{claimNumber}} under policy {{policyNumber}}. I ask you to review the points below.",
+    "policyDeduction": "{{itemDescriptions}}: billed {{billedAmount}}, paid {{paidAmount}}. Clause {{clause}} of my policy says: \"{{clauseQuote}}\" On that wording the payable amount appears to be {{payableAmount}}, which is {{disputedAmount}} more than you paid.",
+    "ruleDeduction": "{{itemDescriptions}}: billed {{billedAmount}}, paid {{paidAmount}}. This cut appears to conflict with {{ruleCitation}}. The payable amount appears to be {{payableAmount}}, which is {{disputedAmount}} more than you paid.",
+    "findings": {
+      "missing-documents": "The claim was rejected for missing documents that the hospital holds. {{ruleCitation}} says insurers and administrators collect the required documents from the hospital. Please obtain them from the hospital and review the claim.",
+      "non-disclosure": "The claim was rejected for non-disclosure after 60 months of continuous cover. {{ruleCitation}} says a claim cannot be contested on that ground after 60 months, except for established fraud. Please review the rejection.",
+      "no-policy-clause": "Your letter does not name the policy term behind the decision. {{ruleCitation}} asks for a reference to the specific terms and conditions. Please send it."
+    },
+    "committeeQuestion": "Please also confirm whether the rejection was approved as described in {{ruleCitation}}, and on what date.",
+    "request": "Please review the decision, pay any amount found due, and send me a written reply with the policy terms you rely on.",
+    "closing": "Yours faithfully,\n{{userName}}",
+    "disclaimer": "Prepared with Clawback, which gives information, not legal or medical advice, and does not guarantee payment."
+  }
+}

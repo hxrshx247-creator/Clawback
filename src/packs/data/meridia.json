@@ -1,0 +1,205 @@
+{
+  "id": "meridia",
+  "version": "1.0.0",
+  "name": "Meridia (fictional)",
+  "country": "XM",
+  "fictional": true,
+  "currency": {
+    "code": "XMC",
+    "symbol": "Mc ",
+    "minorDigits": 2,
+    "grouping": "thousands"
+  },
+  "rules": [
+    {
+      "id": "XM-ROOM-RATIO-01",
+      "country": "XM",
+      "versions": [
+        {
+          "version": 1,
+          "title": "Room-rent ratio, as worded in your policy",
+          "change": "introduced",
+          "changeNote": "First version recorded in Clawback.",
+          "triggerDate": "policy-period-start",
+          "sourceType": "policy-wording",
+          "check": {
+            "type": "room-rent-ratio",
+            "toleranceMinor": 100
+          },
+          "verification": {
+            "verified": true,
+            "by": "Claude",
+            "checkedOn": "2026-12-24",
+            "note": "The source is the clause in your own policy that you confirmed."
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "id": "XM-RATIO-BAN-01",
+      "country": "XM",
+      "versions": [
+        {
+          "version": 1,
+          "title": "Room-rent ratio allowed on the room charge only",
+          "change": "introduced",
+          "changeNote": "First version recorded in Clawback.",
+          "triggerDate": "policy-period-start",
+          "sourceType": "official",
+          "sourceUrl": "https://example.com/meridia/health-cover-act#section-9",
+          "citation": "Meridia Health Cover Act (fictional), section 9",
+          "startDate": "2022-01-01",
+          "endDate": null,
+          "replacedBy": null,
+          "check": {
+            "type": "ratio-ban",
+            "bannedCategories": [
+              "icu",
+              "surgeon",
+              "nursing",
+              "theatre",
+              "medicines-consumables",
+              "implants-devices",
+              "diagnostics",
+              "other"
+            ]
+          },
+          "verification": {
+            "verified": true,
+            "by": "Claude",
+            "checkedOn": "2026-12-24",
+            "note": "An invented rule for an invented country. It overrides policy wording and shows that a new pack changes the result with no engine change."
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "id": "XM-REPLY-TARGET-01",
+      "country": "XM",
+      "versions": [
+        {
+          "version": 1,
+          "title": "Insurer's target for answering a complaint",
+          "change": "introduced",
+          "changeNote": "First version recorded in Clawback.",
+          "triggerDate": "complaint-sent",
+          "sourceType": "official",
+          "sourceUrl": "https://example.com/meridia/health-cover-act#section-20",
+          "citation": "Meridia Health Cover Act (fictional), section 20",
+          "startDate": "2022-01-01",
+          "endDate": null,
+          "replacedBy": null,
+          "check": {
+            "type": "insurer-reply-target",
+            "after": {
+              "amount": 21,
+              "unit": "days"
+            }
+          },
+          "verification": {
+            "verified": true,
+            "by": "Claude",
+            "checkedOn": "2026-12-24",
+            "note": "An invented rule for an invented country."
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "id": "XM-APPEALS-ROUTE-01",
+      "country": "XM",
+      "versions": [
+        {
+          "version": 1,
+          "title": "When the Appeals Board can take a complaint",
+          "change": "introduced",
+          "changeNote": "First version recorded in Clawback.",
+          "triggerDate": "complaint-sent",
+          "sourceType": "official",
+          "sourceUrl": "https://example.com/meridia/health-cover-act#section-20",
+          "citation": "Meridia Health Cover Act (fictional), section 20",
+          "startDate": "2022-01-01",
+          "endDate": null,
+          "replacedBy": null,
+          "check": {
+            "type": "escalation-window",
+            "opensAfter": {
+              "amount": 2,
+              "unit": "months"
+            },
+            "closesAfter": {
+              "amount": 6,
+              "unit": "months"
+            }
+          },
+          "verification": {
+            "verified": true,
+            "by": "Claude",
+            "checkedOn": "2026-12-24",
+            "note": "An invented rule for an invented country."
+          },
+          "approval": null
+        }
+      ]
+    },
+    {
+      "id": "XM-APPEALS-CAP-01",
+      "country": "XM",
+      "versions": [
+        {
+          "version": 1,
+          "title": "Highest amount the Appeals Board can award",
+          "change": "introduced",
+          "changeNote": "First version recorded in Clawback.",
+          "triggerDate": "complaint-sent",
+          "sourceType": "official",
+          "sourceUrl": "https://example.com/meridia/health-cover-act#section-20",
+          "citation": "Meridia Health Cover Act (fictional), section 20",
+          "startDate": "2022-01-01",
+          "endDate": null,
+          "replacedBy": null,
+          "check": {
+            "type": "escalation-cap",
+            "maximumAmountMinor": 1000000000
+          },
+          "verification": {
+            "verified": true,
+            "by": "Claude",
+            "checkedOn": "2026-12-24",
+            "note": "An invented rule for an invented country."
+          },
+          "approval": null
+        }
+      ]
+    }
+  ],
+  "complaintSteps": [
+    {
+      "id": "insurer",
+      "title": "Write to the insurer",
+      "description": "Send your complaint to the insurer and keep proof of the date you sent it.",
+      "link": null
+    },
+    {
+      "id": "appeals-board",
+      "title": "Go to the Meridia Appeals Board (fictional)",
+      "description": "If the insurer does not resolve the complaint within two months, the board can review it.",
+      "link": null
+    }
+  ],
+  "escalationAuthority": "Meridia Appeals Board (fictional)",
+  "letter": {
+    "subject": "Request to review claim {{claimNumber}} under policy {{policyNumber}}",
+    "opening": "I am writing about your decision dated {{decisionDate}} on claim {{claimNumber}} under policy {{policyNumber}}. I ask you to review the points below.",
+    "policyDeduction": "{{itemDescriptions}}: billed {{billedAmount}}, paid {{paidAmount}}. Clause {{clause}} of my policy says: \"{{clauseQuote}}\" On that wording the payable amount appears to be {{payableAmount}}, which is {{disputedAmount}} more than you paid.",
+    "ruleDeduction": "{{itemDescriptions}}: billed {{billedAmount}}, paid {{paidAmount}}. This cut appears to conflict with {{ruleCitation}}. The payable amount appears to be {{payableAmount}}, which is {{disputedAmount}} more than you paid.",
+    "findings": {},
+    "committeeQuestion": null,
+    "request": "Please review the decision, pay any amount found due, and send me a written reply with the policy terms you rely on.",
+    "closing": "Yours faithfully,\n{{userName}}",
+    "disclaimer": "Prepared with Clawback, which gives information, not legal or medical advice, and does not guarantee payment."
+  }
+}

@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "policy": {
+    "periodStart": {
+      "value": "2026-04-01",
+      "status": "confirmed",
+      "source": {
+        "document": "policy",
+        "page": 1,
+        "quote": "Policy period: 01 April 2026 to 31 March 2027",
+        "clause": null
+      }
+    },
+    "continuousCoverStart": {
+      "value": null,
+      "status": "missing",
+      "source": null
+    },
+    "coverHadGap": {
+      "value": null,
+      "status": "missing",
+      "source": null
+    },
+    "roomLimitPerDayMinor": {
+      "value": 500000,
+      "status": "confirmed",
+      "source": {
+        "document": "policy",
+        "page": 2,
+        "quote": "Room rent is payable up to Rs. 5,000.00 per day.",
+        "clause": "4.1"
+      }
+    },
+    "ratioTreatments": {
+      "icu": {
+        "value": "exempt",
+        "status": "confirmed",
+        "source": {
+          "document": "policy",
+          "page": 2,
+          "quote": "The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
+          "clause": "4.3"
+        }
+      },
+      "surgeon": {
+        "value": "included",
+        "status": "confirmed",
+        "source": {
+          "document": "policy",
+          "page": 2,
+          "quote": "If the insured person occupies a room above the limit in clause 4.1, surgeon's fees, nursing charges and operation theatre charges are payable in the proportion that the limit bears to the actual room rent.",
+          "clause": "4.2"
+        }
+      },
+      "nursing": {
+        "value": "included",
+        "status": "confirmed",
+        "source": {
+          "document": "policy",
+          "page": 2,
+          "quote": "If the insured person occupies a room above the limit in clause 4.1, surgeon's fees, nursing charges and operation theatre charges are payable in the proportion that the limit bears to the actual room rent.",
+          "clause": "4.2"
+        }
+      },
+      "theatre": {
+        "value": "included",
+        "status": "confirmed",
+        "source": {
+          "document": "policy",
+          "page": 2,
+          "quote": "If the insured person occupies a room above the limit in clause 4.1, surgeon's fees, nursing charges and operation theatre charges are payable in the proportion that the limit bears to the actual room rent.",
+          "clause": "4.2"
+        }
+      },
+      "medicines-consumables": {
+        "value": "exempt",
+        "status": "confirmed",
+        "source": {
+          "document": "policy",
+          "page": 2,
+          "quote": "The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
+          "clause": "4.3"
+        }
+      },
+      "implants-devices": {
+        "value": "exempt",
+        "status": "confirmed",
+        "source": {
+          "document": "policy",
+          "page": 2,
+          "quote": "The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
+          "clause": "4.3"
+        }
+      },
+      "diagnostics": {
+        "value": "exempt",
+        "status": "confirmed",
+        "source": {
+          "document": "policy",
+          "page": 2,
+          "quote": "The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
+          "clause": "4.3"
+        }
+      },
+      "other": {
+        "value": "silent",
+        "status": "confirmed",
+        "source": null
+      }
+    },
+    "separateLimits": []
+  },
+  "bill": {
+    "totalMinor": {
+      "value": 23200000,
+      "status": "confirmed",
+      "source": {
+        "document": "bill",
+        "page": 1,
+        "quote": "Total billed 2,32,000.00",
+        "clause": null
+      }
+    },
+    "roomRatePerDayMinor": {
+      "value": 800000,
+      "status": "confirmed",
+      "source": {
+        "document": "bill",
+        "page": 1,
+        "quote": "Room rent, 4 days at Rs. 8,000.00 per day",
+        "clause": null
+      }
+    },
+    "roomDays": {
+      "value": 4,
+      "status": "confirmed",
+      "source": {
+        "document": "bill",
+        "page": 1,
+        "quote": "Room rent, 4 days at Rs. 8,000.00 per day",
+        "clause": null
+      }
+    },
+    "lines": [
+      {
+        "id": "room",
+        "fact": {
+          "value": {
+            "description": "Room, 4 days",
+            "categories": ["room"],
+            "billedMinor": 3200000,
+            "itemised": true
+          },
+          "status": "confirmed",
+          "source": {
+            "document": "bill",
+            "page": 1,
+            "quote": "Room rent, 4 days at Rs. 8,000.00 per day 32,000.00",
+            "clause": null
+          }
+        }
+      },
+      {
+        "id": "surgeon",
+        "fact": {
+          "value": {
+            "description": "Surgeon's fees",
+            "categories": ["surgeon"],
+            "billedMinor": 7000000,
+            "itemised": true
+          },
+          "status": "confirmed",
+          "source": {
+            "document": "bill",
+            "page": 1,
+            "quote": "Surgeon's fees 70,000.00",
+            "clause": null
+          }
+        }
+      },
+      {
+        "id": "nursing",
+        "fact": {
+          "value": {
+            "description": "Nursing charges",
+            "categories": ["nursing"],
+            "billedMinor": 2000000,
+            "itemised": true
+          },
+          "status": "confirmed",
+          "source": {
+            "document": "bill",
+            "page": 1,
+            "quote": "Nursing charges 20,000.00",
+            "clause": null
+          }
+        }
+      },
+      {
+        "id": "theatre",
+        "fact": {
+          "value": {
+            "description": "Operation theatre charges",
+            "categories": ["theatre"],
+            "billedMinor": 3000000,
+            "itemised": true
+          },
+          "status": "confirmed",
+          "source": {
+            "document": "bill",
+            "page": 1,
+            "quote": "Operation theatre charges 30,000.00",
+            "clause": null
+          }
+        }
+      },
+      {
+        "id": "bundle",
+        "fact": {
+          "value": {
+            "description": "Medicines, implants and tests",
+            "categories": ["medicines-consumables", "implants-devices", "diagnostics"],
+            "billedMinor": 8000000,
+            "itemised": false
+          },
+          "status": "confirmed",
+          "source": {
+            "document": "bill",
+            "page": 1,
+            "quote": "Medicines, implants and tests 80,000.00",
+            "clause": null
+          }
+        }
+      }
+    ]
+  },
+  "decision": {
+    "type": {
+      "value": "settled-in-part",
+      "status": "confirmed",
+      "source": {
+        "document": "insurer-letter",
+        "page": 1,
+        "quote": "Claim settlement letter",
+        "clause": null
+      }
+    },
+    "decisionDate": {
+      "value": "2026-09-07",
+      "status": "confirmed",
+      "source": {
+        "document": "insurer-letter",
+        "page": 1,
+        "quote": "Date of decision: 07 September 2026",
+        "clause": null
+      }
+    },
+    "admissionDate": {
+      "value": "2026-08-10",
+      "status": "confirmed",
+      "source": {
+        "document": "insurer-letter",
+        "page": 1,
+        "quote": "Date of admission: 10 August 2026",
+        "clause": null
+      }
+    },
+    "totalPaidMinor": {
+      "value": 14500000,
+      "status": "confirmed",
+      "source": {
+        "document": "insurer-letter",
+        "page": 1,
+        "quote": "Total paid: Rs. 1,45,000.00",
+        "clause": null
+      }
+    },
+    "totalDeductedMinor": {
+      "value": 8700000,
+      "status": "confirmed",
+      "source": {
+        "document": "insurer-letter",
+        "page": 1,
+        "quote": "Total deducted: Rs. 87,000.00",
+        "clause": null
+      }
+    },
+    "deductions": [
+      {
+        "id": "room",
+        "fact": {
+          "value": {
+            "billLineIds": ["room"],
+            "paidMinor": 2000000,
+            "deductedMinor": 1200000,
+            "reason": "room-rent-ratio",
+            "reasonText": "Room rent above the limit, room rent ratio applied",
+            "clauseCited": "4.1"
+          },
+          "status": "confirmed",
+          "source": {
+            "document": "insurer-letter",
+            "page": 1,
+            "quote": "Room, 4 days 32,000.00 20,000.00 12,000.00 Room rent above the limit, room rent ratio applied, clause 4.1",
+            "clause": null
+          }
+        }
+      },
+      {
+        "id": "linked",
+        "fact": {
+          "value": {
+            "billLineIds": ["surgeon", "nursing", "theatre"],
+            "paidMinor": 7500000,
+            "deductedMinor": 4500000,
+            "reason": "room-rent-ratio",
+            "reasonText": "Room rent ratio 62.5% applied",
+            "clauseCited": "4.2"
+          },
+          "status": "confirmed",
+          "source": {
+            "document": "insurer-letter",
+            "page": 1,
+            "quote": "Surgeon, nursing and theatre 1,20,000.00 75,000.00 45,000.00 Room rent ratio 62.5% applied, clause 4.2",
+            "clause": null
+          }
+        }
+      },
+      {
+        "id": "exempt",
+        "fact": {
+          "value": {
+            "billLineIds": ["bundle"],
+            "paidMinor": 5000000,
+            "deductedMinor": 3000000,
+            "reason": "room-rent-ratio",
+            "reasonText": "Room rent ratio 62.5% applied",
+            "clauseCited": "4.2"
+          },
+          "status": "confirmed",
+          "source": {
+            "document": "insurer-letter",
+            "page": 1,
+            "quote": "Medicines, implants and tests 80,000.00 50,000.00 30,000.00 Room rent ratio 62.5% applied, clause 4.2",
+            "clause": null
+          }
+        }
+      }
+    ],
+    "rejectionReasons": [],
+    "missingDocuments": [],
+    "clausesCited": [],
+    "mentionsAnnexure": {
+      "value": false,
+      "status": "confirmed",
+      "source": null
+    },
+    "noOtherLetter": {
+      "value": null,
+      "status": "missing",
+      "source": null
+    },
+    "fraudAlleged": {
+      "value": false,
+      "status": "confirmed",
+      "source": null
+    },
+    "committeeApprovalStated": {
+      "value": false,
+      "status": "confirmed",
+      "source": null
+    }
+  }
+}

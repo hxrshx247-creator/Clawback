@@ -1,0 +1,6 @@
+.next
+coverage
+package-lock.json
+fixtures/**/*.txt
+Clawback*
+.claude

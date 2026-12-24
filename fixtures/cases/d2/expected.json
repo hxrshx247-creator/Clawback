@@ -1,0 +1,35 @@
+{
+  "packId": "india",
+  "factsFrom": "d2",
+  "deductions": [
+    {
+      "id": "room",
+      "result": "valid",
+      "payableMinor": 2000000,
+      "validMinor": 1200000,
+      "questionableMinor": 0,
+      "needsProofMinor": 0,
+      "proofRequest": null
+    },
+    {
+      "id": "linked",
+      "result": "valid",
+      "payableMinor": 7500000,
+      "validMinor": 4500000,
+      "questionableMinor": 0,
+      "needsProofMinor": 0,
+      "proofRequest": null
+    }
+  ],
+  "findings": [],
+  "totals": {
+    "billedMinor": 23200000,
+    "paidMinor": 17500000,
+    "deductedMinor": 5700000,
+    "validMinor": 5700000,
+    "questionableMinor": 0,
+    "needsProofMinor": 0
+  },
+  "supersededShown": [],
+  "canDispute": false
+}

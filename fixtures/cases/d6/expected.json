@@ -1,0 +1,13 @@
+{
+  "packId": "india",
+  "factsFrom": "d6",
+  "deductions": [],
+  "findings": [
+    { "ruleId": "IN-NON-DISCLOSURE-01", "outcome": "questionable" },
+    { "ruleId": "IN-POLICY-CLAUSE-01", "outcome": "questionable" },
+    { "ruleId": "IN-COMMITTEE-01", "outcome": "question-for-insurer" }
+  ],
+  "totals": null,
+  "supersededShown": [],
+  "canDispute": true
+}
