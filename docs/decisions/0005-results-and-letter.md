@@ -11,3 +11,5 @@
 - **Blank details stay in square brackets** and the screen points them out.
 - **The amount warning looks at money only**: a number with a currency or with commas. Dates and claim
   numbers do not set it off. A bare number such as 35000 is not noticed.
+- **harsha approved the wording of the letters on 24 December 2026**, after reading the dispute letter for
+  D1 and the rejection letter for D6 in full. Any later change to the wording needs a new approval.
