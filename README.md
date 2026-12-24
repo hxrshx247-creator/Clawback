@@ -9,15 +9,15 @@ checks the math, and every rule shows its source, dates and status.
 
 ## Status
 
-| Phase                         | State                                           |
-| ----------------------------- | ----------------------------------------------- |
-| P0 Rules and setup            | Built, waiting for the owner's check of answers |
-| P1 Checker                    | Built, matches D1 to D6                         |
-| P2 Reader and confirmation    | Not started                                     |
-| P3 Results and letter         | Not started                                     |
-| P4 Accounts and case tracking | Not started                                     |
-| P5 Controlled learning        | Not started                                     |
-| P6 Release                    | Not started                                     |
+| Phase                         | State                            |
+| ----------------------------- | -------------------------------- |
+| P0 Rules and setup            | Done, answers and rules accepted |
+| P1 Checker                    | Built, matches D1 to D6          |
+| P2 Reader and confirmation    | Not started                      |
+| P3 Results and letter         | Not started                      |
+| P4 Accounts and case tracking | Not started                      |
+| P5 Controlled learning        | Not started                      |
+| P6 Release                    | Not started                      |
 
 ## Setup
 

@@ -1,6 +1,7 @@
 # Hand-worked answers for the demo cases
 
-**Status: waiting for harsha's check.** Phase P0 passes only when harsha has checked these answers.
+**Status: accepted by harsha on 24 December 2026**, on condition that they were cross-checked. They were
+worked again by hand, and every answer agreed.
 
 These answers were worked out from the contract's formulas before any Checker code existed. No code
 produced them. The machine-readable copy is `expected.json` in each folder of `fixtures/cases`, and
@@ -88,6 +89,17 @@ mentions no annexure, and the user confirms there is no other letter.
 | Missing documents  | Para 17(c) | No finding, as none were raised |
 
 No amount is calculated.
+
+## Second working, from the totals
+
+| Case | Working                                                                                                                   |
+| ---- | ------------------------------------------------------------------------------------------------------------------------- |
+| D1   | Payable 20,000 + 1,20,000 × 5 ÷ 8 + 80,000 = 1,75,000. Less 1,45,000 paid = 30,000. Billed 2,32,000 less payable = 57,000 |
+| D2   | Payable 1,75,000 equals paid, so all 57,000 is valid                                                                      |
+| D3   | Room and linked charges: payable 95,000 equals paid. The other 30,000 cannot be worked out                                |
+| D4   | As D3, because the policy is silent                                                                                       |
+| D5   | Payable 232,000 less 12,000 on the room = 220,000. Less 145,000 paid = 75,000                                             |
+| D6   | 1 April 2019 plus 5 years = 1 April 2024, before both dates. The six bill lines add up to 1,48,500                        |
 
 ## D7 Unseen claim
 

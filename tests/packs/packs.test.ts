@@ -89,9 +89,9 @@ describe('F13 rule versions', () => {
   it('F13.2 refuses to verify an unofficial copy or approve an unverified version', () => {
     expect(acceptsWith((version) => (version['sourceType'] = 'copy'))).toBe(false);
     const approveCopy = (version: Json) => {
-      approve(version, 'IN-REPLY-TARGET-01');
+      approve(version, 'IN-RATIO-CIRCULAR-01');
     };
-    expect(acceptsWith(approveCopy, 'IN-REPLY-TARGET-01')).toBe(false);
+    expect(acceptsWith(approveCopy, 'IN-RATIO-CIRCULAR-01')).toBe(false);
   });
 
   it('F13.2 refuses an approval without a name', () => {
