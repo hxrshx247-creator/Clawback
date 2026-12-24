@@ -20,7 +20,11 @@ accurate, current and cross-checked.
   that replaces it. Its later health entries cover senior citizens' premiums and moving returns to a new
   portal. Press articles from 2026 mention a "latest master circular" but give no number or date.
 - **September 2024 circular:** repeats paras 13 and 17(a) to (c) for health policies, with no conflict.
-- **2026 TPA amendment:** reported to cover registration and fees. Its text was not read.
+- **2026 TPA amendment (30 July 2026):** read in IRDAI's PDF. It covers registration, fees and company
+  disclosures. It changes nothing about claims.
+- **Insurance Laws Amendment Act, 2025 (in force from 5 February 2026, except section 25):** its text was
+  searched for claims, rejection, moratorium and Ombudsman terms. It requires insurers to record why a
+  claim was rejected, and changes none of the rules used here.
 - **Ombudsman Rules:** the Council's site lists nothing after 9 November 2023. A draft of 25 November
   2025 was still reported as a draft in late 2026.
 - **D1 to D6:** worked again by hand from the totals instead of line by line. Every answer agreed.
@@ -32,5 +36,7 @@ Sources: [2024 circular and annexure](https://irdai.gov.in/document-detail?docum
 [IRDAI circulars](https://irdai.gov.in/circulars),
 [Ombudsman Rules](https://cioins.co.in/OmbudsmanRules2017),
 [draft Ombudsman amendment](https://gazettetracker.com/g/CG-DL-E-25112025-267956),
-[TPA amendment summary](https://taxguru.in/corporate-law/irdai-amends-tpa-health-services-regulations-registration-annual-fees.html),
+[IRDAI regulations](https://irdai.gov.in/updated-regulations),
+[2025 Act](https://prsindia.org/billtrack/the-sabka-bima-sabki-raksha-amendment-of-insurance-laws-bill-2025),
+[its start date](https://egazette.gov.in/WriteReadData/2026/269804.pdf),
 [copy of the 2020 circular](https://taxguru.in/?p=725992).
