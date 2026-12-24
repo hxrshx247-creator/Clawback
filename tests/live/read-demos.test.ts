@@ -1,9 +1,8 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { activeReaderVersion, askGemini, readClaim, type AskModel } from '@/reader';
-import type { ClaimFacts } from '@/schemas';
 import { readFacts } from '../support/demo-cases';
-import { comparable, demoIds, savedParts, type Pages } from '../support/reading';
+import { demoIds, expectSameFacts, savedParts } from '../support/reading';
 
 /**
  * Sends the fictional demo documents to the real AI service and compares what it reads with the
@@ -12,29 +11,6 @@ import { comparable, demoIds, savedParts, type Pages } from '../support/reading'
  */
 const isLive = import.meta.env.MODE === 'live';
 if (isLive && existsSync('.env.local')) process.loadEnvFile('.env.local');
-
-const squeeze = (text: string) => text.replace(/\s+/g, '');
-
-/**
- * Two labels may be copied at different lengths: a bill line's name and the words of a rejection.
- * They must stand in the document, and are then left out of the comparison. No result uses them.
- */
-function withoutLabels(facts: ClaimFacts, pages: Pages): ClaimFacts {
-  const copy = structuredClone(facts);
-  const billText = squeeze(pages.bill.join());
-  const letterText = squeeze(pages['insurer-letter'].join());
-  for (const { fact } of copy.bill.lines) {
-    if (!fact.value) continue;
-    expect(billText).toContain(squeeze(fact.value.description));
-    fact.value.description = 'label';
-  }
-  for (const reason of copy.decision.rejectionReasons) {
-    if (!reason.value) continue;
-    expect(letterText).toContain(squeeze(reason.value.text));
-    reason.value.text = 'label';
-  }
-  return copy;
-}
 
 describe.skipIf(!isLive)('live reading of the demo documents', () => {
   it.concurrent.each(demoIds)(
@@ -63,9 +39,7 @@ describe.skipIf(!isLive)('live reading of the demo documents', () => {
       if (!result.ok) throw new Error(result.reason);
       const expected = readFacts(id);
       expected.decision.noOtherLetter = { value: null, status: 'missing', source: null };
-      expect(comparable(withoutLabels(result.reading.facts, pages))).toEqual(
-        comparable(withoutLabels(expected, pages)),
-      );
+      expectSameFacts(result.reading.facts, expected, pages);
       expect(result.reading.warnings).toEqual([]);
     },
     100_000,

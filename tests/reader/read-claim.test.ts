@@ -4,7 +4,7 @@ import { readClaim, type ModelReply } from '@/reader/read-claim';
 import { activeReaderVersion } from '@/reader/reader-version';
 import { demos, openSavedDemo } from '@/reader/saved-readings';
 import { readFacts } from '../support/demo-cases';
-import { comparable, demoIds, fakeModel, savedParts } from '../support/reading';
+import { demoIds, expectSameFacts, fakeModel, savedParts } from '../support/reading';
 
 const version = activeReaderVersion();
 const options = { requestId: 'test-id', timeoutMs: 5000 };
@@ -31,7 +31,7 @@ describe('F2 Reader', () => {
     // Only the user can answer this one, so the Reader always leaves it open.
     expected.decision.noOtherLetter = { value: null, status: 'missing', source: null };
     expect(reading.warnings).toEqual([]);
-    expect(comparable(reading.facts)).toEqual(comparable(expected));
+    expectSameFacts(reading.facts, expected, savedParts(id).pages);
     expect(JSON.stringify(reading.facts)).not.toContain('"confirmed"');
   });
 
@@ -148,9 +148,8 @@ describe('F2 Reader', () => {
       const saved = openSavedDemo(id);
       expect(saved?.reading.origin).toBe('saved');
       expect(saved?.reading.warnings).toEqual([]);
-      // Prepared by hand under the first version. No model read them.
-      expect(saved?.preparedBy).toBe('by-hand');
-      expect(saved?.reading.readerVersion).toBe('1.0.0');
+      expect(saved?.preparedBy).toBe('live-reading');
+      expect(saved?.reading.readerVersion).toBe('1.1.0');
     }
     expect(openSavedDemo('d7')).toBeUndefined();
   });

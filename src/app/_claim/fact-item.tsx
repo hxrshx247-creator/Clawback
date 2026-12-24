@@ -62,54 +62,62 @@ export function FactItem(props: Props) {
       tabIndex={-1}
       aria-labelledby={labelId}
     >
-      <div className="fact-head">
+      <div>
         <h3 id={labelId}>{row.label}</h3>
+        {!showEditor && value !== null && <p className="value">{describeValue(row, currency)}</p>}
         <span className="status">{statusNames[status]}</span>
       </div>
-      {!showEditor && value !== null && <p className="value">{describeValue(row, currency)}</p>}
-      {asks &&
-        warnings.map((warning, index) => (
-          <div className="warning" key={index}>
-            <p>{warningTexts[warning.code]}</p>
-            {warning.passages.map(({ document, page, quote }) => (
-              <p className="source" key={`${page}-${quote}`}>
-                <q>{quote}</q> {documentNames[document]}, page {page}
-              </p>
-            ))}
-          </div>
-        ))}
-      {source && (
-        <p className="source">
-          <q>{source.quote}</q> {documentNames[source.document]}, page {source.page}
-          {source.clause && `, clause ${source.clause}`}
-        </p>
-      )}
-      {!source && status === 'extracted' && (
-        <p className="source">The document does not mention this.</p>
-      )}
-      {showEditor && (
-        <FactEditor
-          row={row}
-          facts={facts}
-          currency={currency}
-          onSave={(next) => {
-            const error = onEdit(next);
-            if (error === null) {
-              setEditing(false);
-              stay();
+      <div className="fact-proof">
+        {asks &&
+          warnings.map((warning, index) => (
+            <div className="warning" key={index}>
+              <p>{warningTexts[warning.code]}</p>
+              {warning.passages.map(({ document, page, quote }) => (
+                <p className="source" key={`${page}-${quote}`}>
+                  <q>{quote}</q>{' '}
+                  <span>
+                    {documentNames[document]}, page {page}
+                  </span>
+                </p>
+              ))}
+            </div>
+          ))}
+        {source && (
+          <p className="source">
+            <q>{source.quote}</q>{' '}
+            <span>
+              {documentNames[source.document]}, page {source.page}
+              {source.clause && `, clause ${source.clause}`}
+            </span>
+          </p>
+        )}
+        {!source && status === 'extracted' && (
+          <p className="source">The document does not mention this.</p>
+        )}
+        {showEditor && (
+          <FactEditor
+            row={row}
+            facts={facts}
+            currency={currency}
+            onSave={(next) => {
+              const error = onEdit(next);
+              if (error === null) {
+                setEditing(false);
+                stay();
+              }
+              return error;
+            }}
+            onCancel={
+              asks
+                ? null
+                : () => {
+                    setEditing(false);
+                    stay();
+                  }
             }
-            return error;
-          }}
-          onCancel={
-            asks
-              ? null
-              : () => {
-                  setEditing(false);
-                  stay();
-                }
-          }
-        />
-      )}
+          />
+        )}
+      </div>
       <div className="actions">
         {status === 'extracted' && !isEditing && (
           <button

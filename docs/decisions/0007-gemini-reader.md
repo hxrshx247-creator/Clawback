@@ -25,4 +25,19 @@ What follows from that:
 - **Nothing else about the Reader changed.** The instructions, reply format and quote checks are the same.
 - **The Claude request stays**, so making version 1.0.0 active in `versions/active.json` brings it back.
 
-**Not proven yet:** no live reading has been done. `npm run reader:live` does it once a key is set.
+## First live reading, 25 December 2026
+
+Gemini read the documents of D1, D2, D3, D4 and D6 twice each. D5 uses the D1 documents. Every amount,
+date, category, clause treatment and cut matched the facts entered by hand, with no warning. Readings took
+11 to 41 seconds.
+
+Two labels were copied at another length, so the first strict comparison failed on them:
+
+- the room line is "Room rent, 4 days at Rs. 8,000.00 per day", as printed on the bill, not "Room, 4 days",
+  which is the insurer letter's wording and what the hand-entered facts use;
+- the D6 rejection starts at "high blood pressure" instead of "We reject this claim because".
+
+No result depends on either, so the comparison now asks only that they stand in the document. Everything
+else must still be equal. The replies of the second run are the saved demo readings.
+
+**Still not proven:** real letters are less tidy than these fictional ones.

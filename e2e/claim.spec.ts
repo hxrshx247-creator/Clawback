@@ -101,7 +101,7 @@ test('a click made before the page has loaded its code is not lost', async ({ pa
     await new Promise((resolve) => setTimeout(resolve, 1000));
     await route.continue();
   });
-  await page.goto('/', { waitUntil: 'commit' });
+  await page.goto('/check', { waitUntil: 'commit' });
   await expect(page.getByRole('button', { name: 'Open: A fair cut' })).toBeDisabled();
   await page.getByRole('button', { name: 'Open: A fair cut' }).click();
   await expect(page.getByRole('heading', { name: 'Check the facts' })).toBeFocused();
@@ -113,7 +113,7 @@ test('a request that gets no answer is sent once more', async ({ page }) => {
     asked += 1;
     if (asked > 1) await route.continue();
   });
-  await page.goto('/');
+  await page.goto('/check');
   await page.getByRole('button', { name: 'Open: A fair cut' }).click();
   await expect(page.getByRole('heading', { name: 'Check the facts' })).toBeFocused({
     timeout: 10_000,
@@ -133,7 +133,7 @@ test('a one-rupee mismatch stops the check', async ({ page }) => {
 });
 
 test('the first demo works from start to letter with the keyboard only', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/check');
   const press = async (name: string | RegExp) => {
     const target = page.getByRole('button', { name }).first();
     for (let i = 0; i < 120; i += 1) {
@@ -158,7 +158,7 @@ test('the first demo works from start to letter with the keyboard only', async (
 for (const width of [360, 1200]) {
   test(`start and fact screens are accessible at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/');
+    await page.goto('/check');
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Open: A full rejection' }).click();
     await expect(page.getByRole('heading', { name: 'Check the facts' })).toBeFocused();

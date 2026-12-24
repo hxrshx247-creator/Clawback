@@ -57,7 +57,7 @@ export function Passport({ ruleId, version, fictional, status, used, showChange 
       </p>
       <dl>
         {rows.map(([name, value]) => (
-          <div key={name}>
+          <div key={name} className={name === 'Checked' ? 'is-long' : undefined}>
             <dt>{name}</dt>
             <dd>{value}</dd>
           </div>
