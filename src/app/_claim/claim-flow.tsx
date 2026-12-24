@@ -45,10 +45,23 @@ const offline = 'We could not reach Clawback. Check your connection and try agai
 
 type Answer<T> = { ok: true; value: T } | { ok: false; error: z.infer<typeof errorSchema> };
 
+/**
+ * A request sometimes gets no answer at all, which would leave the screen waiting for ever. These
+ * requests change nothing on the server, so they are sent once more. A reading is never sent twice.
+ */
+async function send(url: string, init?: RequestInit): Promise<Response> {
+  if (url === '/api/read') return fetch(url, { ...init, signal: AbortSignal.timeout(110_000) });
+  try {
+    return await fetch(url, { ...init, signal: AbortSignal.timeout(5000) });
+  } catch {
+    return fetch(url, { ...init, signal: AbortSignal.timeout(15_000) });
+  }
+}
+
 async function call<T>(url: string, schema: z.ZodType<T>, init?: RequestInit): Promise<Answer<T>> {
   const failed = { ok: false, error: { code: 'offline', message: offline } } as const;
   try {
-    const response = await fetch(url, init);
+    const response = await send(url, init);
     const body: unknown = await response.json();
     if (!response.ok) return { ok: false, error: errorSchema.parse(body) };
     return { ok: true, value: schema.parse(body) };
