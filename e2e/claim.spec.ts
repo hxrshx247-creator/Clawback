@@ -96,6 +96,17 @@ test('the letter warns about a changed amount and needs approval again', async (
   await expectAccessible(page);
 });
 
+test('a click made before the page has loaded its code is not lost', async ({ page }) => {
+  await page.route('**/_next/static/**/*.js', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(page.getByRole('button', { name: 'Open: A fair cut' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Open: A fair cut' }).click();
+  await expect(page.getByRole('heading', { name: 'Check the facts' })).toBeFocused();
+});
+
 test('a one-rupee mismatch stops the check', async ({ page }) => {
   await openDemo(page, 'A cut that goes too far');
   await confirmAll(page);

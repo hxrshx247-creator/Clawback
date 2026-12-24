@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import type { SourceDocument } from '@/schemas';
 
 export interface DemoCard {
@@ -37,8 +37,20 @@ interface Props {
   onManual: () => void;
 }
 
+const neverChanges = () => () => undefined;
+
+/** False until the page's code has loaded. A click before that would be lost without a trace. */
+function useReady(): boolean {
+  return useSyncExternalStore(
+    neverChanges,
+    () => true,
+    () => false,
+  );
+}
+
 export function StartScreen({ demos, busy, failure, onDemo, onUpload, onManual }: Props) {
   const [isFictional, setFictional] = useState(false);
+  const isReady = useReady();
   const general = failure && !failure.files.some(({ document }) => document !== null);
 
   return (
@@ -63,7 +75,7 @@ export function StartScreen({ demos, busy, failure, onDemo, onUpload, onManual }
               <div className="actions">
                 <button
                   type="button"
-                  disabled={busy}
+                  disabled={busy || !isReady}
                   onClick={() => {
                     onDemo(id);
                   }}
@@ -132,6 +144,7 @@ export function StartScreen({ demos, busy, failure, onDemo, onUpload, onManual }
               name="fictional"
               value="yes"
               checked={isFictional}
+              disabled={!isReady}
               onChange={(event) => {
                 setFictional(event.currentTarget.checked);
               }}
@@ -159,7 +172,7 @@ export function StartScreen({ demos, busy, failure, onDemo, onUpload, onManual }
                 Open the saved reading
               </button>
             )}
-            <button type="button" className="quiet" onClick={onManual}>
+            <button type="button" className="quiet" disabled={!isReady} onClick={onManual}>
               Type the facts in instead
             </button>
           </div>
