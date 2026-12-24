@@ -1,31 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-
-async function expectAccessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  const bad = violations.filter(({ impact }) => impact === 'serious' || impact === 'critical');
-  expect(bad.map(({ id, nodes }) => `${id}: ${nodes[0]?.html ?? ''}`)).toEqual([]);
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
-}
-
-async function openDemo(page: Page, title: string) {
-  await page.goto('/');
-  await page.getByRole('button', { name: `Open: ${title}` }).click();
-  await expect(page.getByRole('heading', { name: 'Check the facts' })).toBeFocused();
-}
-
-async function confirmAll(page: Page) {
-  const buttons = page.getByRole('button', { name: /^These \d+ are correct$/ });
-  while ((await buttons.count()) > 0) await buttons.first().click();
-}
-
-async function runCheck(page: Page, title: string) {
-  await page.getByRole('button', { name: 'Check this decision' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: title })).toBeFocused();
-}
+import { expect, test } from '@playwright/test';
+import { confirmAll, expectAccessible, openDemo, runCheck } from './steps';
 
 const settled = [
   ['A cut that goes too far', 'You can question ₹30,000', ['₹57,000', '₹30,000', '₹0'], true],

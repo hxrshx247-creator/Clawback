@@ -1,6 +1,6 @@
 {
   "id": "meridia",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "Meridia (fictional)",
   "country": "XM",
   "fictional": true,
@@ -117,6 +117,33 @@
             "on": "2026-12-24",
             "fingerprint": "ddbcb3c371fa681ee1312ce5396fb93f2da72c809707561d7fc1eb6e3f1e7ca6"
           }
+        },
+        {
+          "version": 2,
+          "title": "Insurer's target for answering a complaint",
+          "change": "updated",
+          "changeNote": "Proposed: shortens the target from 21 days to 10. It shows what a change looks like while it waits for a person.",
+          "triggerDate": "complaint-sent",
+          "sourceType": "official",
+          "sourceUrl": "https://example.com/meridia/health-cover-act#section-20",
+          "citation": "Meridia Health Cover Act (fictional), section 20",
+          "startDate": "2026-12-01",
+          "endDate": null,
+          "replacedBy": null,
+          "check": {
+            "type": "insurer-reply-target",
+            "after": {
+              "amount": 10,
+              "unit": "days"
+            }
+          },
+          "verification": {
+            "verified": true,
+            "by": "Claude",
+            "checkedOn": "2026-12-24",
+            "note": "An invented change for an invented country. It is not approved, so it changes no result."
+          },
+          "approval": null
         }
       ]
     },

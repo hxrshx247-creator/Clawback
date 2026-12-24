@@ -90,7 +90,7 @@ header.site {
   border-bottom: 1px solid var(--line);
 }
 
-header.site a {
+header.site > a {
   color: var(--ink);
   font-size: 1.25rem;
   font-weight: 700;
@@ -222,7 +222,7 @@ legend {
   font-weight: 600;
 }
 
-input:not([type='checkbox']),
+input:not([type='checkbox'], [type='radio']),
 select,
 textarea {
   width: 100%;
@@ -530,7 +530,8 @@ textarea {
   background: var(--tint);
 }
 
-.passport h4 {
+.result-body .passport h3,
+.passport h3 {
   margin: 0;
   font-size: 1rem;
 }
@@ -564,6 +565,44 @@ textarea {
 
 .print-only {
   display: none;
+}
+
+.passport.is-old {
+  background: none;
+  border: 1px solid var(--line);
+}
+
+.log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.log time,
+.log .when {
+  min-width: 11rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.letter-print {
+  white-space: pre-wrap;
+}
+
+.file {
+  max-width: 48rem;
+}
+
+.file h3 {
+  margin: 1.75rem 0 0.4rem;
 }
 
 @media print {

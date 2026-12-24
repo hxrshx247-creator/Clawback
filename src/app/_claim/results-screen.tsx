@@ -1,8 +1,7 @@
 'use client';
 
-import { formatAmount, type CheckReport, type ClaimFacts } from '@/schemas';
+import { formatAmount, type CheckReport, type ClaimFacts, type CountryPack } from '@/schemas';
 import { listFactRows } from './fact-list';
-import type { PackChoice } from './pack-choice';
 import { Quote } from './quote';
 import { findingTitles, proofTexts, resultNames, summarise } from './result-text';
 import { RulePassport } from './rule-passport';
@@ -19,7 +18,7 @@ function Verdict({ result }: { result: keyof typeof resultNames }) {
 interface Props {
   report: CheckReport;
   facts: ClaimFacts;
-  pack: PackChoice;
+  pack: CountryPack;
   onLetter: () => void;
 }
 

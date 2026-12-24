@@ -80,3 +80,25 @@ export function ruleForClaim(rule: Rule, facts: ClaimFacts): RuleOnDate {
   const trigger = latest(rule.versions)?.triggerDate ?? 'insurer-decision';
   return ruleOnDate(rule, triggerDateOf(trigger, facts));
 }
+
+/** Every version of a rule with its own status on one date, oldest first. */
+export function ruleHistory(rule: Rule, date: IsoDate): RuleOnDate[] {
+  const approved = rule.versions.filter(isApproved);
+  return rule.versions.map((version) => {
+    const later = approved.filter((item) => item.version > version.version);
+    let status: RuleStatus;
+    if (version.sourceType === 'policy-wording') {
+      status = later.length > 0 ? 'superseded' : 'policy-wording-only';
+    } else {
+      status = statusOf(version, date);
+      const isReplaced = later.some(
+        (item) => item.sourceType !== 'policy-wording' && item.startDate <= date,
+      );
+      if (isReplaced && status !== 'not-yet-in-force') status = 'superseded';
+    }
+    const isLive = status !== 'superseded';
+    if (!isApproved(version) && isLive) status = 'awaiting-approval';
+    const active = isApproved(version) && ['in-force', 'policy-wording-only'].includes(status);
+    return { ruleId: rule.id, version, status, active };
+  });
+}

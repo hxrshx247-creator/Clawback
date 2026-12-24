@@ -9,17 +9,21 @@ export interface LetterWork {
   /** As the check wrote it, so edits can be compared and undone. */
   original: string;
   text: string;
-  approved: boolean;
 }
 
 interface Props {
   letter: LetterWork | null;
+  approved: boolean;
   currency: Currency;
   busy: boolean;
   error: string | null;
   onCreate: (details: LetterDetails) => void;
   onEdit: (text: string) => void;
+  /** The user's date, and the earliest date the letter can have been sent. */
+  today: string;
+  earliest: string | null;
   onApprove: () => void;
+  onSent: (on: string) => void;
 }
 
 const fields: { name: keyof LetterDetails; label: string }[] = [
@@ -30,7 +34,8 @@ const fields: { name: keyof LetterDetails; label: string }[] = [
 
 /** The user edits and approves the letter, then sends it from their own email. */
 export function LetterScreen(props: Props) {
-  const { letter, currency, busy, error, onCreate, onEdit, onApprove } = props;
+  const { letter, approved, currency, busy, error, today, earliest } = props;
+  const { onCreate, onEdit, onApprove, onSent } = props;
   const [notice, setNotice] = useState('');
   const change = letter && compareAmounts(letter.original, letter.text, currency);
   const amountsDiffer = change !== null && change.added.length + change.removed.length > 0;
@@ -127,7 +132,7 @@ export function LetterScreen(props: Props) {
             ) && <p>Some details are still in square brackets. Fill them in before you send it.</p>}
           </div>
           <div className="actions">
-            {letter.approved ? (
+            {approved ? (
               <>
                 <button type="button" onClick={() => void copy(letter.text)}>
                   Copy
@@ -170,7 +175,7 @@ export function LetterScreen(props: Props) {
             )}
           </div>
           <p role="status">{notice}</p>
-          {!letter.approved && (
+          {!approved && (
             <p className="tag">
               You can copy or print it after you approve it. Any edit after that needs a new
               approval.
@@ -178,7 +183,39 @@ export function LetterScreen(props: Props) {
           )}
         </section>
       )}
-      {letter?.approved && <div className="print-only letter-print">{letter.text}</div>}
+      {letter && approved && (
+        <section aria-labelledby="title-sent" className="screen-only">
+          <h2 id="title-sent">When you have sent it</h2>
+          <form
+            className="upload"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const on = new FormData(event.currentTarget).get('sentOn');
+              if (typeof on === 'string') onSent(on);
+            }}
+          >
+            <div className="field">
+              <label htmlFor="sent-on">Date you sent it</label>
+              <input
+                id="sent-on"
+                name="sentOn"
+                type="date"
+                min={earliest ?? undefined}
+                max={today}
+                required
+              />
+            </div>
+            <p className="tag">
+              Send it by email if you can, so you have proof of the date. Every deadline counts from
+              it.
+            </p>
+            <div>
+              <button type="submit">I sent it on this date</button>
+            </div>
+          </form>
+        </section>
+      )}
+      {letter && approved && <div className="print-only letter-print">{letter.text}</div>}
     </>
   );
 }

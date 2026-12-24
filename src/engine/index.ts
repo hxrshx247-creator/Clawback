@@ -1,5 +1,6 @@
 export { checkClaim, engineVersion, type CheckOutcome } from './check-claim';
-export { ruleOnDate, type RuleOnDate } from './rule-version';
+export { findDeadlines, type Deadlines } from './deadlines';
+export { ruleHistory, ruleOnDate, type RuleOnDate } from './rule-version';
 export {
   findRequiredFacts,
   findTotalsDifferences,

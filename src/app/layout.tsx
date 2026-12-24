@@ -14,7 +14,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <header className="site">
           {/* A full page load, so it also clears the claim that is open. */}
           <a href="/">Clawback</a>
-          <p>Prototype. Fictional claims only.</p>
+          <p>
+            Prototype. Fictional claims only. <a href="/rules">Rules</a>
+          </p>
         </header>
         {children}
         <footer className="site">

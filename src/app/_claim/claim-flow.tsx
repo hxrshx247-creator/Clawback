@@ -10,13 +10,16 @@ import {
   type ActionLogEntry,
   type CheckReport,
   type ClaimFacts,
+  type CountryPack,
   type LetterDetails,
   type Reading,
 } from '@/schemas';
+import { moveCase, newProgress, type CaseAction, type CaseProgress } from '@/cases';
+import { problemTexts } from './case-text';
 import { ConfirmScreen } from './confirm-screen';
-import { blankFacts, logEntry } from './fact-edit';
+import { blankFacts } from './fact-edit';
 import { LetterScreen, type LetterWork } from './letter-screen';
-import type { PackChoice } from './pack-choice';
+import { CaseScreen } from './case-screen';
 import { ResultsScreen } from './results-screen';
 import { StartScreen, type DemoCard, type UploadFailure } from './start-screen';
 
@@ -54,25 +57,35 @@ async function call<T>(url: string, schema: z.ZodType<T>, init?: RequestInit): P
   }
 }
 
+/** The user's own date, as YYYY-MM-DD. */
+function localDate(now: Date): string {
+  return new Intl.DateTimeFormat('en-CA').format(now);
+}
+
 interface Work {
   reading: Reading;
   facts: ClaimFacts;
   packId: string;
   preparedBy: 'by-hand' | 'live-reading' | null;
-  log: ActionLogEntry[];
+  progress: CaseProgress;
   report: CheckReport | null;
   letter: LetterWork | null;
   writing: boolean;
 }
 
 /** Start, check the facts, then see the outcome. Everything stays in this page until it is saved. */
-export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: PackChoice[] }) {
+export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryPack[] }) {
   const [work, setWork] = useState<Work | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<UploadFailure | null>(null);
   const [checkError, setCheckError] = useState<string | null>(null);
   const main = useRef<HTMLElement>(null);
-  const stage = !work ? 'start' : !work.report ? 'confirm' : work.writing ? 'letter' : 'results';
+  const isSent = work?.progress.letterSentOn != null;
+  let stage = 'start';
+  if (work) stage = 'confirm';
+  if (work?.report) stage = work.writing ? 'letter' : 'results';
+  // The heading changes with the state, so each move is announced.
+  if (work && isSent) stage = `case-${work.progress.state}`;
   const shownStage = useRef(stage);
 
   useEffect(() => {
@@ -104,11 +117,24 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: PackChoi
       facts: reading.facts,
       packId,
       preparedBy,
-      log,
+      progress: newProgress(log),
       report: null,
       letter: null,
       writing: false,
     });
+  };
+
+  /** Applies a user action to the case, or shows why it is refused. */
+  const act = (current: Work, action: CaseAction, change: Partial<Work> = {}) => {
+    const now = new Date();
+    const outcome = moveCase(current.progress, action, {
+      now: now.toISOString(),
+      today: localDate(now),
+      pack,
+      decisionDate: current.facts.decision.decisionDate.value,
+    });
+    setCheckError(outcome.ok ? null : problemTexts[outcome.problem]);
+    if (outcome.ok) setWork({ ...current, ...change, progress: outcome.progress });
   };
 
   const openDemo = async (id: string) => {
@@ -140,10 +166,8 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: PackChoi
       body: JSON.stringify({ facts: current.facts, packId: current.packId }),
     });
     setBusy(false);
-    if (answer.ok) {
-      const log = [...current.log, logEntry('check-run', [], new Date().toISOString())];
-      setWork({ ...current, report: answer.value, log });
-    } else setCheckError(answer.error.message);
+    if (answer.ok) act(current, { type: 'check-run' }, { report: answer.value });
+    else setCheckError(answer.error.message);
   };
 
   const writeLetter = async (current: Work, details: LetterDetails) => {
@@ -157,13 +181,17 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: PackChoi
     setBusy(false);
     if (answer.ok) {
       const { text } = answer.value;
-      setWork({ ...current, letter: { details, original: text, text, approved: false } });
+      const letter = { details, original: text, text };
+      if (current.progress.state === 'letter-approved') {
+        act(current, { type: 'edit-letter' }, { letter });
+      } else setWork({ ...current, letter });
     } else setCheckError(answer.error.message);
   };
 
   const back = (current: Work) => {
     setCheckError(null);
-    if (current.writing) setWork({ ...current, writing: false });
+    if (current.progress.letterSentOn) setWork(null);
+    else if (current.writing) setWork({ ...current, writing: false });
     else if (current.report) setWork({ ...current, report: null });
     else setWork(null);
   };
@@ -179,11 +207,13 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: PackChoi
               back(work);
             }}
           >
-            {work.writing
-              ? '← Back to the results'
-              : work.report
-                ? '← Back to the facts'
-                : '← Start again'}
+            {isSent
+              ? '← Start a new claim'
+              : work.writing
+                ? '← Back to the results'
+                : work.report
+                  ? '← Back to the facts'
+                  : '← Start again'}
           </button>
           {work.reading.origin === 'saved' && (
             <p className="tag">
@@ -222,8 +252,12 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: PackChoi
             currency={pack.currency}
             busy={busy}
             onChange={(facts, entry) => {
-              const log = entry ? [...work.log, entry] : work.log;
-              setWork({ ...work, facts, log, letter: null });
+              const { actionLog } = work.progress;
+              const progress = {
+                ...work.progress,
+                actionLog: entry ? [...actionLog, entry] : actionLog,
+              };
+              setWork({ ...work, facts, progress, letter: null });
             }}
             onCheck={() => void check(work)}
           />
@@ -234,7 +268,7 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: PackChoi
           )}
         </>
       )}
-      {work?.report && !work.writing && (
+      {work?.report && !work.writing && !isSent && (
         <ResultsScreen
           report={work.report}
           facts={work.facts}
@@ -244,29 +278,42 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: PackChoi
           }}
         />
       )}
-      {work?.report && work.writing && (
+      {work?.report && work.writing && !isSent && (
         <LetterScreen
           letter={work.letter}
+          approved={work.progress.state === 'letter-approved'}
           currency={pack.currency}
           busy={busy}
           error={checkError}
+          today={localDate(new Date())}
+          earliest={work.facts.decision.decisionDate.value}
           onCreate={(details) => void writeLetter(work, details)}
           onEdit={(text) => {
             if (!work.letter) return;
-            const cleared = work.letter.approved
-              ? [logEntry('letter-approval-cleared', [], new Date().toISOString())]
-              : [];
-            const letter = { ...work.letter, text, approved: false };
-            setWork({ ...work, letter, log: [...work.log, ...cleared] });
+            const letter = { ...work.letter, text };
+            if (work.progress.state === 'letter-approved') {
+              act(work, { type: 'edit-letter' }, { letter });
+            } else setWork({ ...work, letter });
           }}
           onApprove={() => {
-            if (!work.letter) return;
-            const entry = logEntry('letter-approved', [], new Date().toISOString());
-            setWork({
-              ...work,
-              letter: { ...work.letter, approved: true },
-              log: [...work.log, entry],
-            });
+            if (work.letter) act(work, { type: 'approve-letter', text: work.letter.text });
+          }}
+          onSent={(on) => {
+            act(work, { type: 'mark-sent', on });
+          }}
+        />
+      )}
+      {work?.report && isSent && (
+        <CaseScreen
+          progress={work.progress}
+          facts={work.facts}
+          report={work.report}
+          pack={pack}
+          today={localDate(new Date())}
+          problem={checkError}
+          onAction={(action) => {
+            const restart = { report: null, letter: null, writing: false };
+            act(work, action, action.type === 'new-facts' ? restart : {});
           }}
         />
       )}

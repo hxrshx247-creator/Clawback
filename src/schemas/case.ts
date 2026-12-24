@@ -14,6 +14,25 @@ export const caseStateSchema = z.enum([
   'closed',
 ]);
 
+/** What the insurer's reply amounts to. The user decides, and only then does it count. */
+export const replyTypeSchema = z.enum([
+  'accepted',
+  'partly-accepted',
+  'rejected',
+  'documents-requested',
+  'no-decision',
+]);
+
+export const replySchema = z.strictObject({
+  id: z.string().min(1),
+  receivedOn: isoDateSchema,
+  type: replyTypeSchema,
+  /** The user's own short note. */
+  summary: z.string().max(500),
+  /** Null until the user confirms the type. An unconfirmed reply changes nothing. */
+  confirmedAt: z.iso.datetime().nullable(),
+});
+
 /** Holds ids only. Strict, so document text cannot be added by accident. */
 export const actionLogEntrySchema = z.strictObject({
   at: z.iso.datetime(),
@@ -45,7 +64,9 @@ export const caseSchema = z.strictObject({
   facts: claimFactsSchema,
   report: checkReportSchema.nullable(),
   letterText: z.string().nullable(),
+  letterApprovedAt: z.iso.datetime().nullable(),
   letterSentOn: isoDateSchema.nullable(),
+  replies: z.array(replySchema),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   actionLog: z.array(actionLogEntrySchema),
@@ -54,3 +75,5 @@ export const caseSchema = z.strictObject({
 export type CaseState = z.infer<typeof caseStateSchema>;
 export type ActionLogEntry = z.infer<typeof actionLogEntrySchema>;
 export type Case = z.infer<typeof caseSchema>;
+export type ReplyType = z.infer<typeof replyTypeSchema>;
+export type Reply = z.infer<typeof replySchema>;

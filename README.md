@@ -9,15 +9,15 @@ checks the math, and every rule shows its source, dates and status.
 
 ## Status
 
-| Phase                         | State                                         |
-| ----------------------------- | --------------------------------------------- |
-| P0 Rules and setup            | Done, answers and rules accepted              |
-| P1 Checker                    | Built, matches D1 to D6                       |
-| P2 Reader and confirmation    | Built, not yet tried with the live AI service |
-| P3 Results and letter         | Built, not deployed. P2 must pass first       |
-| P4 Accounts and case tracking | Not started                                   |
-| P5 Controlled learning        | Not started                                   |
-| P6 Release                    | Not started                                   |
+| Phase                      | State                                         |
+| -------------------------- | --------------------------------------------- |
+| P0 Rules and setup         | Done, answers and rules accepted              |
+| P1 Checker                 | Built, matches D1 to D6                       |
+| P2 Reader and confirmation | Built, not yet tried with the live AI service |
+| P3 Results and letter      | Built, not deployed. P2 must pass first       |
+| P4 Accounts and tracking   | Tracking and escalation built, nothing saved  |
+| P5 Controlled learning     | Not started                                   |
+| P6 Release                 | Not started                                   |
 
 ## Setup
 
@@ -69,6 +69,16 @@ questionable. The user edits it, is warned if an amount changes, and must approv
 printing. Clawback never sends it.
 
 `npm run build` and then `npm run e2e` run the browser tests in the Chrome on your computer.
+
+## Tracking a case
+
+After the letter is approved, the user enters the date they sent it. `src/cases` holds the allowed moves
+and the engine works out the dates from the rules in force on that day. When the outside authority can
+take the case, Clawback prepares a file to read, approve, print and submit by hand. Until accounts exist,
+a tracked case lives only in the open page.
+
+`/rules` shows every version of every rule. Meridia has one proposed change that nobody has approved, to
+show that a waiting change affects nothing.
 
 ## Changing a rule
 
