@@ -14,8 +14,8 @@ function isAnswered(fact: Fact<unknown>): boolean {
   return fact.status !== 'extracted' && fact.status !== 'missing';
 }
 
-/** Paths of the facts the checks need and the user has not answered yet. */
-export function findUnansweredFacts(facts: ClaimFacts): string[] {
+/** The facts the checks need for this claim, with their paths. */
+function requiredFacts(facts: ClaimFacts): [string, Fact<unknown>][] {
   const { policy, bill, decision } = facts;
   const required: [string, Fact<unknown>][] = [
     ['policy.periodStart', policy.periodStart],
@@ -67,9 +67,20 @@ export function findUnansweredFacts(facts: ClaimFacts): string[] {
   if (!citesClause && decision.type.value !== 'documents-requested') {
     required.push(['decision.noOtherLetter', decision.noOtherLetter]);
   }
-  const unanswered = required.filter(([, fact]) => !isAnswered(fact)).map(([path]) => path);
+  return required;
+}
+
+export function findRequiredFacts(facts: ClaimFacts): string[] {
+  return requiredFacts(facts).map(([path]) => path);
+}
+
+/** Paths of the facts the checks need and the user has not answered yet. */
+export function findUnansweredFacts(facts: ClaimFacts): string[] {
+  const unanswered = requiredFacts(facts)
+    .filter(([, fact]) => !isAnswered(fact))
+    .map(([path]) => path);
   // A cut without an amount cannot be reported at all, so "I don't know" is not enough here.
-  const unknownCuts = decision.deductions
+  const unknownCuts = facts.decision.deductions
     .filter(({ fact }) => fact.status === 'unknown')
     .map(({ id }) => `decision.deductions.${id}`);
   return [...unanswered, ...unknownCuts];

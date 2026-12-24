@@ -16,21 +16,27 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
     "rules:approve": "node scripts/approve-rules.ts",
+    "demos:pdf": "node scripts/make-demo-pdfs.ts",
     "packs:check": "vitest run tests/packs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "unpdf": "3.1.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
+    "pdf-lib": "1.17.1",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",

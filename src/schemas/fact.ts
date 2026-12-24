@@ -41,6 +41,7 @@ export function factOf<T extends z.ZodType>(value: T) {
     });
 }
 
+export type SourceDocument = z.infer<typeof sourceDocumentSchema>;
 export type FactSource = z.infer<typeof factSourceSchema>;
 export type FactStatus = z.infer<typeof factStatusSchema>;
 export interface Fact<T> {

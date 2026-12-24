@@ -1,0 +1,251 @@
+{
+  "readerVersion": "1.0.0",
+  "preparedBy": "by-hand",
+  "pages": {
+    "policy": [
+      "TARANGINI HEALTH INSURANCE (FICTIONAL COMPANY)\nFamily Care Policy\nFictional document for demonstration only\n\nPOLICY SCHEDULE\nPolicy number: THI-FC-204417\nInsured person: Meera Nair (fictional)\nPolicy period: 01 April 2026 to 31 March 2027\nSum insured: Rs. 5,00,000.00\nInsured without a break since 01 April 2019",
+      "SECTION 4: HOSPITAL EXPENSES\n\n4.1 Room rent is payable up to Rs. 5,000.00 per day.\n4.2 If the insured person occupies a room above the limit in clause 4.1, surgeon's fees, nursing charges and operation theatre charges are payable in the proportion that the limit bears to the actual room rent.\n4.3 The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.\n\nSECTION 9: COMPLAINTS\n\n9.1 Complaints may be sent to the grievance officer at the address in the schedule."
+    ],
+    "bill": [
+      "VASANTHA GROVE HOSPITAL (FICTIONAL)\nFinal hospital bill\nFictional document for demonstration only\n\nPatient: Meera Nair (fictional)\nAdmitted: 03 August 2026\nDischarged: 07 August 2026\n\nItem    Amount (Rs.)\nRoom rent, 4 days at Rs. 4,500.00 per day    18,000.00\nSurgeon's fees    60,000.00\nNursing charges    10,500.00\nOperation theatre charges    20,000.00\nMedicines and consumables    25,000.00\nDiagnostic tests    15,000.00\nTotal billed    1,48,500.00"
+    ],
+    "insurer-letter": [
+      "TARANGINI HEALTH INSURANCE (FICTIONAL COMPANY)\nClaim rejection letter\nFictional document for demonstration only\n\nClaim number: CLM-2026-008832\nPolicy number: THI-FC-204417\nDate of decision: 15 September 2026\nDate of admission: 03 August 2026\n\nWe reject this claim because high blood pressure was not declared when the policy was bought.\nAmount claimed: Rs. 1,48,500.00\nAmount paid: Rs. 0.00\nAmount not paid: Rs. 1,48,500.00"
+    ]
+  },
+  "output": {
+    "policy": {
+      "periodStart": [
+        {
+          "value": "2026-04-01",
+          "page": 1,
+          "quote": "Policy period: 01 April 2026 to 31 March 2027",
+          "clause": ""
+        }
+      ],
+      "continuousCoverStart": [
+        {
+          "value": "2019-04-01",
+          "page": 1,
+          "quote": "Insured without a break since 01 April 2019",
+          "clause": ""
+        }
+      ],
+      "coverHadGap": [
+        {
+          "value": false,
+          "page": 1,
+          "quote": "Insured without a break since 01 April 2019",
+          "clause": ""
+        }
+      ],
+      "roomLimitPerDay": [
+        {
+          "value": "5000.00",
+          "page": 2,
+          "quote": "Room rent is payable up to Rs. 5,000.00 per day.",
+          "clause": "4.1"
+        }
+      ],
+      "ratioTreatments": {
+        "icu": [
+          {
+            "value": "exempt",
+            "page": 2,
+            "quote": "The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
+            "clause": "4.3"
+          }
+        ],
+        "surgeon": [
+          {
+            "value": "included",
+            "page": 2,
+            "quote": "If the insured person occupies a room above the limit in clause 4.1, surgeon's fees, nursing charges and operation theatre charges are payable in the proportion that the limit bears to the actual room rent.",
+            "clause": "4.2"
+          }
+        ],
+        "nursing": [
+          {
+            "value": "included",
+            "page": 2,
+            "quote": "If the insured person occupies a room above the limit in clause 4.1, surgeon's fees, nursing charges and operation theatre charges are payable in the proportion that the limit bears to the actual room rent.",
+            "clause": "4.2"
+          }
+        ],
+        "theatre": [
+          {
+            "value": "included",
+            "page": 2,
+            "quote": "If the insured person occupies a room above the limit in clause 4.1, surgeon's fees, nursing charges and operation theatre charges are payable in the proportion that the limit bears to the actual room rent.",
+            "clause": "4.2"
+          }
+        ],
+        "medicines-consumables": [
+          {
+            "value": "exempt",
+            "page": 2,
+            "quote": "The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
+            "clause": "4.3"
+          }
+        ],
+        "implants-devices": [
+          {
+            "value": "exempt",
+            "page": 2,
+            "quote": "The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
+            "clause": "4.3"
+          }
+        ],
+        "diagnostics": [
+          {
+            "value": "exempt",
+            "page": 2,
+            "quote": "The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
+            "clause": "4.3"
+          }
+        ],
+        "other": []
+      },
+      "separateLimits": []
+    },
+    "bill": {
+      "total": [
+        {
+          "value": "148500.00",
+          "page": 1,
+          "quote": "Total billed 1,48,500.00",
+          "clause": ""
+        }
+      ],
+      "roomRatePerDay": [
+        {
+          "value": "4500.00",
+          "page": 1,
+          "quote": "Room rent, 4 days at Rs. 4,500.00 per day",
+          "clause": ""
+        }
+      ],
+      "roomDays": [
+        {
+          "value": 4,
+          "page": 1,
+          "quote": "Room rent, 4 days at Rs. 4,500.00 per day",
+          "clause": ""
+        }
+      ],
+      "lines": [
+        {
+          "description": "Room, 4 days",
+          "categories": ["room"],
+          "billed": "18000.00",
+          "itemised": true,
+          "page": 1,
+          "quote": "Room rent, 4 days at Rs. 4,500.00 per day 18,000.00",
+          "clause": ""
+        },
+        {
+          "description": "Surgeon's fees",
+          "categories": ["surgeon"],
+          "billed": "60000.00",
+          "itemised": true,
+          "page": 1,
+          "quote": "Surgeon's fees 60,000.00",
+          "clause": ""
+        },
+        {
+          "description": "Nursing charges",
+          "categories": ["nursing"],
+          "billed": "10500.00",
+          "itemised": true,
+          "page": 1,
+          "quote": "Nursing charges 10,500.00",
+          "clause": ""
+        },
+        {
+          "description": "Operation theatre charges",
+          "categories": ["theatre"],
+          "billed": "20000.00",
+          "itemised": true,
+          "page": 1,
+          "quote": "Operation theatre charges 20,000.00",
+          "clause": ""
+        },
+        {
+          "description": "Medicines and consumables",
+          "categories": ["medicines-consumables"],
+          "billed": "25000.00",
+          "itemised": true,
+          "page": 1,
+          "quote": "Medicines and consumables 25,000.00",
+          "clause": ""
+        },
+        {
+          "description": "Diagnostic tests",
+          "categories": ["diagnostics"],
+          "billed": "15000.00",
+          "itemised": true,
+          "page": 1,
+          "quote": "Diagnostic tests 15,000.00",
+          "clause": ""
+        }
+      ]
+    },
+    "decision": {
+      "type": [
+        {
+          "value": "rejected",
+          "page": 1,
+          "quote": "We reject this claim because high blood pressure was not declared when the policy was bought.",
+          "clause": ""
+        }
+      ],
+      "decisionDate": [
+        {
+          "value": "2026-09-15",
+          "page": 1,
+          "quote": "Date of decision: 15 September 2026",
+          "clause": ""
+        }
+      ],
+      "admissionDate": [
+        {
+          "value": "2026-08-03",
+          "page": 1,
+          "quote": "Date of admission: 03 August 2026",
+          "clause": ""
+        }
+      ],
+      "totalPaid": [
+        {
+          "value": "0.00",
+          "page": 1,
+          "quote": "Amount paid: Rs. 0.00",
+          "clause": ""
+        }
+      ],
+      "totalDeducted": [
+        {
+          "value": "148500.00",
+          "page": 1,
+          "quote": "Amount not paid: Rs. 1,48,500.00",
+          "clause": ""
+        }
+      ],
+      "deductions": [],
+      "rejectionReasons": [
+        {
+          "kind": "non-disclosure",
+          "text": "We reject this claim because high blood pressure was not declared when the policy was bought.",
+          "page": 1,
+          "quote": "We reject this claim because high blood pressure was not declared when the policy was bought.",
+          "clause": ""
+        }
+      ],
+      "missingDocuments": [],
+      "clausesCited": [],
+      "mentionsAnnexure": [],
+      "fraudAlleged": [],
+      "committeeApprovalStated": []
+    }
+  }
+}

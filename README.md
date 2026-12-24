@@ -9,15 +9,15 @@ checks the math, and every rule shows its source, dates and status.
 
 ## Status
 
-| Phase                         | State                            |
-| ----------------------------- | -------------------------------- |
-| P0 Rules and setup            | Done, answers and rules accepted |
-| P1 Checker                    | Built, matches D1 to D6          |
-| P2 Reader and confirmation    | Not started                      |
-| P3 Results and letter         | Not started                      |
-| P4 Accounts and case tracking | Not started                      |
-| P5 Controlled learning        | Not started                      |
-| P6 Release                    | Not started                      |
+| Phase                         | State                                         |
+| ----------------------------- | --------------------------------------------- |
+| P0 Rules and setup            | Done, answers and rules accepted              |
+| P1 Checker                    | Built, matches D1 to D6                       |
+| P2 Reader and confirmation    | Built, not yet tried with the live AI service |
+| P3 Results and letter         | Not started                                   |
+| P4 Accounts and case tracking | Not started                                   |
+| P5 Controlled learning        | Not started                                   |
+| P6 Release                    | Not started                                   |
 
 ## Setup
 
@@ -37,12 +37,26 @@ npm run check
 | ---------------- | -------------------------------------------------------------------------------- |
 | `src/schemas`    | The shape of every record, checked at run time                                   |
 | `src/packs`      | One data file per country: rules, currency, complaint route and letter           |
+| `src/reader`     | PDF text, the AI request, the quote check and saved readings                     |
 | `src/engine`     | The Checker: calculation, claim findings and rule dates. No AI, network or clock |
 | `src/app`        | Screens and API routes                                                           |
 | `fixtures/cases` | Fictional demo documents, their facts and the hand-worked answers                |
 | `docs`           | [Hand-worked answers](docs/hand-worked-answers.md) and decision records          |
 
 A test fails the build if one module imports another that it should not.
+
+## Reading documents
+
+The app sends the page text of the three PDFs to Claude and gets back values, each with a page and a
+quote. Code keeps a value only if its quote is on that page and contains that amount or date. If two
+passages disagree, the user is asked. The user confirms every fact before anything is calculated.
+
+Live reading is off by default. To try it on your own machine, copy `.env.example` to `.env.local` and
+add a key with a spending limit. It stays off in production until accounts and a daily limit exist.
+The model named in `src/reader/versions` keeps request data for 30 days.
+
+The demos use saved readings. **They were prepared by hand, not by the AI**, and the app says so.
+`npm run demos:pdf` redraws the demo PDFs.
 
 ## Changing a rule
 
