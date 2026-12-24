@@ -1,6 +1,6 @@
 {
-  "readerVersion": "1.0.0",
-  "preparedBy": "by-hand",
+  "readerVersion": "1.1.0",
+  "preparedBy": "live-reading",
   "pages": {
     "policy": [
       "TARANGINI HEALTH INSURANCE (FICTIONAL COMPANY)\nFamily Care Policy\nFictional document for demonstration only\n\nPOLICY SCHEDULE\nPolicy number: THI-FC-204417\nInsured person: Meera Nair (fictional)\nPolicy period: 01 April 2026 to 31 March 2027\nSum insured: Rs. 5,00,000.00\nInsured without a break since 01 April 2019",
@@ -41,9 +41,9 @@
       ],
       "roomLimitPerDay": [
         {
-          "value": "5000.00",
+          "value": "5,000.00",
           "page": 2,
-          "quote": "Room rent is payable up to Rs. 5,000.00 per day.",
+          "quote": "4.1 Room rent is payable up to Rs. 5,000.00 per day.",
           "clause": "4.1"
         }
       ],
@@ -52,7 +52,7 @@
           {
             "value": "exempt",
             "page": 2,
-            "quote": "The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
+            "quote": "4.3 The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
             "clause": "4.3"
           }
         ],
@@ -60,7 +60,7 @@
           {
             "value": "included",
             "page": 2,
-            "quote": "If the insured person occupies a room above the limit in clause 4.1, surgeon's fees, nursing charges and operation theatre charges are payable in the proportion that the limit bears to the actual room rent.",
+            "quote": "4.2 If the insured person occupies a room above the limit in clause 4.1, surgeon's fees, nursing charges and operation theatre charges are payable in the proportion that the limit bears to the actual room rent.",
             "clause": "4.2"
           }
         ],
@@ -68,7 +68,7 @@
           {
             "value": "included",
             "page": 2,
-            "quote": "If the insured person occupies a room above the limit in clause 4.1, surgeon's fees, nursing charges and operation theatre charges are payable in the proportion that the limit bears to the actual room rent.",
+            "quote": "4.2 If the insured person occupies a room above the limit in clause 4.1, surgeon's fees, nursing charges and operation theatre charges are payable in the proportion that the limit bears to the actual room rent.",
             "clause": "4.2"
           }
         ],
@@ -76,7 +76,7 @@
           {
             "value": "included",
             "page": 2,
-            "quote": "If the insured person occupies a room above the limit in clause 4.1, surgeon's fees, nursing charges and operation theatre charges are payable in the proportion that the limit bears to the actual room rent.",
+            "quote": "4.2 If the insured person occupies a room above the limit in clause 4.1, surgeon's fees, nursing charges and operation theatre charges are payable in the proportion that the limit bears to the actual room rent.",
             "clause": "4.2"
           }
         ],
@@ -84,7 +84,7 @@
           {
             "value": "exempt",
             "page": 2,
-            "quote": "The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
+            "quote": "4.3 The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
             "clause": "4.3"
           }
         ],
@@ -92,7 +92,7 @@
           {
             "value": "exempt",
             "page": 2,
-            "quote": "The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
+            "quote": "4.3 The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
             "clause": "4.3"
           }
         ],
@@ -100,7 +100,7 @@
           {
             "value": "exempt",
             "page": 2,
-            "quote": "The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
+            "quote": "4.3 The proportion in clause 4.2 does not apply to intensive care, medicines and consumables, implants and medical devices, or diagnostic tests, which are payable in full.",
             "clause": "4.3"
           }
         ],
@@ -111,17 +111,17 @@
     "bill": {
       "total": [
         {
-          "value": "148500.00",
+          "value": "1,48,500.00",
           "page": 1,
-          "quote": "Total billed 1,48,500.00",
+          "quote": "Total billed    1,48,500.00",
           "clause": ""
         }
       ],
       "roomRatePerDay": [
         {
-          "value": "4500.00",
+          "value": "4,500.00",
           "page": 1,
-          "quote": "Room rent, 4 days at Rs. 4,500.00 per day",
+          "quote": "Room rent, 4 days at Rs. 4,500.00 per day    18,000.00",
           "clause": ""
         }
       ],
@@ -129,63 +129,63 @@
         {
           "value": 4,
           "page": 1,
-          "quote": "Room rent, 4 days at Rs. 4,500.00 per day",
+          "quote": "Room rent, 4 days at Rs. 4,500.00 per day    18,000.00",
           "clause": ""
         }
       ],
       "lines": [
         {
-          "description": "Room, 4 days",
+          "description": "Room rent, 4 days at Rs. 4,500.00 per day",
           "categories": ["room"],
-          "billed": "18000.00",
+          "billed": "18,000.00",
           "itemised": true,
           "page": 1,
-          "quote": "Room rent, 4 days at Rs. 4,500.00 per day 18,000.00",
+          "quote": "Room rent, 4 days at Rs. 4,500.00 per day    18,000.00",
           "clause": ""
         },
         {
           "description": "Surgeon's fees",
           "categories": ["surgeon"],
-          "billed": "60000.00",
+          "billed": "60,000.00",
           "itemised": true,
           "page": 1,
-          "quote": "Surgeon's fees 60,000.00",
+          "quote": "Surgeon's fees    60,000.00",
           "clause": ""
         },
         {
           "description": "Nursing charges",
           "categories": ["nursing"],
-          "billed": "10500.00",
+          "billed": "10,500.00",
           "itemised": true,
           "page": 1,
-          "quote": "Nursing charges 10,500.00",
+          "quote": "Nursing charges    10,500.00",
           "clause": ""
         },
         {
           "description": "Operation theatre charges",
           "categories": ["theatre"],
-          "billed": "20000.00",
+          "billed": "20,000.00",
           "itemised": true,
           "page": 1,
-          "quote": "Operation theatre charges 20,000.00",
+          "quote": "Operation theatre charges    20,000.00",
           "clause": ""
         },
         {
           "description": "Medicines and consumables",
           "categories": ["medicines-consumables"],
-          "billed": "25000.00",
+          "billed": "25,000.00",
           "itemised": true,
           "page": 1,
-          "quote": "Medicines and consumables 25,000.00",
+          "quote": "Medicines and consumables    25,000.00",
           "clause": ""
         },
         {
           "description": "Diagnostic tests",
           "categories": ["diagnostics"],
-          "billed": "15000.00",
+          "billed": "15,000.00",
           "itemised": true,
           "page": 1,
-          "quote": "Diagnostic tests 15,000.00",
+          "quote": "Diagnostic tests    15,000.00",
           "clause": ""
         }
       ]
@@ -225,7 +225,7 @@
       ],
       "totalDeducted": [
         {
-          "value": "148500.00",
+          "value": "1,48,500.00",
           "page": 1,
           "quote": "Amount not paid: Rs. 1,48,500.00",
           "clause": ""
@@ -235,7 +235,7 @@
       "rejectionReasons": [
         {
           "kind": "non-disclosure",
-          "text": "We reject this claim because high blood pressure was not declared when the policy was bought.",
+          "text": "high blood pressure was not declared when the policy was bought.",
           "page": 1,
           "quote": "We reject this claim because high blood pressure was not declared when the policy was bought.",
           "clause": ""

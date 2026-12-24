@@ -172,6 +172,9 @@ describe('POST /api/read', () => {
   });
 
   it('answers 502 when the reading fails, and 504 when it takes too long', async () => {
+    useModel({ kind: 'limit-reached' });
+    const limited = await read(uploadRequest(demoFiles('d1')));
+    expect([limited.status, (await errorOf(limited)).code]).toEqual([503, 'reading-limit-reached']);
     useModel({ kind: 'refused' });
     expect((await read(uploadRequest(demoFiles('d1')))).status).toBe(502);
     vi.spyOn(live, 'liveReader').mockReturnValue(() => Promise.reject(new Error('late')));
@@ -193,11 +196,14 @@ describe('POST /api/read', () => {
 
   it('keeps live reading off in production and without a key', () => {
     vi.stubEnv('LIVE_READING', 'on');
-    vi.stubEnv('ANTHROPIC_API_KEY', '');
+    vi.stubEnv('GEMINI_API_KEY', '');
+    vi.stubEnv('ANTHROPIC_API_KEY', 'not-the-key-this-version-uses');
     expect(live.liveReader()).toBeNull();
-    vi.stubEnv('ANTHROPIC_API_KEY', 'not-a-real-key');
+    vi.stubEnv('GEMINI_API_KEY', 'not-a-real-key');
     vi.stubEnv('NODE_ENV', 'production');
     expect(live.liveReader()).toBeNull();
+    vi.stubEnv('NODE_ENV', 'development');
+    expect(live.liveReader()).not.toBeNull();
   });
 
   it('F1.4 logs the id, route, status and time, and nothing from the documents', async () => {

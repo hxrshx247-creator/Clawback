@@ -45,17 +45,28 @@ npm run check
 
 A test fails the build if one module imports another that it should not.
 
+`/` introduces Clawback, `/check` is the check itself and `/rules` shows every rule. Colours, type and
+spacing are set once, at the top of `src/app/globals.css`.
+
 ## Reading documents
 
-The app sends the page text of the three PDFs to Claude and gets back values, each with a page and a
+The app sends the page text of the three PDFs to Google's Gemini and gets back values, each with a page and a
 quote. Code keeps a value only if its quote is on that page and contains that amount or date. If two
 passages disagree, the user is asked. The user confirms every fact before anything is calculated.
 
-Live reading is off by default. To try it on your own machine, copy `.env.example` to `.env.local` and
-add a key with a spending limit. It stays off in production until accounts and a daily limit exist.
-The model named in `src/reader/versions` keeps request data for 30 days.
+Live reading is off by default, and stays off in production until accounts and a daily limit exist. To
+try it on your own machine:
 
-The demos use saved readings. **They were prepared by hand, not by the AI**, and the app says so.
+1. Create a free key at https://aistudio.google.com/apikey. Leave billing off.
+2. Copy `.env.example` to `.env.local`, set `LIVE_READING=on` and put the key after `GEMINI_API_KEY=`.
+3. `npm run reader:live` reads the demo documents with the real AI and compares the result with the facts
+   entered by hand. The raw replies are kept in `test-results/live`.
+
+**On Google's free plan, people at Google may read what is sent, and it may be used to improve Google's
+products.** Send fictional documents only. The AI service and model are named in `src/reader/versions`.
+
+The demos use saved readings, so they work without the AI service. Each one is Gemini's own reply to the
+demo documents, kept unchanged on 25 December 2026, and the app labels it as saved.
 `npm run demos:pdf` redraws the demo PDFs.
 
 ## Results and letter

@@ -5,8 +5,11 @@ import { documentNames } from './result-text';
 export function Quote({ source }: { source: FactSource }) {
   return (
     <p className="source">
-      <q>{source.quote}</q> {documentNames[source.document]}, page {source.page}
-      {source.clause && `, clause ${source.clause}`}
+      <q>{source.quote}</q>{' '}
+      <span>
+        {documentNames[source.document]}, page {source.page}
+        {source.clause && `, clause ${source.clause}`}
+      </span>
     </p>
   );
 }

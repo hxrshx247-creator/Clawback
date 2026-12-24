@@ -57,7 +57,7 @@ export async function makePdf(pages: (string | null)[]): Promise<Uint8Array> {
 }
 
 /** Values only, with row ids by position, so hand-made and read facts can be compared. */
-export function comparable(facts: ClaimFacts): unknown {
+function comparable(facts: ClaimFacts): unknown {
   const lineNumbers = new Map(facts.bill.lines.map(({ id }, index) => [id, index + 1]));
   const strip = (item: unknown): unknown => {
     if (Array.isArray(item)) return item.map(strip);
@@ -75,6 +75,31 @@ export function comparable(facts: ClaimFacts): unknown {
     );
   };
   return strip(facts);
+}
+
+const squeeze = (text: string) => text.replace(/\s+/g, '');
+
+/**
+ * What was read must equal the facts entered by hand. Two labels may be copied at another length: a
+ * bill line's name and the words of a rejection. Those must stand in the document instead. No result
+ * depends on them.
+ */
+export function expectSameFacts(read: ClaimFacts, expected: ClaimFacts, pages: Pages): void {
+  const billText = squeeze(pages.bill.join());
+  const letterText = squeeze(pages['insurer-letter'].join());
+  for (const { fact } of read.bill.lines) {
+    expect(billText).toContain(squeeze(fact.value?.description ?? 'no value'));
+  }
+  for (const { value } of read.decision.rejectionReasons) {
+    expect(letterText).toContain(squeeze(value?.text ?? 'no value'));
+  }
+  const withoutLabels = (facts: ClaimFacts) => {
+    const copy = structuredClone(facts);
+    for (const { fact } of copy.bill.lines) if (fact.value) fact.value.description = '';
+    for (const { value } of copy.decision.rejectionReasons) if (value) value.text = '';
+    return comparable(copy);
+  };
+  expect(withoutLabels(read)).toEqual(withoutLabels(expected));
 }
 
 export async function errorOf(response: Response): Promise<{ code: string; details?: unknown }> {

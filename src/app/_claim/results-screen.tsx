@@ -6,6 +6,19 @@ import { Quote } from './quote';
 import { findingTitles, proofTexts, resultNames, summarise } from './result-text';
 import { RulePassport } from './rule-passport';
 
+/** The amount in a headline is set in the face that has the currency signs. */
+function Headline({ text }: { text: string }) {
+  return text.split(/((?:₹|Mc )[\d,.]+)/).map((part, index) =>
+    index % 2 === 1 ? (
+      <span className="headline-amount" key={index}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 function Verdict({ result }: { result: keyof typeof resultNames }) {
   const { icon, name } = resultNames[result];
   return (
@@ -38,7 +51,9 @@ export function ResultsScreen({ report, facts, pack, onLetter }: Props) {
 
   return (
     <>
-      <h1 tabIndex={-1}>{title}</h1>
+      <h1 tabIndex={-1}>
+        <Headline text={title} />
+      </h1>
       <p className="lead">{detail}</p>
       {canDispute && (
         <button type="button" className="primary" onClick={onLetter}>
@@ -48,13 +63,17 @@ export function ResultsScreen({ report, facts, pack, onLetter }: Props) {
 
       {totals && (
         <section aria-labelledby="title-totals">
-          <h2 id="title-totals">Where the money went</h2>
-          <p>
-            Billed {totals.billedMinor === null ? 'not known' : money(totals.billedMinor)}. Paid{' '}
-            {totals.paidMinor === null ? 'not known' : money(totals.paidMinor)}. Cut{' '}
-            {money(totals.deductedMinor)}, which splits like this:
-          </p>
+          <div className="split-head">
+            <h2 id="title-totals">Where the money went</h2>
+            <p>
+              Billed {totals.billedMinor === null ? 'not known' : money(totals.billedMinor)}. Cut{' '}
+              {money(totals.deductedMinor)}. Drawn to scale.
+            </p>
+          </div>
           <div className="split" aria-hidden="true">
+            {totals.paidMinor !== null && totals.paidMinor > 0 && (
+              <span className="split-paid" style={{ flexGrow: totals.paidMinor }} />
+            )}
             {parts.map(
               ([result, minor]) =>
                 minor > 0 && (
@@ -62,16 +81,24 @@ export function ResultsScreen({ report, facts, pack, onLetter }: Props) {
                 ),
             )}
           </div>
-          <dl className="totals">
-            {parts.map(([result, minor]) => (
-              <div key={result}>
-                <dt>
-                  <Verdict result={result} />
-                </dt>
-                <dd>{money(minor)}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="split-key">
+            <p>
+              <span className="paid-name">Paid</span>{' '}
+              <span className="paid-amount">
+                {totals.paidMinor === null ? 'Not known' : money(totals.paidMinor)}
+              </span>
+            </p>
+            <dl className="totals">
+              {parts.map(([result, minor]) => (
+                <div key={result}>
+                  <dt>
+                    <Verdict result={result} />
+                  </dt>
+                  <dd>{money(minor)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </section>
       )}
 
@@ -99,26 +126,32 @@ export function ResultsScreen({ report, facts, pack, onLetter }: Props) {
                       <strong>Next:</strong> {proofTexts[item.proofRequest]}
                     </p>
                   )}
-                  <h3>What the documents say</h3>
-                  {cut?.fact.source ? (
-                    <Quote source={cut.fact.source} />
-                  ) : (
-                    <p className="source">You typed this cut in, so there is no quote.</p>
-                  )}
-                  {item.clauses.map((clause) => (
-                    <Quote key={`${clause.page}-${clause.quote}`} source={clause} />
-                  ))}
-                  <h3>How it was worked out</h3>
-                  <ol className="steps">
-                    {item.steps.map(({ text, amountMinor }, index) => (
-                      <li key={index}>
-                        <span>{text}</span>
-                        {amountMinor !== null && (
-                          <span className="amount">{money(amountMinor)}</span>
-                        )}
-                      </li>
-                    ))}
-                  </ol>
+                  <div className="evidence">
+                    <div>
+                      <h3>What the documents say</h3>
+                      {cut?.fact.source ? (
+                        <Quote source={cut.fact.source} />
+                      ) : (
+                        <p className="source">You typed this cut in, so there is no quote.</p>
+                      )}
+                      {item.clauses.map((clause) => (
+                        <Quote key={`${clause.page}-${clause.quote}`} source={clause} />
+                      ))}
+                    </div>
+                    <div>
+                      <h3>How it was worked out</h3>
+                      <ol className="steps">
+                        {item.steps.map(({ text, amountMinor }, index) => (
+                          <li key={index}>
+                            <span>{text}</span>
+                            {amountMinor !== null && (
+                              <span className="amount">{money(amountMinor)}</span>
+                            )}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  </div>
                   <h3>Rules behind it</h3>
                   {item.rules.map((use) => (
                     <RulePassport key={`${use.ruleId}-${use.ruleVersion}`} use={use} pack={pack} />
