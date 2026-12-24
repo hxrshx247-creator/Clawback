@@ -9,6 +9,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { format } from 'prettier';
 import { fingerprintOf } from '../src/packs/fingerprint.ts';
 
 interface StoredVersion {
@@ -64,5 +65,10 @@ for (const { pack } of files) {
 if (wanted.size > 0) throw new Error(`Not found: ${[...wanted].join(', ')}`);
 
 // Nothing is written unless every named version was approved.
-for (const { file, pack } of files) writeFileSync(file, `${JSON.stringify(pack, null, 2)}\n`);
+for (const { file, pack } of files) {
+  writeFileSync(
+    file,
+    await format(JSON.stringify(pack, null, 2), { parser: 'json', printWidth: 100 }),
+  );
+}
 console.log(`Approved by ${by.trim()} on ${on}:\n${approved.join('\n') || 'nothing new'}`);
