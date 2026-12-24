@@ -21,6 +21,7 @@ import { blankFacts } from './fact-edit';
 import { LetterScreen, type LetterWork } from './letter-screen';
 import { CaseScreen } from './case-screen';
 import { ResultsScreen } from './results-screen';
+import { SiteHeader } from '../_site/site-header';
 import { StartScreen, type DemoCard, type UploadFailure } from './start-screen';
 
 const demoSchema = z.object({
@@ -40,6 +41,21 @@ const errorSchema = z.object({
     })
     .optional(),
 });
+
+const stages = ['Documents', 'Facts', 'Results', 'Letter', 'Follow-up'];
+
+/** Which step of the check is open. */
+function Stages({ open }: { open: number }) {
+  return (
+    <ol className="stages" aria-label="Steps in this check">
+      {stages.map((name, index) => (
+        <li key={name} aria-current={index === open ? 'step' : undefined}>
+          {name}
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 const offline = 'We could not reach Clawback. Check your connection and try again.';
 
@@ -107,6 +123,11 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
     main.current?.querySelector('h1')?.focus();
     window.scrollTo(0, 0);
   }, [stage]);
+
+  let step = 0;
+  if (work) step = 1;
+  if (work?.report) step = work.writing ? 3 : 2;
+  if (isSent) step = 4;
 
   const pack = packs.find(({ id }) => id === (work?.packId ?? 'india')) ?? packs[0];
   if (!pack) return null;
@@ -210,126 +231,131 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
   };
 
   return (
-    <main ref={main}>
-      {work && (
-        <div className="bar screen-only">
-          <button
-            type="button"
-            className="quiet"
-            onClick={() => {
-              back(work);
+    <>
+      <SiteHeader>
+        <Stages open={step} />
+      </SiteHeader>
+      <main ref={main}>
+        {work && (
+          <div className="bar screen-only">
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => {
+                back(work);
+              }}
+            >
+              {isSent
+                ? '← Start a new claim'
+                : work.writing
+                  ? '← Back to the results'
+                  : work.report
+                    ? '← Back to the facts'
+                    : '← Start again'}
+            </button>
+            {work.reading.origin === 'saved' && (
+              <p className="tag">
+                Saved reading
+                {work.preparedBy === 'by-hand' && ', prepared by hand, not a live AI reading'}
+              </p>
+            )}
+            {work.reading.origin === 'live' && (
+              <p className="tag">Read by AI just now, version {work.reading.readerVersion}</p>
+            )}
+            {work.reading.origin === 'manual' && <p className="tag">Typed in by you</p>}
+            <p className="tag">Rules: {pack.name}</p>
+          </div>
+        )}
+        {!work && (
+          <StartScreen
+            demos={demos}
+            busy={busy}
+            failure={failure}
+            onDemo={(id) => void openDemo(id)}
+            onUpload={(form) => void upload(form)}
+            onManual={() => {
+              begin(
+                { origin: 'manual', readerVersion: null, facts: blankFacts(), warnings: [] },
+                'india',
+                null,
+              );
             }}
-          >
-            {isSent
-              ? '← Start a new claim'
-              : work.writing
-                ? '← Back to the results'
-                : work.report
-                  ? '← Back to the facts'
-                  : '← Start again'}
-          </button>
-          {work.reading.origin === 'saved' && (
-            <p className="tag">
-              Saved reading
-              {work.preparedBy === 'by-hand' && ', prepared by hand, not a live AI reading'}
-            </p>
-          )}
-          {work.reading.origin === 'live' && (
-            <p className="tag">Read by AI just now, version {work.reading.readerVersion}</p>
-          )}
-          {work.reading.origin === 'manual' && <p className="tag">Typed in by you</p>}
-          <p className="tag">Rules: {pack.name}</p>
-        </div>
-      )}
-      {!work && (
-        <StartScreen
-          demos={demos}
-          busy={busy}
-          failure={failure}
-          onDemo={(id) => void openDemo(id)}
-          onUpload={(form) => void upload(form)}
-          onManual={() => {
-            begin(
-              { origin: 'manual', readerVersion: null, facts: blankFacts(), warnings: [] },
-              'india',
-              null,
-            );
-          }}
-        />
-      )}
-      {work && !work.report && (
-        <>
-          <ConfirmScreen
-            reading={work.reading}
+          />
+        )}
+        {work && !work.report && (
+          <>
+            <ConfirmScreen
+              reading={work.reading}
+              facts={work.facts}
+              currency={pack.currency}
+              busy={busy}
+              onChange={(facts, entry) => {
+                const { actionLog } = work.progress;
+                const progress = {
+                  ...work.progress,
+                  actionLog: entry ? [...actionLog, entry] : actionLog,
+                };
+                setWork({ ...work, facts, progress, letter: null });
+              }}
+              onCheck={() => void check(work)}
+            />
+            {checkError && (
+              <p className="error" role="alert">
+                {checkError}
+              </p>
+            )}
+          </>
+        )}
+        {work?.report && !work.writing && !isSent && (
+          <ResultsScreen
+            report={work.report}
             facts={work.facts}
+            pack={pack}
+            onLetter={() => {
+              setWork({ ...work, writing: true });
+            }}
+          />
+        )}
+        {work?.report && work.writing && !isSent && (
+          <LetterScreen
+            letter={work.letter}
+            approved={work.progress.state === 'letter-approved'}
             currency={pack.currency}
             busy={busy}
-            onChange={(facts, entry) => {
-              const { actionLog } = work.progress;
-              const progress = {
-                ...work.progress,
-                actionLog: entry ? [...actionLog, entry] : actionLog,
-              };
-              setWork({ ...work, facts, progress, letter: null });
+            error={checkError}
+            today={localDate(new Date())}
+            earliest={work.facts.decision.decisionDate.value}
+            onCreate={(details) => void writeLetter(work, details)}
+            onEdit={(text) => {
+              if (!work.letter) return;
+              const letter = { ...work.letter, text };
+              if (work.progress.state === 'letter-approved') {
+                act(work, { type: 'edit-letter' }, { letter });
+              } else setWork({ ...work, letter });
             }}
-            onCheck={() => void check(work)}
+            onApprove={() => {
+              if (work.letter) act(work, { type: 'approve-letter', text: work.letter.text });
+            }}
+            onSent={(on) => {
+              act(work, { type: 'mark-sent', on });
+            }}
           />
-          {checkError && (
-            <p className="error" role="alert">
-              {checkError}
-            </p>
-          )}
-        </>
-      )}
-      {work?.report && !work.writing && !isSent && (
-        <ResultsScreen
-          report={work.report}
-          facts={work.facts}
-          pack={pack}
-          onLetter={() => {
-            setWork({ ...work, writing: true });
-          }}
-        />
-      )}
-      {work?.report && work.writing && !isSent && (
-        <LetterScreen
-          letter={work.letter}
-          approved={work.progress.state === 'letter-approved'}
-          currency={pack.currency}
-          busy={busy}
-          error={checkError}
-          today={localDate(new Date())}
-          earliest={work.facts.decision.decisionDate.value}
-          onCreate={(details) => void writeLetter(work, details)}
-          onEdit={(text) => {
-            if (!work.letter) return;
-            const letter = { ...work.letter, text };
-            if (work.progress.state === 'letter-approved') {
-              act(work, { type: 'edit-letter' }, { letter });
-            } else setWork({ ...work, letter });
-          }}
-          onApprove={() => {
-            if (work.letter) act(work, { type: 'approve-letter', text: work.letter.text });
-          }}
-          onSent={(on) => {
-            act(work, { type: 'mark-sent', on });
-          }}
-        />
-      )}
-      {work?.report && isSent && (
-        <CaseScreen
-          progress={work.progress}
-          facts={work.facts}
-          report={work.report}
-          pack={pack}
-          today={localDate(new Date())}
-          problem={checkError}
-          onAction={(action) => {
-            const restart = { report: null, letter: null, writing: false };
-            act(work, action, action.type === 'new-facts' ? restart : {});
-          }}
-        />
-      )}
-    </main>
+        )}
+        {work?.report && isSent && (
+          <CaseScreen
+            progress={work.progress}
+            facts={work.facts}
+            report={work.report}
+            pack={pack}
+            today={localDate(new Date())}
+            problem={checkError}
+            onAction={(action) => {
+              const restart = { report: null, letter: null, writing: false };
+              act(work, action, action.type === 'new-facts' ? restart : {});
+            }}
+          />
+        )}
+      </main>
+    </>
   );
 }

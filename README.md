@@ -45,6 +45,9 @@ npm run check
 
 A test fails the build if one module imports another that it should not.
 
+`/` introduces Clawback, `/check` is the check itself and `/rules` shows every rule. Colours, type and
+spacing are set once, at the top of `src/app/globals.css`.
+
 ## Reading documents
 
 The app sends the page text of the three PDFs to Claude and gets back values, each with a page and a
