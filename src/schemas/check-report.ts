@@ -18,7 +18,10 @@ export const proofRequestSchema = z.enum([
   'annexure',
   'missing-document-names',
   'user-held-documents',
+  'decision-type',
   'decision-date',
+  'admission-date',
+  'earlier-rule',
 ]);
 
 export const calculationStepSchema = z.strictObject({
@@ -68,8 +71,9 @@ export const claimFindingSchema = z.strictObject({
 });
 
 export const reportTotalsSchema = z.strictObject({
-  billedMinor: minorAmountSchema,
-  paidMinor: minorAmountSchema,
+  /** Null when the user does not know it. */
+  billedMinor: minorAmountSchema.nullable(),
+  paidMinor: minorAmountSchema.nullable(),
   deductedMinor: minorAmountSchema,
   validMinor: minorAmountSchema,
   questionableMinor: minorAmountSchema,
@@ -82,14 +86,16 @@ export const checkReportSchema = z.strictObject({
   packVersion: z.string().min(1),
   deductions: z.array(deductionResultSchema),
   findings: z.array(claimFindingSchema),
-  /** Null for a full rejection, where no amount is calculated. */
+  /** Null when nothing was settled, so no amount is calculated. */
   totals: reportTotalsSchema.nullable(),
   /** True only when a deduction or a finding is questionable. */
   canDispute: z.boolean(),
 });
 
+export type RuleUse = z.infer<typeof ruleUseSchema>;
 export type Result = z.infer<typeof resultSchema>;
 export type ProofRequest = z.infer<typeof proofRequestSchema>;
+export type CalculationStep = z.infer<typeof calculationStepSchema>;
 export type DeductionResult = z.infer<typeof deductionResultSchema>;
 export type ClaimFinding = z.infer<typeof claimFindingSchema>;
 export type CheckReport = z.infer<typeof checkReportSchema>;

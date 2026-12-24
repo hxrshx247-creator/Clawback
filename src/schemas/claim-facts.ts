@@ -127,6 +127,14 @@ export const claimFactsSchema = z
         message: 'Deduction ids repeat',
       });
     }
+    const type = facts.decision.type.value;
+    if (deductions.length > 0 && (type === 'rejected' || type === 'documents-requested')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['decision', 'deductions'],
+        message: 'Only a settled claim can have deductions',
+      });
+    }
     const usedLineIds = deductions.flatMap((deduction) => deduction.fact.value?.billLineIds ?? []);
     if (usedLineIds.some((id) => !lineIds.includes(id))) {
       ctx.addIssue({

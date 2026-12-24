@@ -12,7 +12,7 @@ checks the math, and every rule shows its source, dates and status.
 | Phase                         | State                                           |
 | ----------------------------- | ----------------------------------------------- |
 | P0 Rules and setup            | Built, waiting for the owner's check of answers |
-| P1 Checker                    | Not started                                     |
+| P1 Checker                    | Built, matches D1 to D6                         |
 | P2 Reader and confirmation    | Not started                                     |
 | P3 Results and letter         | Not started                                     |
 | P4 Accounts and case tracking | Not started                                     |
@@ -33,13 +33,14 @@ npm run check
 
 ## How it is organised
 
-| Folder           | Holds                                                                   |
-| ---------------- | ----------------------------------------------------------------------- |
-| `src/schemas`    | The shape of every record, checked at run time                          |
-| `src/packs`      | One data file per country: rules, currency, complaint route and letter  |
-| `src/app`        | Screens and API routes                                                  |
-| `fixtures/cases` | Fictional demo documents, their facts and the hand-worked answers       |
-| `docs`           | [Hand-worked answers](docs/hand-worked-answers.md) and decision records |
+| Folder           | Holds                                                                            |
+| ---------------- | -------------------------------------------------------------------------------- |
+| `src/schemas`    | The shape of every record, checked at run time                                   |
+| `src/packs`      | One data file per country: rules, currency, complaint route and letter           |
+| `src/engine`     | The Checker: calculation, claim findings and rule dates. No AI, network or clock |
+| `src/app`        | Screens and API routes                                                           |
+| `fixtures/cases` | Fictional demo documents, their facts and the hand-worked answers                |
+| `docs`           | [Hand-worked answers](docs/hand-worked-answers.md) and decision records          |
 
 A test fails the build if one module imports another that it should not.
 

@@ -144,6 +144,7 @@ export const ruleStatusSchema = z.enum([
   'not-yet-in-force',
   'awaiting-approval',
   'policy-wording-only',
+  'date-unknown',
 ]);
 
 export type Duration = z.infer<typeof durationSchema>;

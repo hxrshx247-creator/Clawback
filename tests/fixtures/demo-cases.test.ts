@@ -1,56 +1,13 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { findPack } from '@/packs';
-import {
-  claimFactsSchema,
-  minorAmountSchema,
-  proofRequestSchema,
-  reportTotalsSchema,
-  resultSchema,
-  sourceDocumentSchema,
-  type ClaimFacts,
-  type Fact,
-} from '@/schemas';
+import { sourceDocumentSchema, type Fact } from '@/schemas';
+import { known, readCaseFile, readExpected, readFacts } from '../support/demo-cases';
 
-const expectedSchema = z.strictObject({
-  packId: z.string(),
-  factsFrom: z.string(),
-  deductions: z.array(
-    z.strictObject({
-      id: z.string(),
-      result: resultSchema,
-      payableMinor: minorAmountSchema.nullable(),
-      validMinor: minorAmountSchema,
-      questionableMinor: minorAmountSchema,
-      needsProofMinor: minorAmountSchema,
-      proofRequest: proofRequestSchema.nullable(),
-    }),
-  ),
-  findings: z.array(
-    z.strictObject({
-      ruleId: z.string(),
-      outcome: z.enum(['questionable', 'needs-proof', 'question-for-insurer']),
-    }),
-  ),
-  totals: reportTotalsSchema.nullable(),
-  supersededShown: z.array(z.strictObject({ deductionId: z.string(), ruleId: z.string() })),
-  canDispute: z.boolean(),
-});
 const documentsSchema = z.record(sourceDocumentSchema, z.array(z.string().min(1)));
-
-function readJson(caseId: string, file: string): unknown {
-  const url = new URL(`../../fixtures/cases/${caseId}/${file}.json`, import.meta.url);
-  return JSON.parse(readFileSync(url, 'utf8'));
-}
 
 function sum(amounts: number[]): number {
   return amounts.reduce((total, amount) => total + amount, 0);
-}
-
-function known<T>(fact: Fact<T>): T {
-  if (fact.value === null) throw new Error('This fact should have a value');
-  return fact.value;
 }
 
 function squash(text: string): string {
@@ -66,8 +23,8 @@ function collectFacts(node: unknown): Fact<unknown>[] {
 }
 
 describe.each(['d1', 'd2', 'd3', 'd4', 'd6'])('facts for %s', (caseId) => {
-  const facts: ClaimFacts = claimFactsSchema.parse(readJson(caseId, 'facts'));
-  const documents = documentsSchema.parse(readJson(caseId, 'documents'));
+  const facts = readFacts(caseId);
+  const documents = documentsSchema.parse(readCaseFile(caseId, 'documents'));
 
   it('quotes text that is on the stated page', () => {
     const quoted = collectFacts(facts).flatMap((fact) => (fact.source ? [fact.source] : []));
@@ -102,8 +59,8 @@ describe.each(['d1', 'd2', 'd3', 'd4', 'd6'])('facts for %s', (caseId) => {
 });
 
 describe.each(['d1', 'd2', 'd3', 'd4', 'd5', 'd6'])('hand-worked answer for %s', (caseId) => {
-  const expected = expectedSchema.parse(readJson(caseId, 'expected'));
-  const facts = claimFactsSchema.parse(readJson(expected.factsFrom, 'facts'));
+  const expected = readExpected(caseId);
+  const facts = readFacts(expected.factsFrom);
 
   it('covers every deduction in the letter, and splits each one fully', () => {
     const cuts = facts.decision.deductions;
