@@ -1,6 +1,6 @@
 {
   "id": "india",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": "India",
   "country": "IN",
   "fictional": false,
@@ -233,7 +233,11 @@
             "checkedOn": "2026-12-24",
             "note": "Read in IRDAI's own PDF, listed on its circulars page under 5 September 2024. The insurer should resolve a complaint within 14 days and give reasons. This is separate from the one-month wait before the Ombudsman."
           },
-          "approval": null
+          "approval": {
+            "by": "harsha",
+            "on": "2026-12-24",
+            "fingerprint": "ca02bc9d8f62cf25d21b9a18e860ca5d2f592443b618e53c60be73452d14aa88"
+          }
         }
       ]
     },
