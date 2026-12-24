@@ -93,7 +93,9 @@ export function StartScreen({ demos, busy, failure, onDemo, onUpload, onManual }
         <h2 id="title-upload">Read three documents</h2>
         <p>
           PDFs with real text, up to 4 MB and 60 pages together. Scans are not supported yet. Files
-          are read in memory and never stored.
+          are read in memory and never stored by Clawback. To read them, Clawback sends their text
+          to Google’s Gemini service. On its free plan, Google may use that text to improve its
+          products.
         </p>
         <form
           className="upload"

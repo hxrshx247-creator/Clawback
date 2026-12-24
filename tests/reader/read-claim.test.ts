@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
-import { modelOutputSchema } from '@/reader/model-output';
+import { geminiSchema } from '@/reader/ask-gemini';
 import { readClaim, type ModelReply } from '@/reader/read-claim';
 import { activeReaderVersion } from '@/reader/reader-version';
 import { demos, openSavedDemo } from '@/reader/saved-readings';
@@ -136,8 +135,7 @@ describe('F2 Reader', () => {
   });
 
   it('F2.4 has no place in the reply for a result, and drops one that is added', async () => {
-    const { schema } = zodOutputFormat(modelOutputSchema);
-    expect(JSON.stringify(schema)).not.toMatch(/questionable|valid|advice|opinion/);
+    expect(JSON.stringify(geminiSchema())).not.toMatch(/questionable|valid|advice|opinion/);
     const reading = await readChanged(({ output }) => {
       for (const cut of output.decision.deductions) Object.assign(cut, { result: 'questionable' });
     });
@@ -150,7 +148,9 @@ describe('F2 Reader', () => {
       const saved = openSavedDemo(id);
       expect(saved?.reading.origin).toBe('saved');
       expect(saved?.reading.warnings).toEqual([]);
-      expect(saved?.reading.readerVersion).toBe(version.version);
+      // Prepared by hand under the first version. No model read them.
+      expect(saved?.preparedBy).toBe('by-hand');
+      expect(saved?.reading.readerVersion).toBe('1.0.0');
     }
     expect(openSavedDemo('d7')).toBeUndefined();
   });
@@ -178,11 +178,14 @@ describe('F2 when the reply cannot be used', () => {
     expect(never.asked).toHaveLength(2);
   });
 
-  it.each(['refused', 'cut-off'] as const)('stops at once when it is %s', async (kind) => {
-    const { ask, asked } = fakeModel({ kind });
-    expect(await readClaim(pages, version, ask, options)).toEqual({ ok: false, reason: kind });
-    expect(asked).toHaveLength(1);
-  });
+  it.each(['refused', 'cut-off', 'limit-reached'] as const)(
+    'stops at once when it is %s',
+    async (kind) => {
+      const { ask, asked } = fakeModel({ kind });
+      expect(await readClaim(pages, version, ask, options)).toEqual({ ok: false, reason: kind });
+      expect(asked).toHaveLength(1);
+    },
+  );
 
   it('tells a failed service from a timeout', async () => {
     const down = fakeModel(new Error('503'));
