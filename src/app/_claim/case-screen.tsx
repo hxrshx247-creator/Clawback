@@ -129,6 +129,7 @@ export function CaseScreen(props: Props) {
   const isLate = replyTarget !== null && today > replyTarget.date;
   const canEscalate = isOpen && (state === 'replied' || state === 'no-reply');
   const authority = pack.escalationAuthority;
+  const decidedOn = facts.decision.decisionDate.value;
   const act = (action: CaseAction, label: string, className = 'quiet') => (
     <button
       type="button"
@@ -140,6 +141,48 @@ export function CaseScreen(props: Props) {
       {label}
     </button>
   );
+
+  const dates = [
+    replyTarget && {
+      on: replyTarget.date,
+      item: (
+        <li key="target" className={isLate ? 'is-past' : undefined}>
+          <span className="when">{formatDate(replyTarget.date)}</span>
+          <h3>The insurer should answer by this date</h3>
+          <details>
+            <summary>The rule behind it</summary>
+            <div className="result-body">
+              <RulePassport use={replyTarget.rule} pack={pack} />
+            </div>
+          </details>
+        </li>
+      ),
+    },
+    escalation && {
+      on: escalation.opensOn,
+      item: (
+        <li key="opens" className={isOpen ? 'is-past' : undefined}>
+          <span className="when">{formatDate(escalation.opensOn)}</span>
+          <h3>{isOpen ? `The ${authority} is open to you` : `The ${authority} opens to you`}</h3>
+          <p>
+            {escalation.because === 'reply'
+              ? 'Counted from the insurer’s reply.'
+              : 'Counted from the day you sent the complaint. A refusal before then opens it sooner.'}{' '}
+            Complain by {formatDate(escalation.closesOn)}.
+          </p>
+          <details>
+            <summary>The rule behind it</summary>
+            <div className="result-body">
+              <RulePassport use={escalation.rule} pack={pack} />
+            </div>
+          </details>
+        </li>
+      ),
+    },
+  ]
+    .filter((entry) => entry !== null)
+    .sort((a, b) => a.on.localeCompare(b.on))
+    .map(({ item }) => item);
 
   return (
     <>
@@ -157,83 +200,66 @@ export function CaseScreen(props: Props) {
           </p>
         )}
 
-        {state !== 'closed' && (
-          <section aria-labelledby="title-next">
-            <h2 id="title-next">What to do next</h2>
-            {waiting && <WaitingReply reply={waiting} onAction={onAction} />}
-            {(state === 'sent' || state === 'no-reply') && !waiting && (
-              <>
-                <p>
-                  {state === 'sent'
-                    ? 'When the insurer answers, enter the reply here.'
-                    : 'If the insurer answers after all, enter the reply here.'}
-                </p>
-                <ReplyForm today={today} sentOn={sentOn} onAction={onAction} />
-                {state === 'sent' && isLate && (
-                  <div className="actions section-actions">
-                    {act({ type: 'mark-no-reply' }, 'They have not replied')}
-                  </div>
-                )}
-              </>
-            )}
-            {state === 'replied' && (
-              <div className="actions">
-                {lastReply?.type === 'documents-requested' &&
-                  act({ type: 'documents-sent' }, 'I have sent the documents', '')}
-                {act({ type: 'new-facts' }, 'Check again with new facts')}
-                {act({ type: 'close' }, 'Close the case')}
-              </div>
-            )}
-            {canEscalate && (
-              <div className="section-actions">
-                <p>You can now take this to the {authority}.</p>
-                {act({ type: 'escalate' }, `Prepare the file for the ${authority}`, 'primary')}
-              </div>
-            )}
-            {state === 'escalation-ready' && (
-              <div className="actions">
-                <p>Read the file below, approve it, then submit it yourself.</p>
-                {act({ type: 'close' }, 'Close the case')}
-              </div>
-            )}
-          </section>
-        )}
+        <div className={state === 'closed' ? undefined : 'columns case'}>
+          {state !== 'closed' && (
+            <section className="sheet" aria-labelledby="title-next">
+              <h2 id="title-next">What to do next</h2>
+              {waiting && <WaitingReply reply={waiting} onAction={onAction} />}
+              {(state === 'sent' || state === 'no-reply') && !waiting && (
+                <>
+                  <p>
+                    {state === 'sent'
+                      ? 'When the insurer answers, enter the reply here.'
+                      : 'If the insurer answers after all, enter the reply here.'}
+                  </p>
+                  <ReplyForm today={today} sentOn={sentOn} onAction={onAction} />
+                  {state === 'sent' && isLate && (
+                    <div className="actions section-actions">
+                      {act({ type: 'mark-no-reply' }, 'They have not replied')}
+                    </div>
+                  )}
+                </>
+              )}
+              {state === 'replied' && (
+                <div className="actions">
+                  {lastReply?.type === 'documents-requested' &&
+                    act({ type: 'documents-sent' }, 'I have sent the documents', '')}
+                  {act({ type: 'new-facts' }, 'Check again with new facts')}
+                  {act({ type: 'close' }, 'Close the case')}
+                </div>
+              )}
+              {canEscalate && (
+                <div className="section-actions">
+                  <p>You can now take this to the {authority}.</p>
+                  {act({ type: 'escalate' }, `Prepare the file for the ${authority}`, 'primary')}
+                </div>
+              )}
+              {state === 'escalation-ready' && (
+                <div className="actions">
+                  <p>Read the file below, approve it, then submit it yourself.</p>
+                  {act({ type: 'close' }, 'Close the case')}
+                </div>
+              )}
+            </section>
+          )}
 
-        <section aria-labelledby="title-dates">
-          <h2 id="title-dates">Dates</h2>
-          {replyTarget && (
-            <details className="result">
-              <summary>
-                <span className="result-name">The insurer should answer by</span>
-                <span className="amount">{formatDate(replyTarget.date)}</span>
-              </summary>
-              <div className="result-body">
-                <RulePassport use={replyTarget.rule} pack={pack} />
-              </div>
-            </details>
-          )}
-          {escalation && (
-            <details className="result">
-              <summary>
-                <span className="result-name">
-                  {isOpen
-                    ? `The ${authority} has been open to you since`
-                    : `The ${authority} opens to you on`}
-                </span>
-                <span className="amount">{formatDate(escalation.opensOn)}</span>
-                <span className="status">Complain by {formatDate(escalation.closesOn)}</span>
-              </summary>
-              <div className="result-body">
-                <p>
-                  {escalation.because === 'reply'
-                    ? 'Counted from the insurer’s reply.'
-                    : 'Counted from the day you sent the complaint. A refusal before then opens it sooner.'}
-                </p>
-                <RulePassport use={escalation.rule} pack={pack} />
-              </div>
-            </details>
-          )}
-        </section>
+          <section aria-labelledby="title-dates">
+            <h2 id="title-dates">The dates that matter</h2>
+            <ol className="timeline">
+              {decidedOn !== null && (
+                <li className="is-past">
+                  <span className="when">{formatDate(decidedOn)}</span>
+                  <h3>The insurer decided</h3>
+                </li>
+              )}
+              <li className="is-past">
+                <span className="when">{formatDate(sentOn)}</span>
+                <h3>You sent the complaint</h3>
+              </li>
+              {dates}
+            </ol>
+          </section>
+        </div>
       </div>
 
       {state === 'escalation-ready' && (

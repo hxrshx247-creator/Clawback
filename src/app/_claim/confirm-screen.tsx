@@ -90,6 +90,7 @@ export function ConfirmScreen({ reading, facts, currency, busy, onChange, onChec
   const unanswered = new Set(findUnansweredFacts(facts));
   const differences = findTotalsDifferences(facts);
   const questions = rows.filter(({ fact }) => fact.status === 'missing');
+  const answered = rows.filter(({ path }) => !unanswered.has(path));
   // With no line, amount or reason there is nothing to check yet.
   const { type, deductions, rejectionReasons } = facts.decision;
   const isEmpty =
@@ -110,11 +111,25 @@ export function ConfirmScreen({ reading, facts, currency, busy, onChange, onChec
 
   return (
     <>
-      <h1 tabIndex={-1}>Check the facts</h1>
-      <p className="lead">
-        Nothing is calculated until you agree with what we read. Compare each fact with the words
-        beside it.
-      </p>
+      <div className="confirm-head">
+        <div>
+          <h1 tabIndex={-1}>Check the facts</h1>
+          <p className="lead">
+            Nothing is calculated until you agree with what we read. Compare each fact with the
+            words beside it.
+          </p>
+        </div>
+        <div className="tally">
+          <p>
+            {answered.length} of {rows.length} answered
+          </p>
+          <div className="ticks" aria-hidden="true">
+            {rows.map((row, index) => (
+              <span key={row.path} className={index < answered.length ? 'is-done' : undefined} />
+            ))}
+          </div>
+        </div>
+      </div>
       {questions.length > 0 && (
         <nav className="panel" aria-label="Facts that need your answer">
           <h2>
