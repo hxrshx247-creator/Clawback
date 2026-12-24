@@ -107,6 +107,20 @@ test('a click made before the page has loaded its code is not lost', async ({ pa
   await expect(page.getByRole('heading', { name: 'Check the facts' })).toBeFocused();
 });
 
+test('a request that gets no answer is sent once more', async ({ page }) => {
+  let asked = 0;
+  await page.route('**/api/demos/d2', async (route) => {
+    asked += 1;
+    if (asked > 1) await route.continue();
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open: A fair cut' }).click();
+  await expect(page.getByRole('heading', { name: 'Check the facts' })).toBeFocused({
+    timeout: 10_000,
+  });
+  expect(asked).toBe(2);
+});
+
 test('a one-rupee mismatch stops the check', async ({ page }) => {
   await openDemo(page, 'A cut that goes too far');
   await confirmAll(page);
