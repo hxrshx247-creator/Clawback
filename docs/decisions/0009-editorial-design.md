@@ -68,9 +68,15 @@ harsha approved this design and asked for continuity between sections and purpos
 - **One idea moves everything: a straight cut on the slant of the word "cut".** Every edge between sections
   keeps that angle (`--cut`, `--slant`), leaning one way and then the other. Grounds, headings, figures and
   a newly opened page are all revealed along it.
-- **The scroll position drives the reveals through CSS scroll timelines**, in `_landing/motion.css`. No
-  script listens to the scroll, scrolling back undoes a reveal, and nothing can stay hidden because a
-  script failed. A browser without scroll timelines shows the finished page.
+- **The scroll says when a part arrives, and the arrival then plays by itself** (`_landing/reveal.tsx`,
+  `_landing/motion.css`). In the first version the reveals followed the wheel. Every part had its own
+  timeline, so the page moved in the steps of the wheel, parts stayed half shown wherever a reader stopped,
+  and all of it ran again on the way back. Now the ground of a section unfolds first, and the heading and
+  the rest follow within a third of a second as one sequence, once.
+- **Only what has a position follows the scroll**: the line through the steps and the depth of the
+  patterns, through CSS scroll timelines.
+- **Without the script, or with reduced motion, nothing is hidden.** The script hides only what is still
+  below the window.
 - **The line through the steps is one path.** The steps are placed on it by the same numbers that draw it.
   In one column each step draws the stretch to the next, because its length depends on the text.
 - **One listener answers the cursor** (`pointer-motion.tsx`). It only writes positions; the style sheets
