@@ -15,6 +15,8 @@ const allowed: Record<string, readonly string[]> = {
   cases: ['schemas', 'engine'],
   learning: ['schemas', 'reader'],
   app: ['schemas', 'engine', 'packs', 'reader', 'letter', 'cases'],
+  // Part of the app. Next.js only finds it at the top of the source folder.
+  'proxy.ts': [],
 };
 
 /** Outside packages allowed in the modules that must stay pure. */
