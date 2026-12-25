@@ -89,6 +89,7 @@ test('being signed out while working loses nothing', async ({ page, context }) =
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByLabel('Email')).toHaveCount(0);
   await runCheck(page, 'There is nothing to dispute');
 });
 

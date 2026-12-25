@@ -111,18 +111,24 @@ test('a click made before the page has loaded its code is not lost', async ({ pa
   await expect(page.getByRole('heading', { name: 'Check the facts' })).toBeFocused();
 });
 
-test('a request that gets no answer is sent once more', async ({ page }) => {
-  let asked = 0;
+test('a request that gets no answer is sent once more, over another connection', async ({
+  page,
+}) => {
+  const cookies: (string | undefined)[] = [];
   await page.route('**/api/demos/d2', async (route) => {
-    asked += 1;
-    if (asked > 1) await route.continue();
+    cookies.push((await route.request().allHeaders()).cookie);
+    if (cookies.length > 1) await route.continue();
   });
   await page.goto('/check');
+  await page.evaluate(() => {
+    document.cookie = 'any=1';
+  });
   await page.getByRole('button', { name: 'Open: A fair cut' }).click();
   await expect(page.getByRole('heading', { name: 'Check the facts' })).toBeFocused({
     timeout: 10_000,
   });
-  expect(asked).toBe(2);
+  // The browser keeps requests without cookies apart, so the second is not stuck behind the first.
+  expect(cookies).toEqual(['any=1', undefined]);
 });
 
 test('a one-rupee mismatch stops the check', async ({ page }) => {
