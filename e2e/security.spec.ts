@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-for (const path of ['/', '/rules', '/no-such-page']) {
+for (const path of ['/', '/check', '/rules', '/no-such-page']) {
   test(`${path} runs its own scripts and no others`, async ({ page }) => {
     const refused: string[] = [];
     page.on('console', (message) => {
