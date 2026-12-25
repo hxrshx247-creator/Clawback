@@ -21,9 +21,16 @@ const offline = 'We could not reach Clawback. Check your connection and try agai
 /** Requests that change nothing on the server, so sending one twice does no harm. */
 const repeatable = ['/api/check', '/api/letter'];
 
+/** Requests that say nothing without the sign-in cookies. */
+const needsAccount = (url: string) => url === '/api/session' || url.startsWith('/api/cases');
+
 /**
  * A request sometimes gets no answer at all, which would leave the screen waiting for ever. The ones
  * that change nothing are sent once more. A reading, a save and a sign-in are never sent twice.
+ *
+ * The usual cause is a connection that has died without the browser noticing, and a second try would
+ * wait on it too. Browsers keep requests without cookies on a connection of their own, so the second
+ * try leaves the cookies out wherever they are not needed.
  */
 async function send(url: string, init?: RequestInit): Promise<Response> {
   if (init && !repeatable.includes(url)) {
@@ -33,7 +40,8 @@ async function send(url: string, init?: RequestInit): Promise<Response> {
   try {
     return await fetch(url, { ...init, signal: AbortSignal.timeout(5000) });
   } catch {
-    return fetch(url, { ...init, signal: AbortSignal.timeout(15_000) });
+    const credentials = needsAccount(url) ? 'same-origin' : 'omit';
+    return fetch(url, { ...init, credentials, signal: AbortSignal.timeout(15_000) });
   }
 }
 
