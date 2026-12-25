@@ -461,6 +461,10 @@
   font-size: var(--size-large);
 }
 
+.problem .year {
+  white-space: nowrap;
+}
+
 .problem a {
   display: block;
   width: fit-content;
@@ -1346,7 +1350,7 @@
 }
 
 .landing .closing section > .note {
-  grid-column: 5 / 10;
+  grid-column: 7 / 13;
 }
 
 .closing footer {
@@ -1372,6 +1376,13 @@
 .record:focus-visible,
 .record :focus-visible {
   outline-color: var(--forest);
+}
+
+/* The remark stands beside the button where there is room for both. */
+@media (min-width: 68rem) {
+  .landing .closing section > .note {
+    grid-column: 5 / 10;
+  }
 }
 
 /* Room for the notes between the words and the letter. */

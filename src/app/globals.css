@@ -1456,6 +1456,15 @@ html:has(.progress) {
     display: none;
   }
 
+  /* The name of the next part needs the room more than the marks do. */
+  .progress {
+    column-gap: 1.5rem;
+  }
+
+  .tally {
+    flex-basis: 12rem;
+  }
+
   .rule-list .result summary {
     grid-template-columns: minmax(0, 1fr) 1.4rem;
   }
