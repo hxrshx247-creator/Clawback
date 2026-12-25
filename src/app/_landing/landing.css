@@ -806,7 +806,6 @@
   color: var(--paper);
   font: 600 0.95rem/1.2 var(--text);
   text-align: left;
-  transition: background-color 0.2s;
 }
 
 .archive [role='tab']:hover {
