@@ -192,11 +192,15 @@ export function ConfirmScreen(props: Props) {
           </ul>
         </nav>
       )}
-      {sections.map(({ group, title, lists }) => {
+      {sections.map(({ group, title, lists }, part) => {
         const own = rows.filter((row) => row.group === group);
         const toConfirm = own.filter(({ fact }) => fact.status === 'extracted');
         return (
           <section key={group} aria-labelledby={`title-${group}`}>
+            <p className="note">
+              Part {part + 1} of {sections.length}, {own.length}{' '}
+              {own.length === 1 ? 'fact' : 'facts'}
+            </p>
             <h2 id={`title-${group}`} tabIndex={-1}>
               {title}
             </h2>

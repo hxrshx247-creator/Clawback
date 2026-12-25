@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ClaimAnalysis } from './_landing/claim-analysis';
 import { Hero } from './_landing/hero';
+import { Note, SectionMark } from './_landing/notes';
 import { Problem } from './_landing/problem';
 import { Process } from './_landing/process';
 import { RuleArchive } from './_landing/rule-archive';
@@ -64,6 +65,7 @@ export default function HomePage() {
 
         <section id="passport" className="passports" aria-labelledby="title-passport">
           <div className="engraving" aria-hidden="true" />
+          <SectionMark number="03" name="The rules" />
           <h2 id="title-passport">
             Rule <em>Passport</em>
           </h2>
@@ -72,6 +74,7 @@ export default function HomePage() {
             applies and who approved it. Choose one to inspect it.
           </p>
           <RuleArchive records={ruleRecords()} />
+          <Note>An AI compares each rule with its source. Only a named person can approve it.</Note>
           <a className="text-link" href="/rules">
             Open the full archive
           </a>
@@ -80,9 +83,11 @@ export default function HomePage() {
         <Process />
 
         <section id="limits" className="limits" aria-labelledby="title-limits">
+          <SectionMark number="05" name="What it can do" />
           <h2 id="title-limits">
             If the insurer is right, <em>we say so.</em>
           </h2>
+          <Note>In the sample claim, ₹57,000 of the ₹87,000 was cut correctly.</Note>
           <div>
             <h3>What Clawback can check today</h3>
             <ul className="can">
@@ -111,6 +116,7 @@ export default function HomePage() {
           <a className="button" href="/check">
             Check your claim
           </a>
+          <Note>About 30 facts to confirm in the first made-up claim. No account needed.</Note>
         </section>
         <footer>
           <p className="wordmark">Clawback</p>

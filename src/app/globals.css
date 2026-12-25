@@ -17,8 +17,8 @@
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
   --amber-tint: #f7ecd7;
   --grid: #ebe7dc;
-  --headline: var(--font-headline), var(--font-text), system-ui, sans-serif;
-  --serif: var(--font-serif), georgia, serif;
+  /* The large face has no rupee sign, so amounts are set in the figures face. */
+  --headline: var(--font-headline), var(--font-text), georgia, serif;
   --text: var(--font-text), system-ui, sans-serif;
   --figures: var(--font-figures), ui-monospace, monospace;
   color-scheme: light;
@@ -41,16 +41,16 @@ h1,
 h2,
 h3 {
   font-family: var(--headline);
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-weight: 400;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(2.4rem, 5.6vw, 5.2rem);
-  line-height: 0.96;
-  letter-spacing: -0.06em;
+  font-size: clamp(3rem, 6.6vw, 6.2rem);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
 }
 
 h1:focus {
@@ -59,14 +59,14 @@ h1:focus {
 
 h2 {
   margin: 0 0 0.6rem;
-  font-size: clamp(1.8rem, 3.2vw, 3rem);
-  line-height: 1.02;
+  font-size: clamp(2.2rem, 3.8vw, 3.5rem);
+  line-height: 1;
 }
 
 h3 {
   margin: 0;
-  font-size: 1.35rem;
-  line-height: 1.25;
+  font: 600 1.2rem/1.3 var(--text);
+  letter-spacing: -0.01em;
 }
 
 p {
@@ -94,7 +94,7 @@ main {
 
 .wordmark {
   color: var(--ink);
-  font: 800 1.6rem/2.75rem var(--headline);
+  font: 400 2rem/2.75rem var(--headline);
   letter-spacing: -0.02em;
   text-decoration: none;
 }
@@ -183,12 +183,32 @@ section {
 
 .lead,
 .standfirst {
-  max-width: 34em;
-  font: italic clamp(1.4rem, 1.9vw, 1.7rem) / 1.38 var(--serif);
+  max-width: 36em;
+  font: 400 clamp(1.15rem, 1.5vw, 1.35rem) / 1.5 var(--text);
+}
+
+/* A remark about how to read something: small, exact and out of the way. */
+.note {
+  max-width: 24rem;
+  margin: 0;
+  font: 400 0.8125rem/1.5 var(--figures);
+}
+
+h2 + .note {
+  margin-bottom: 0.9rem;
+}
+
+section > .note:has(+ h2) {
+  margin-bottom: 0.4rem;
+  color: var(--soft);
+}
+
+.figure {
+  font: 500 0.94em/1 var(--figures);
 }
 
 .lead {
-  margin: 1.5rem 0 0;
+  margin: 1.25rem 0 0;
 }
 
 .lead + .tag {
@@ -235,7 +255,7 @@ ul.demos > li {
 }
 
 ul.demos h3 {
-  font-size: 1.4rem;
+  font-size: 1.25rem;
 }
 
 ul.demos p {
@@ -250,8 +270,9 @@ ul.demos > .is-first {
   background: var(--paper);
 }
 
-.is-first h3 {
-  font-size: 1.8rem;
+ul.demos .is-first h3 {
+  font: 400 2.3rem/1.05 var(--headline);
+  letter-spacing: -0.015em;
 }
 
 .is-first button {
@@ -263,7 +284,7 @@ ul.demos > .is-first {
   display: block;
   margin-top: 0.4rem;
   color: var(--soft);
-  font-size: 0.9rem;
+  font: 400 0.84rem/1.5 var(--figures);
 }
 
 .files a {
@@ -285,6 +306,9 @@ button,
   font: 600 1rem/1.2 var(--text);
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
 }
 
 .button {
@@ -467,7 +491,7 @@ ul.demos div .quiet {
 .tag {
   margin: 0;
   color: var(--soft);
-  font-size: 0.95rem;
+  font: 400 0.875rem/1.5 var(--figures);
 }
 
 .panel {
@@ -480,7 +504,7 @@ ul.demos div .quiet {
 .panel h2,
 .panel h3 {
   margin-bottom: 0.75rem;
-  font-size: 1.4rem;
+  font-size: 1.8rem;
 }
 
 .panel ul {
@@ -544,8 +568,8 @@ ul.demos div .quiet {
 }
 
 .cluster > .source q {
-  font-size: 1.15rem;
-  line-height: 1.45;
+  font-size: 1.3rem;
+  line-height: 1.35;
 }
 
 /* The place follows the words on the same line where there is room. */
@@ -630,7 +654,7 @@ ul.demos div .quiet {
   padding: 0.05em 0.25em;
   background: var(--marker);
   color: var(--ink);
-  font: italic 1.3rem/1.5 var(--serif);
+  font: italic 1.4rem/1.4 var(--headline);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   overflow-wrap: anywhere;
@@ -639,6 +663,7 @@ ul.demos div .quiet {
 .source q + span {
   display: block;
   margin-top: 0.4rem;
+  font: 400 0.8125rem/1.5 var(--figures);
 }
 
 .warning {
@@ -733,6 +758,8 @@ html:has(.progress) {
 
 /* Results: an icon and a word carry the meaning. Colour only repeats it. */
 .headline-amount {
+  font: 500 0.78em/1 var(--figures);
+  letter-spacing: -0.07em;
   white-space: nowrap;
 }
 
@@ -772,6 +799,11 @@ html:has(.progress) {
 
 .split-head > * {
   margin: 0;
+}
+
+.split-head p {
+  color: var(--soft);
+  font: 400 0.875rem/1.5 var(--figures);
 }
 
 .split {
@@ -868,14 +900,18 @@ html:has(.progress) {
   display: none;
 }
 
-.result summary:hover {
-  background: var(--stone);
+.result-name {
+  transition: transform 0.2s;
+}
+
+.result summary:hover .result-name {
+  transform: translateX(0.4rem);
 }
 
 .result summary::after {
   content: '+';
   width: 1.4rem;
-  font: 500 1.6rem/1 var(--headline);
+  font: 400 1.6rem/1 var(--text);
   text-align: center;
 }
 
@@ -885,8 +921,7 @@ html:has(.progress) {
 
 .result-name {
   flex: 1 1 17rem;
-  font: 650 clamp(1.2rem, 1.8vw, 1.5rem) / 1.3 var(--headline);
-  letter-spacing: -0.015em;
+  font: 600 clamp(1.1rem, 1.5vw, 1.25rem) / 1.35 var(--text);
 }
 
 .result summary .amount {
@@ -949,14 +984,26 @@ html:has(.progress) {
 .passport {
   margin: 1rem 0 0;
   padding: clamp(1.5rem, 3.5vw, 3rem);
-  background: var(--ink) url('/art/rosette.svg') right -22rem center / 52rem no-repeat;
+  position: relative;
+  isolation: isolate;
+  background: var(--ink);
   color: var(--ivory);
+}
+
+/* The engraving fades before it reaches the words. */
+.passport::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url('/art/rosette.svg') right -20rem center / 46rem no-repeat;
+  mask-image: linear-gradient(90deg, transparent 62%, #000);
 }
 
 .result-body .passport h3 {
   max-width: 20em;
   margin: 0;
-  font: 700 clamp(1.4rem, 2.2vw, 1.9rem) / 1.2 var(--headline);
+  font: 400 clamp(1.9rem, 2.8vw, 2.6rem) / 1.05 var(--headline);
 }
 
 .passport .tag {
@@ -991,13 +1038,17 @@ html:has(.progress) {
 
 .passport dt {
   color: #c9cec6;
-  font-size: 0.9rem;
+  font: 400 0.8125rem/1.5 var(--figures);
 }
 
 .passport dd {
   margin: 0.15rem 0 0;
   line-height: 1.45;
   overflow-wrap: anywhere;
+}
+
+.passport.is-old::before {
+  display: none;
 }
 
 .passport.is-old {
@@ -1133,7 +1184,7 @@ html:has(.progress) {
   padding: clamp(1.5rem, 4.5vw, 4.25rem);
   border-color: transparent;
   box-shadow: 0 18px 40px rgb(31 41 37 / 13%);
-  font: 400 clamp(1.15rem, 1.5vw, 1.3rem) / 1.58 var(--serif);
+  font: 400 1.05rem/1.65 var(--text);
   field-sizing: content;
 }
 
@@ -1151,7 +1202,7 @@ html:has(.progress) {
   background: var(--paper);
   box-shadow: 0 18px 40px rgb(31 41 37 / 13%);
   color: var(--soft);
-  font: italic 1.4rem/1.4 var(--serif);
+  font: italic 1.4rem/1.4 var(--headline);
   text-align: center;
 }
 
@@ -1272,7 +1323,7 @@ html:has(.progress) {
 }
 
 .file .letter-print {
-  font: 400 1.2rem/1.58 var(--serif);
+  font: 400 1.05rem/1.65 var(--text);
 }
 
 @media (max-width: 60rem) {
@@ -1323,8 +1374,8 @@ html:has(.progress) {
     grid-column: 1 / -1;
   }
 
-  .passport {
-    background-image: none;
+  .passport::before {
+    display: none;
   }
 }
 
@@ -1339,7 +1390,7 @@ html:has(.progress) {
   }
 
   .cluster > .source q {
-    font-size: 1.05rem;
+    font-size: 1.25rem;
   }
 
   .fact {
@@ -1365,6 +1416,11 @@ html:has(.progress) {
 
   .bar > .tag {
     order: 1;
+  }
+
+  .bar button {
+    padding-inline: 0.75rem;
+    font-size: 0.92rem;
   }
 
   .fact-missing {
@@ -1454,6 +1510,14 @@ html:has(.progress) {
 
   .result summary .verdict {
     margin-right: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
   }
 }
 

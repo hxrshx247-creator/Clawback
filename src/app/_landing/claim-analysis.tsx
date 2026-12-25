@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Note, SectionMark } from './notes';
 
 /** The first demo claim. A browser test compares these amounts with the result of the real check. */
 const cuts = [
@@ -58,41 +59,38 @@ const spans = cuts.map((cut, index) => {
 });
 const verdict = (questionable: boolean) => (questionable ? '! Questionable' : '✓ Valid');
 
-/** Rows of print dots inside the figure. The figure is the chart: its width is the whole deduction. */
+/** The figure is the chart: its width is the whole deduction, and its foot dissolves into print. */
 function Figure({ chosen }: { chosen: CutId | null }) {
   return (
-    <svg className="giant" viewBox={`0 0 ${wide} 400`} role="img" aria-label="₹87,000">
+    <svg className="giant" viewBox={`0 0 ${wide} 320`} role="img" aria-label="₹87,000">
       <defs>
         <clipPath id="giant-text">
-          <text x="4" y="352" textLength={wide - 12} lengthAdjust="spacingAndGlyphs">
+          {/* The comma closes up, because in this face it takes as much room as a digit. */}
+          <text x="0" y="262" dx="0 0 0 -59 -52">
             ₹87,000
           </text>
         </clipPath>
-        {spans.map(({ id, x, width }) => (
-          <clipPath key={id} id={`giant-${id}`}>
-            <rect x={x} width={width} height="400" />
-          </clipPath>
-        ))}
       </defs>
       <g clipPath="url(#giant-text)">
-        {spans.map(({ id, questionable }) => (
-          <g
+        {spans.map(({ id, x, width, questionable }) => (
+          <rect
             key={id}
-            clipPath={`url(#giant-${id})`}
-            className={`${questionable ? 'dots-questionable' : 'dots-valid'}${chosen && chosen !== id ? ' is-dim' : ''}`}
-          >
-            {Array.from({ length: 41 }, (_, row) => (
-              <line
-                key={row}
-                x1={(row % 2) * 5.5}
-                x2={wide}
-                y1={row * 9.6}
-                y2={row * 9.6}
-                strokeDasharray="0 11"
-                strokeWidth={13.6 - row * 0.17}
-              />
-            ))}
-          </g>
+            x={x}
+            width={width}
+            height="320"
+            className={`${questionable ? 'part-questionable' : 'part-valid'}${chosen && chosen !== id ? ' is-dim' : ''}`}
+          />
+        ))}
+        {Array.from({ length: 12 }, (_, row) => (
+          <line
+            key={row}
+            x1={(row % 2) * 6}
+            x2={wide}
+            y1={184 + row * 11}
+            y2={184 + row * 11}
+            strokeDasharray="0 12"
+            strokeWidth={0.8 + row * 0.85}
+          />
         ))}
       </g>
     </svg>
@@ -111,8 +109,9 @@ export function ClaimAnalysis() {
   return (
     <section id="claim" className="sample" aria-labelledby="title-sample">
       <header>
+        <SectionMark number="02" name="A claim, checked" />
         <h2 id="title-sample">
-          ₹87,000 cut. <em>₹30,000 looks wrong.</em>
+          Most of the cut holds up. <em>One line does not.</em>
         </h2>
         <p>
           A fictional claim, checked the way yours would be. The figure is drawn to scale: green is
@@ -149,6 +148,12 @@ export function ClaimAnalysis() {
           <dd>₹30,000</dd>
         </div>
       </dl>
+      <div className="sample-notes">
+        <Note>One mark on the ruler is ₹1,000. Choose a part to see its working.</Note>
+        <Note>
+          62.5% is the policy’s daily room limit, ₹5,000, divided by the real rate, ₹8,000.
+        </Note>
+      </div>
       <div className="cuts">
         {cuts.map(({ id, name, amount, questionable, working, why, clause }) => (
           <details key={id} open={open === id}>
@@ -166,7 +171,7 @@ export function ClaimAnalysis() {
             </summary>
             <div className="cut-body">
               <p>
-                {why} <span className="meta">{clause}</span>
+                {why} <span className="note">{clause}</span>
               </p>
               <ul>
                 {working.map(([label, value]) => (

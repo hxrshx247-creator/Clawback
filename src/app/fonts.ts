@@ -1,18 +1,20 @@
-import { IBM_Plex_Mono, Inter, Manrope, Newsreader } from 'next/font/google';
+import { DM_Sans, IBM_Plex_Mono, Instrument_Serif } from 'next/font/google';
 
 // Downloaded when the app is built and served by the app itself, so no page asks Google for a font.
-const headline = Manrope({ subsets: ['latin'], variable: '--font-headline' });
-const serif = Newsreader({
+/** Large words. It has no rupee sign, so an amount is never set in it. */
+const headline = Instrument_Serif({
   subsets: ['latin'],
+  weight: '400',
   style: ['normal', 'italic'],
-  axes: ['opsz'],
-  variable: '--font-serif',
+  variable: '--font-headline',
 });
-const text = Inter({ subsets: ['latin'], variable: '--font-text' });
+/** Everything that is read or pressed. */
+const text = DM_Sans({ subsets: ['latin'], axes: ['opsz'], variable: '--font-text' });
+/** Everything that can be checked: amounts, dates, rule names and notes about them. */
 const figures = IBM_Plex_Mono({
   subsets: ['latin'],
-  weight: ['400', '500'],
+  weight: ['400', '500', '600'],
   variable: '--font-figures',
 });
 
-export const fontVariables = `${headline.variable} ${serif.variable} ${text.variable} ${figures.variable}`;
+export const fontVariables = `${headline.variable} ${text.variable} ${figures.variable}`;
