@@ -49,7 +49,8 @@ const sentOn: CaseAction[] = [
   { type: 'mark-sent', on: '2026-09-10' },
 ];
 
-beforeAll(migrate);
+// Starting a database takes a while on a busy computer.
+beforeAll(migrate, 60_000);
 beforeEach(async () => {
   await resetUsers();
   user = anna;

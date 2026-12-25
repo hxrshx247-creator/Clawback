@@ -1,26 +1,36 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import {
   checkReportSchema,
   letterSchema,
   readingSchema,
-  sourceDocumentSchema,
   type ActionLogEntry,
-  type CheckReport,
-  type ClaimFacts,
   type CountryPack,
   type LetterDetails,
   type Reading,
+  type SavedCase,
 } from '@/schemas';
-import { moveCase, newProgress, type CaseAction, type CaseProgress } from '@/cases';
+import { moveCase, newProgress, type CaseAction } from '@/cases';
+import { call, withBody, type Answer } from './api';
 import { problemTexts } from './case-text';
 import { ConfirmScreen } from './confirm-screen';
 import { blankFacts } from './fact-edit';
-import { LetterScreen, type LetterWork } from './letter-screen';
+import { LetterScreen } from './letter-screen';
 import { CaseScreen } from './case-screen';
 import { ResultsScreen } from './results-screen';
+import { SavePanel } from './save-panel';
+import { SavedCases } from './saved-cases';
+import {
+  moveSaved,
+  openSaved,
+  saveChanges,
+  saveNew,
+  unsaved,
+  withSaved,
+  type Work,
+} from './saved-work';
 import { SiteHeader } from '../_site/site-header';
 import { StartScreen, type DemoCard, type UploadFailure } from './start-screen';
 
@@ -29,19 +39,6 @@ const demoSchema = z.object({
   preparedBy: z.enum(['by-hand', 'live-reading']),
   reading: readingSchema,
 });
-const errorSchema = z.object({
-  code: z.string(),
-  message: z.string(),
-  details: z
-    .object({
-      demoId: z.string().nullable().optional(),
-      files: z
-        .array(z.object({ document: sourceDocumentSchema.nullable(), message: z.string() }))
-        .optional(),
-    })
-    .optional(),
-});
-
 const stages = ['Documents', 'Facts', 'Results', 'Letter', 'Follow-up'];
 
 /** Which step of the check is open. */
@@ -57,49 +54,9 @@ function Stages({ open }: { open: number }) {
   );
 }
 
-const offline = 'We could not reach Clawback. Check your connection and try again.';
-
-type Answer<T> = { ok: true; value: T } | { ok: false; error: z.infer<typeof errorSchema> };
-
-/**
- * A request sometimes gets no answer at all, which would leave the screen waiting for ever. These
- * requests change nothing on the server, so they are sent once more. A reading is never sent twice.
- */
-async function send(url: string, init?: RequestInit): Promise<Response> {
-  if (url === '/api/read') return fetch(url, { ...init, signal: AbortSignal.timeout(110_000) });
-  try {
-    return await fetch(url, { ...init, signal: AbortSignal.timeout(5000) });
-  } catch {
-    return fetch(url, { ...init, signal: AbortSignal.timeout(15_000) });
-  }
-}
-
-async function call<T>(url: string, schema: z.ZodType<T>, init?: RequestInit): Promise<Answer<T>> {
-  const failed = { ok: false, error: { code: 'offline', message: offline } } as const;
-  try {
-    const response = await send(url, init);
-    const body: unknown = await response.json();
-    if (!response.ok) return { ok: false, error: errorSchema.parse(body) };
-    return { ok: true, value: schema.parse(body) };
-  } catch {
-    return failed;
-  }
-}
-
 /** The user's own date, as YYYY-MM-DD. */
 function localDate(now: Date): string {
   return new Intl.DateTimeFormat('en-CA').format(now);
-}
-
-interface Work {
-  reading: Reading;
-  facts: ClaimFacts;
-  packId: string;
-  preparedBy: 'by-hand' | 'live-reading' | null;
-  progress: CaseProgress;
-  report: CheckReport | null;
-  letter: LetterWork | null;
-  writing: boolean;
 }
 
 /** Start, check the facts, then see the outcome. Everything stays in this page until it is saved. */
@@ -108,6 +65,9 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<UploadFailure | null>(null);
   const [checkError, setCheckError] = useState<string | null>(null);
+  /** Undefined until known, and for good where accounts are not set up. Null when signed out. */
+  const [email, setEmail] = useState<string | null | undefined>(undefined);
+  const [signInAgain, setSignInAgain] = useState(false);
   const main = useRef<HTMLElement>(null);
   const isSent = work?.progress.letterSentOn != null;
   let stage = 'start';
@@ -123,6 +83,16 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
     main.current?.querySelector('h1')?.focus();
     window.scrollTo(0, 0);
   }, [stage]);
+
+  useEffect(() => {
+    void call('/api/session', z.object({ email: z.string().nullable() })).then((answer) => {
+      if (answer.ok) setEmail(answer.value.email);
+    });
+  }, []);
+  const signedInAs = useCallback((next: string | null) => {
+    setEmail(next);
+    if (next) setSignInAgain(false);
+  }, []);
 
   let step = 0;
   if (work) step = 1;
@@ -155,11 +125,37 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
       report: null,
       letter: null,
       writing: false,
+      saved: null,
     });
+  };
+
+  /** Waits for the account to store something, then shows the case as it was stored. */
+  const keep = async (
+    current: Work,
+    store: () => Promise<Answer<SavedCase>>,
+    change: Partial<Work> = {},
+  ) => {
+    setBusy(true);
+    setCheckError(null);
+    const answer = await store();
+    setBusy(false);
+    if (answer.ok) setWork(withSaved({ ...current, ...change }, answer.value));
+    else {
+      setCheckError(answer.error.message);
+      if (answer.error.code === 'not-signed-in') {
+        setEmail(null);
+        setSignInAgain(true);
+      }
+    }
   };
 
   /** Applies a user action to the case, or shows why it is refused. */
   const act = (current: Work, action: CaseAction, change: Partial<Work> = {}) => {
+    if (current.saved) {
+      const { saved } = current;
+      void keep(current, () => moveSaved(current, saved, action, localDate(new Date())), change);
+      return;
+    }
     const now = new Date();
     const outcome = moveCase(current.progress, action, {
       now: now.toISOString(),
@@ -179,6 +175,15 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
     else setFailure({ message: answer.error.message, files: [], demoId: null });
   };
 
+  const openCase = async (id: string) => {
+    setBusy(true);
+    setCheckError(null);
+    const answer = await openSaved(id);
+    setBusy(false);
+    if (answer.ok) setWork(answer.value);
+    return answer.ok ? null : answer.error.message;
+  };
+
   const upload = async (form: FormData) => {
     setBusy(true);
     setFailure(null);
@@ -192,32 +197,52 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
   };
 
   const check = async (current: Work) => {
+    // For a saved case the server runs the check and keeps its report.
+    if (current.saved) {
+      act(current, { type: 'check-run' });
+      return;
+    }
     setBusy(true);
     setCheckError(null);
-    const answer = await call('/api/check', checkReportSchema, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ facts: current.facts, packId: current.packId }),
-    });
+    const answer = await call(
+      '/api/check',
+      checkReportSchema,
+      withBody('POST', { facts: current.facts, packId: current.packId }),
+    );
     setBusy(false);
     if (answer.ok) act(current, { type: 'check-run' }, { report: answer.value });
     else setCheckError(answer.error.message);
   };
 
+  /** An edit ends the approval at once. A saved case tells the server when the change is saved. */
+  const takeBack = (current: Work, letter: Work['letter']) => {
+    if (!current.saved) {
+      act(current, { type: 'edit-letter' }, { letter });
+      return;
+    }
+    const progress = {
+      ...current.progress,
+      state: 'checked' as const,
+      letterText: null,
+      letterApprovedAt: null,
+    };
+    setWork({ ...current, letter, progress });
+  };
+
   const writeLetter = async (current: Work, details: LetterDetails) => {
     setBusy(true);
     setCheckError(null);
-    const answer = await call('/api/letter', letterSchema, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ facts: current.facts, packId: current.packId, details }),
-    });
+    const answer = await call(
+      '/api/letter',
+      letterSchema,
+      withBody('POST', { facts: current.facts, packId: current.packId, details }),
+    );
     setBusy(false);
     if (answer.ok) {
       const { text } = answer.value;
       const letter = { details, original: text, text };
       if (current.progress.state === 'letter-approved') {
-        act(current, { type: 'edit-letter' }, { letter });
+        takeBack(current, letter);
       } else setWork({ ...current, letter });
     } else setCheckError(answer.error.message);
   };
@@ -262,12 +287,42 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
             {work.reading.origin === 'live' && (
               <p className="tag">Read by AI just now, version {work.reading.readerVersion}</p>
             )}
-            {work.reading.origin === 'manual' && <p className="tag">Typed in by you</p>}
+            {work.reading.origin === 'manual' && !work.saved && (
+              <p className="tag">Typed in by you</p>
+            )}
             <p className="tag">Rules: {pack.name}</p>
+            {work.saved?.report && work.saved.packVersion !== pack.version && (
+              <p className="tag">
+                The rules have changed since this check. The result below used the older ones.
+              </p>
+            )}
+          </div>
+        )}
+        {work && email !== undefined && (
+          <div className="save">
+            <SavePanel
+              key={work.saved?.id ?? 'new'}
+              email={email}
+              busy={busy}
+              savedTitle={work.saved?.title ?? null}
+              hasChanges={Object.values(unsaved(work)).includes(true)}
+              signInAgain={signInAgain}
+              onEmail={signedInAs}
+              onSaveNew={(title) => void keep(work, () => saveNew(work, title))}
+              onSaveChanges={() => {
+                const { saved } = work;
+                if (saved) void keep(work, () => saveChanges(work, saved, localDate(new Date())));
+              }}
+            />
           </div>
         )}
         {!work && (
           <StartScreen
+            account={
+              email === undefined ? null : (
+                <SavedCases email={email} busy={busy} onEmail={signedInAs} onOpen={openCase} />
+              )
+            }
             demos={demos}
             busy={busy}
             failure={failure}
@@ -330,7 +385,7 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
               if (!work.letter) return;
               const letter = { ...work.letter, text };
               if (work.progress.state === 'letter-approved') {
-                act(work, { type: 'edit-letter' }, { letter });
+                takeBack(work, letter);
               } else setWork({ ...work, letter });
             }}
             onApprove={() => {

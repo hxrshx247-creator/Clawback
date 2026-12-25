@@ -9,9 +9,12 @@ export type CallDatabase = (
   values: Record<string, unknown>,
 ) => Promise<{ data: unknown; error: { code: string } | null }>;
 
+/** Read by name when the app runs. Written out in full, a public value would be fixed by the build. */
+const setting = (name: string) => process.env[name];
+
 function settings(): { url: string; key: string } {
-  const url = process.env['NEXT_PUBLIC_SUPABASE_URL'];
-  const key = process.env['NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'];
+  const url = setting('NEXT_PUBLIC_SUPABASE_URL');
+  const key = setting('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
   if (url && key) return { url, key };
   throw new ApiProblem(503, 'accounts-off', 'Accounts are not available here yet.');
 }
@@ -49,7 +52,7 @@ export async function signedIn(): Promise<CallDatabase> {
 /** Skips every access rule, so it is used for one thing only: deleting the user's own account. */
 export function administrator() {
   const { url } = settings();
-  const key = process.env['SUPABASE_SECRET_KEY'];
+  const key = setting('SUPABASE_SECRET_KEY');
   if (!key) throw new ApiProblem(503, 'accounts-off', 'Accounts are not available here yet.');
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }

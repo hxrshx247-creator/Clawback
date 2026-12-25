@@ -13,11 +13,11 @@ function connect(): AskModel | null {
 }
 
 /**
- * Live reading is off unless it is switched on and a key is set. Deployed copies keep it off until
- * accounts and the daily limit exist, because the contract allows it for signed-in users only.
+ * Live reading is off unless it is switched on and a key is set. The route also asks for a signed-in
+ * user and counts the reading.
  */
 export function liveReader(): AskModel | null {
-  if (process.env['LIVE_READING'] !== 'on' || process.env.NODE_ENV === 'production') return null;
+  if (process.env['LIVE_READING'] !== 'on') return null;
   ask ??= connect() ?? undefined;
   return ask ?? null;
 }

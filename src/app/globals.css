@@ -399,6 +399,14 @@ legend {
   margin: calc(clamp(2.5rem, 5vw, 4.5rem) * -0.55) 0 clamp(2rem, 4vw, 3.25rem);
 }
 
+.save {
+  margin-bottom: 2.5rem;
+}
+
+ul.demos .quiet {
+  margin-top: 0.75rem;
+}
+
 .tag {
   margin: 0;
   color: var(--soft);

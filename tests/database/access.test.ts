@@ -52,7 +52,8 @@ function save(user: string, change: Record<string, unknown> = {}) {
   ).then(([row]) => row?.revision);
 }
 
-beforeAll(migrate);
+// Starting a database takes a while on a busy computer.
+beforeAll(migrate, 60_000);
 
 beforeEach(async () => {
   await resetUsers();
