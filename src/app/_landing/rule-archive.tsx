@@ -3,6 +3,9 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import type { RuleRecord } from './rule-records';
 
+/** The archive opens on a rule that is in force and approved. */
+const first = 'IN-NON-DISCLOSURE-01-1';
+
 const statusText = {
   'in-force': '✓ In force',
   superseded: '✗ Superseded',
@@ -19,7 +22,12 @@ const years = [2017, 2019, 2021, 2023, 2025];
 
 /** The rule archive: a line of time with one passport open on it. */
 export function RuleArchive({ records }: { records: RuleRecord[] }) {
-  const [chosen, setChosen] = useState(1);
+  const [chosen, setChosen] = useState(() =>
+    Math.max(
+      records.findIndex(({ key }) => key === first),
+      0,
+    ),
+  );
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const record = records[chosen];
   if (!record) return null;

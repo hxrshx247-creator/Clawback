@@ -245,11 +245,13 @@
   display: inline-block;
 }
 
-.sliced span:first-child {
+.sliced > span {
   clip-path: polygon(-10% -10%, 115% -10%, 115% 42%, -10% 60%);
 }
 
-.sliced span:last-child {
+.sliced::after {
+  /* The empty text after the slash keeps it from being read out again. */
+  content: attr(data-word) / '';
   position: absolute;
   inset: 0;
   clip-path: polygon(-10% 62%, 115% 44%, 115% 120%, -10% 120%);
@@ -258,20 +260,40 @@
 }
 
 .cover-foot {
-  grid-column: 1 / 6;
+  grid-column: 1 / 7;
   position: relative;
   align-self: start;
   padding: 1.5rem 0 4rem;
 }
 
 .landing .cover-text {
-  max-width: 24em;
-  margin-bottom: 1.75rem;
+  max-width: 27em;
+  margin-bottom: 1.5rem;
   font-size: var(--size-large);
 }
 
+/* Beside the button, so nobody presses it without having seen this. */
+.landing .cover-limit {
+  flex: 1 1 14rem;
+  max-width: 21rem;
+  padding-left: 0.9rem;
+  border-left: 4px solid var(--amber);
+  font-size: var(--size-small);
+  line-height: 1.45;
+}
+
+.cover-foot > .text-link {
+  margin-top: 0.9rem;
+}
+
+.cover-text strong {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
 .cover-foot .actions {
-  gap: 1rem 1.75rem;
+  gap: 1rem 1.25rem;
 }
 
 .letter-proof {
@@ -283,7 +305,8 @@
 }
 
 .landing .letter-proof {
-  margin: -5.2vw 0 -9rem;
+  align-self: end;
+  margin: -5.2vw 0 -12.5rem;
 }
 
 .letter-page {
@@ -368,13 +391,13 @@
   opacity: 0;
 }
 
+/* On the dark ground below the letter. */
 .letter-proof figcaption {
-  position: absolute;
-  top: 5.5rem;
-  right: calc(100% + 2.25rem);
-  display: grid;
-  gap: 0.6rem;
-  width: 11rem;
+  padding: 2.25rem 0 0 0.75rem;
+}
+
+.landing .letter-proof figcaption .note {
+  color: var(--ivory);
 }
 
 /* 01. The problem: plain ground, cut along the same slant as the word on the cover. */
@@ -401,103 +424,31 @@
   font-size: clamp(2.7rem, 6vw, 6rem);
 }
 
-.problem-figure {
-  grid-column: 1 / 10;
-}
-
-.landing .problem-figure {
-  margin-top: clamp(3rem, 6vw, 6rem);
-}
-
-.landing .problem-number {
-  max-width: none;
-  margin-left: -0.05em;
-  color: var(--amber);
-  font: 400 clamp(5.4rem, 21vw, 21rem) / 0.78 var(--figures);
-  letter-spacing: -0.09em;
-}
-
-.problem-number span {
-  margin-inline: -0.16em;
-}
-
-.share {
-  display: block;
-  width: 100%;
-  height: 2.75rem;
-  margin-top: clamp(1.75rem, 4vw, 3.5rem);
-}
-
-.share line {
-  stroke: var(--ivory);
-  stroke-opacity: 0.55;
-  vector-effect: non-scaling-stroke;
-}
-
-.share-cut {
-  fill: var(--amber);
-}
-
-.problem figcaption {
-  display: grid;
-  grid-template-columns: 12.9fr 87.1fr;
-  gap: 1.5rem;
-  margin-top: 1rem;
-  font-size: var(--size-large);
-}
-
-.problem figcaption > p:last-child {
-  max-width: 24em;
-}
-
-.problem figcaption .note {
-  min-width: 7.5rem;
-}
-
-.landing .problem-more {
-  grid-column: 1 / 6;
-  max-width: 24em;
-  margin-top: clamp(3rem, 5vw, 5rem);
-  font-size: var(--size-large);
-}
-
-.problem .year {
-  white-space: nowrap;
-}
-
-.problem a {
-  display: block;
-  width: fit-content;
-  margin-top: 0.5rem;
-  color: inherit;
-  font-size: var(--size-small);
-}
-
-.problem a:hover {
-  color: var(--amber);
-}
-
+/* The two papers that disagree come first, and largest. */
 .fragments {
-  grid-column: 7 / 13;
+  grid-column: 4 / 13;
   position: relative;
-  margin-top: clamp(3rem, 5vw, 5rem);
+}
+
+.landing .fragments {
+  margin-top: clamp(2.5rem, 5vw, 5rem);
 }
 
 .landing .fragment {
   position: relative;
-  width: 78%;
-  padding: 1.3rem 1.6rem 1.6rem;
+  width: 64%;
+  padding: clamp(1.3rem, 2.4vw, 2.4rem) clamp(1.4rem, 2.8vw, 2.8rem);
   color: var(--ink);
-  font: 400 var(--size-quote) / 1.22 var(--headline);
+  font: 400 clamp(1.65rem, 2.7vw, 2.7rem) / 1.14 var(--headline);
 }
 
 .landing .fragment .note {
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.8rem;
 }
 
 /* Torn from the page it came from. */
-.fragment.is-letter {
-  padding-bottom: 2.6rem;
+.landing .fragment.is-letter {
+  padding-bottom: 4.5rem;
   background: var(--paper);
   clip-path: polygon(
     0 0,
@@ -517,7 +468,7 @@
 /* The clause lies over the letter, because it overrules it. */
 .landing .fragment.is-policy {
   z-index: 1;
-  margin: -1.4rem 0 0 22%;
+  margin: -2.6rem 0 0 36%;
   background: var(--ivory);
 }
 
@@ -528,9 +479,73 @@
   white-space: nowrap;
 }
 
-.landing .fragments > .note {
-  max-width: 24rem;
-  margin: 1.75rem 0 0 22%;
+.landing .fragments-note {
+  grid-column: 1 / 4;
+  grid-row: 2;
+  align-self: end;
+  max-width: 13rem;
+}
+
+/* How common this is: two figures, set the same way. */
+.problem-figure {
+  grid-column: 1 / 7;
+}
+
+.problem-figure.is-second {
+  grid-column: 8 / 13;
+}
+
+.landing .problem-figure {
+  display: grid;
+  grid-template-rows: auto 1.5rem auto;
+  gap: 1.1rem;
+  margin-top: clamp(4rem, 7vw, 7rem);
+  font-size: var(--size-large);
+}
+
+.problem-figure > p:last-child {
+  grid-row: 3;
+  max-width: 24em;
+}
+
+.landing .problem-number {
+  max-width: none;
+  color: var(--amber);
+  font: 400 clamp(3.6rem, 7vw, 7rem) / 0.9 var(--figures);
+  letter-spacing: -0.07em;
+}
+
+.share {
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+}
+
+.share line {
+  stroke: var(--ivory);
+  stroke-opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+
+.share-cut {
+  fill: var(--amber);
+}
+
+.problem .figure,
+.problem .year {
+  white-space: nowrap;
+}
+
+.problem a {
+  display: block;
+  width: fit-content;
+  margin-top: 0.5rem;
+  color: inherit;
+  font-size: var(--size-small);
+}
+
+.problem a:hover {
+  color: var(--amber);
 }
 
 /* 02. The claim: no pattern at all, so the figure can be read. */
@@ -1385,11 +1400,11 @@
   }
 }
 
-/* Room for the notes between the words and the letter. */
-@media (min-width: 68rem) and (max-width: 96rem) {
+/* The letter needs the room beside the words. */
+@media (max-width: 80rem) {
   .cover-foot {
-    grid-column: 1 / 5;
-    padding-right: 2.25rem;
+    grid-column: 1 / 6;
+    padding-right: 1.5rem;
   }
 }
 
@@ -1433,32 +1448,9 @@
     margin-top: 0;
   }
 
-  .letter-proof figcaption {
-    position: static;
-    width: auto;
-    padding: 2rem 0 0 0.5rem;
-  }
-
-  .landing .letter-proof figcaption .note {
-    color: var(--ivory);
-  }
-
   /* The caption of the letter ends inside this section. */
   .landing main > .problem {
     padding-top: calc(15rem + var(--cut));
-  }
-
-  .problem-figure {
-    grid-column: 1 / -1;
-  }
-
-  .landing .fragment {
-    width: 90%;
-  }
-
-  .landing .fragment.is-policy,
-  .landing .fragments > .note {
-    margin-left: 10%;
   }
 
   .archive {
@@ -1607,25 +1599,25 @@
     margin-bottom: 1.75rem;
   }
 
-  .problem figcaption {
-    display: block;
+  .landing .problem-figure {
+    grid-template-rows: none;
+    margin-top: 3.25rem;
   }
 
-  .problem figcaption > p:last-child,
-  .landing .problem-more {
-    margin-top: 1.5rem;
+  .problem-figure > p:last-child {
+    grid-row: auto;
   }
 
-  .landing .problem-more {
-    margin-top: 2.5rem;
+  .landing .fragments-note {
+    max-width: 18rem;
+    margin: 1.75rem 0 0 6%;
   }
 
   .landing .fragment {
     width: 94%;
   }
 
-  .landing .fragment.is-policy,
-  .landing .fragments > .note {
+  .landing .fragment.is-policy {
     margin-left: 6%;
   }
 

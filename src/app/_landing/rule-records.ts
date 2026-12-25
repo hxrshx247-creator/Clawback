@@ -69,10 +69,23 @@ export function ruleRecords(): RuleRecord[] {
           approval
             ? `${approval.by}, ${formatDate(approval.on)}`
             : endDate
-              ? 'Not approved'
+              ? 'Not approved, so it is never used'
               : 'No one yet',
         ],
       ],
     };
   });
+}
+
+/** How many of the India rules in use today a named person has approved. */
+export function approvedRules(): { approved: number; inUse: number } {
+  const versions = listPacks()
+    .filter(({ fictional }) => !fictional)
+    .flatMap(({ rules }) => rules)
+    .flatMap(({ versions: all }) => all)
+    .filter((version) => version.sourceType === 'policy-wording' || version.endDate === null);
+  return {
+    approved: versions.filter(({ approval }) => approval !== null).length,
+    inUse: versions.length,
+  };
 }

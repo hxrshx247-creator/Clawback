@@ -93,6 +93,18 @@ harsha asked for a last pass that improves what is there and adds nothing.
   went from 13 to 14 px, because some of them carry sources and dates.
 - **The bar under ₹87,000 is now drawn to scale.** The padding of its buttons had moved the edges, so the
   bar and the figure above it did not agree. A browser test measures it.
-- **"12.9%" is a share of the money claimed**, not of the number of claims. The text said "health claims".
 - **The largest type is on the cover.** "Rule Passport" was larger than the name of the page.
 - **Someone who types the facts in is not asked to compare them with what we read.**
+
+## After harsha's review, 25 December 2026
+
+- **The Rule Passport opens on a rule that is in force and approved.** It used to open on the superseded
+  2020 circular, which is not approved because nothing uses it. The page now counts the approved rules from
+  the rule pack itself.
+- **The two papers that disagree come before the figures**, and are the largest thing in their section.
+- **Both figures come from the regulator or the government.** 14% is ₹18,521.02 crore disallowed out of
+  ₹1,32,487.81 crore, in Table I.29 of IRDAI's Annual Report 2024-25. Paid, disallowed, repudiated and
+  outstanding add up to that total. 1,37,361 counts complaints about general and health insurance together,
+  as the Press Information Bureau says. The page used to call them health complaints.
+- **The first screen says what to upload, and beside the button that only fictional claims belong here.**
+- **The word "cut" is in the headline once.** The style sheet draws its lower half.
