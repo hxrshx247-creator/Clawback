@@ -60,3 +60,20 @@ harsha liked the direction but found that the patterns competed with the content
   over the edge of theirs.
 - **Slow background movement was removed.** What is left shows the word being cut, the letter being read
   and the figures being measured.
+
+## Movement, 25 December 2026
+
+harsha approved this design and asked for continuity between sections and purposeful movement.
+
+- **One idea moves everything: a straight cut on the slant of the word "cut".** Every edge between sections
+  keeps that angle (`--cut`, `--slant`), leaning one way and then the other. Grounds, headings, figures and
+  a newly opened page are all revealed along it.
+- **The scroll position drives the reveals through CSS scroll timelines**, in `_landing/motion.css`. No
+  script listens to the scroll, scrolling back undoes a reveal, and nothing can stay hidden because a
+  script failed. A browser without scroll timelines shows the finished page.
+- **The line through the steps is one path.** The steps are placed on it by the same numbers that draw it.
+  In one column each step draws the stretch to the next, because its length depends on the text.
+- **One listener answers the cursor** (`pointer-motion.tsx`). It only writes positions; the style sheets
+  lean the cards and light the patterns. Touch screens and reduced motion do without.
+- **The bar at the top stays in view**, because a marked section is of no use in a bar that has gone.
+- **The working screens move less**: headings, buttons and the first demo. A person is checking facts there.

@@ -1,7 +1,5 @@
 /* The home page. Each ground has one job: patterned grounds open a chapter, plain grounds explain. */
 .landing {
-  --cut: 3.2vw;
-
   overflow-x: clip;
 }
 
@@ -32,6 +30,85 @@
   letter-spacing: -0.015em;
 }
 
+/*
+ * Each ground starts on the slant, and the colour of the section above fills the wedge over it, so the
+ * page has no level seams. The edges lean one way, then the other.
+ */
+.landing main > section:where(:not(.cover)),
+.closing {
+  --left: var(--cut);
+  --right: 0px;
+  --lag: 0px;
+  --blade: 0px;
+
+  position: relative;
+  isolation: isolate;
+  padding-top: calc(clamp(4.5rem, 8vw, 8rem) + var(--cut));
+}
+
+.landing main > .sample,
+.landing main > .process,
+.closing {
+  --left: 0px;
+  --right: var(--cut);
+}
+
+.landing main > section:where(:not(.cover))::before,
+.landing main > section:where(:not(.cover))::after,
+.closing::before,
+.closing::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1px 0 auto;
+  height: calc(var(--cut) + 45vh);
+  background: var(--above);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(var(--right) + var(--lag)),
+    0 calc(var(--left) + var(--lag))
+  );
+  pointer-events: none;
+}
+
+/* The thin edge that leads each ground in. It has no width once the ground is in place. */
+.landing main > section:where(:not(.cover))::after,
+.closing::after {
+  background: var(--edge, var(--amber));
+  clip-path: polygon(
+    0 calc(var(--left) + var(--lag)),
+    100% calc(var(--right) + var(--lag)),
+    100% calc(var(--right) + var(--lag) + var(--blade)),
+    0 calc(var(--left) + var(--lag) + var(--blade))
+  );
+}
+
+.problem {
+  --above: var(--ivory);
+}
+
+.sample {
+  --above: var(--ink);
+}
+
+.passports {
+  --above: var(--ivory);
+}
+
+.process {
+  --above: var(--forest);
+}
+
+.limits {
+  --above: var(--paper);
+  --edge: var(--forest);
+}
+
+.closing {
+  --above: var(--ivory);
+}
+
 /* Notes in the margin. The short line ties a note to what it is about. */
 .landing .has-line {
   max-width: 17rem;
@@ -60,7 +137,7 @@
   background: linear-gradient(currentColor, currentColor) left 78% / 100% 1.5px no-repeat;
   font-weight: 600;
   text-decoration: none;
-  transition: background-size 0.3s;
+  transition: background-size var(--base) var(--ease);
 }
 
 .text-link:hover {
@@ -69,12 +146,23 @@
 
 /* The bar at the top */
 .masthead {
-  position: relative;
-  z-index: 5;
+  position: sticky;
+  z-index: 10;
+  top: 0;
   display: flex;
   gap: 2rem;
   align-items: center;
   padding: 0.9rem var(--gutter);
+}
+
+/* The bar gets a ground of its own, cut on the slant, once the page moves under it. */
+.masthead::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -0.9rem;
+  background: var(--ivory);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.1rem), 0 100%);
 }
 
 .masthead > nav {
@@ -90,10 +178,10 @@
   background: linear-gradient(currentColor, currentColor) left 74% / 0 1.5px no-repeat;
   color: var(--ink);
   text-decoration: none;
-  transition: background-size 0.25s;
+  transition: background-size var(--base) var(--ease);
 }
 
-.masthead nav a:hover {
+.masthead nav a:is(:hover, [aria-current]) {
   background-size: 100% 1.5px;
 }
 
@@ -108,6 +196,7 @@
 
 /* The cover. The map stays on the side that holds no words. */
 .landing main > .cover {
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 1.5rem;
@@ -118,8 +207,15 @@
 .cover-land {
   position: absolute;
   inset: 0;
-  background: url('/art/contours.svg') 100% 30% / max(105vw, 84rem) no-repeat;
+  overflow: hidden;
   mask-image: radial-gradient(ellipse 62% 85% at 88% 42%, #000 25%, transparent 78%);
+}
+
+.cover-land::before {
+  content: '';
+  position: absolute;
+  inset: -6rem -3rem;
+  background: url('/art/contours.svg') 100% 30% / max(105vw, 84rem) no-repeat;
 }
 
 .cover h1 {
@@ -175,13 +271,14 @@
   inset: 0;
   clip-path: polygon(-10% 62%, 115% 44%, 115% 120%, -10% 120%);
   transform: translate(0.1em, 0.075em);
+  translate: var(--slice, 0px) calc(var(--slice, 0px) * 0.35);
 }
 
 .cover-foot {
   grid-column: 1 / 6;
   position: relative;
   align-self: start;
-  padding: 1.5rem 0 calc(4rem + var(--cut));
+  padding: 1.5rem 0 4rem;
 }
 
 .landing .cover-text {
@@ -214,7 +311,6 @@
   box-shadow:
     0 1px 2px rgb(32 41 35 / 16%),
     0 24px 50px rgb(32 41 35 / 18%);
-  transform: rotate(-2.5deg);
 }
 
 .letter-top {
@@ -300,11 +396,9 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 0 1.5rem;
-  margin-top: calc(var(--cut) * -1);
-  padding-block: clamp(11rem, 15vw, 15rem) calc(clamp(5rem, 9vw, 9rem) + var(--cut));
+  padding-block: calc(clamp(11rem, 15vw, 15rem) + var(--cut)) clamp(5rem, 9vw, 9rem);
   background: var(--ink);
   color: var(--ivory);
-  clip-path: polygon(0 var(--cut), 100% 0, 100% calc(100% - var(--cut)), 0 100%);
 }
 
 .problem .mark {
@@ -498,7 +592,7 @@
 
 .giant rect {
   shape-rendering: crispedges;
-  transition: opacity 0.3s;
+  transition: opacity var(--base) var(--ease);
 }
 
 .part-valid {
@@ -529,7 +623,7 @@
   padding: 0.6rem 0.9rem;
   border: 0;
   text-align: left;
-  transition: box-shadow 0.2s;
+  transition: box-shadow var(--base) var(--ease);
 }
 
 .cut-bar .cut-room {
@@ -644,7 +738,7 @@
 }
 
 .cuts summary > span:first-child {
-  transition: transform 0.2s;
+  transition: transform var(--base) var(--ease);
 }
 
 .cuts summary:hover > span:first-child {
@@ -703,9 +797,36 @@
 
 .engraving {
   position: absolute;
+  z-index: -2;
   inset: 0;
-  background: url('/art/rosette-pale.svg') right -22vw top -20vw / 84vw no-repeat;
+  overflow: hidden;
   mask-image: linear-gradient(200deg, #000 12%, transparent 58%);
+}
+
+.engraving::before {
+  content: '';
+  position: absolute;
+  inset: -5rem 0;
+  background: url('/art/rosette-pale.svg') right -22vw top -15vw / 84vw no-repeat;
+}
+
+/* A security paper shows its pattern when it is held to the light. The cursor is the light. */
+.engraving::after,
+.closing-mesh::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle 22rem at var(--light-x, -30rem) var(--light-y, -30rem),
+    rgb(255 254 250 / 11%),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity var(--slow) var(--ease);
+}
+
+[data-light]:hover :is(.engraving, .closing-mesh)::after {
+  opacity: 1;
 }
 
 .passports .mark-number {
@@ -809,8 +930,8 @@
 .archive-scale rect {
   fill: var(--paper);
   transition:
-    x 0.4s,
-    width 0.4s;
+    x var(--slow) var(--ease),
+    width var(--slow) var(--ease);
 }
 
 .archive-scale .is-superseded {
@@ -921,6 +1042,10 @@
 }
 
 /* 04. How it works: white paper and drawings only. */
+.landing main > :is(.sample, .process) {
+  padding-bottom: clamp(3.5rem, 5.5vw, 5.5rem);
+}
+
 .landing main > .process {
   background: var(--paper);
 }
@@ -935,26 +1060,81 @@
   margin-left: 0.6em;
 }
 
+.route {
+  --drop: 2.5rem;
+
+  position: relative;
+  margin-top: clamp(6rem, 8vw, 8rem);
+}
+
 .process ol {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2rem;
-  margin-top: clamp(2.5rem, 4vw, 4rem);
+}
+
+.process li {
+  position: relative;
+  padding: 1.75rem 2rem 0 0;
 }
 
 .process li:nth-child(2) {
-  margin-top: 2.5rem;
+  margin-top: var(--drop);
 }
 
 .process li:nth-child(3) {
-  margin-top: 5rem;
+  margin-top: calc(var(--drop) * 2);
 }
 
 .process li:nth-child(4) {
-  margin-top: 7.5rem;
+  margin-top: calc(var(--drop) * 3);
 }
 
-.process li svg {
+/* One line through all four, from the edge of the page to the other. Every dot lies on it. */
+.thread {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+}
+
+.thread.is-across {
+  top: 0.6rem;
+  left: 0.6rem;
+  width: 100%;
+  height: 6.25rem;
+}
+
+.thread.is-down {
+  display: none;
+}
+
+.thread path {
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.thread-track {
+  stroke: var(--line);
+}
+
+.thread-drawn {
+  stroke: var(--forest);
+}
+
+.node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 1.5px solid var(--forest);
+  border-radius: 50%;
+  background: var(--forest);
+  box-shadow: inset 0 0 0 3px var(--paper);
+}
+
+.step-art {
+  position: relative;
   display: block;
   width: min(100%, 14rem);
   margin-left: -0.75rem;
@@ -1081,7 +1261,7 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: clamp(2rem, 3.5vw, 3.5rem) 1.5rem;
-  padding-bottom: calc(clamp(5rem, 9vw, 9rem) + var(--cut));
+  padding-bottom: clamp(5rem, 9vw, 9rem);
 }
 
 .limits .mark {
@@ -1131,14 +1311,20 @@
 
 /* The close: the slant returns, and the third pattern stays under the words. */
 .closing {
-  position: relative;
-  margin-top: calc(var(--cut) * -1);
+  padding-top: 0;
   background: var(--ink);
   color: var(--ivory);
-  clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%);
 }
 
 .closing-mesh {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  overflow: hidden;
+}
+
+.closing-mesh::before {
+  content: '';
   position: absolute;
   inset: 0 -6vw 6rem;
   background: url('/art/mesh.svg') center bottom / max(100%, 70rem) auto no-repeat;
@@ -1265,7 +1451,7 @@
 
   /* The caption of the letter ends inside this section. */
   .landing main > .problem {
-    padding-top: 16rem;
+    padding-top: calc(15rem + var(--cut));
   }
 
   .problem-figure {
@@ -1295,13 +1481,64 @@
   }
 }
 
+/* The steps in one column, with the line running down beside them. */
+@media (max-width: 58rem) {
+  .route {
+    margin-top: 3.5rem;
+  }
+
+  .process ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .process li:nth-child(n) {
+    display: grid;
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+    gap: 0 2rem;
+    align-content: start;
+    margin: 0;
+    padding: 0 0 3.5rem 3.5rem;
+  }
+
+  .process li > .step-art {
+    grid-row: 1 / span 4;
+    width: 100%;
+    margin-top: -1rem;
+  }
+
+  .thread.is-across {
+    display: none;
+  }
+
+  .process li:not(:last-child) > .is-down {
+    display: block;
+    top: 0.6rem;
+    left: calc(0.6rem - 24px);
+    width: 48px;
+    height: 100%;
+  }
+}
+
 @media (max-width: 47.5rem) {
+  .process li:nth-child(n) {
+    display: block;
+    padding-bottom: 3rem;
+  }
+
+  .process li > .step-art {
+    width: 10.5rem;
+  }
+
   .masthead {
     gap: 1rem;
   }
 
   .masthead .wordmark {
     font-size: 1.6rem;
+  }
+
+  .masthead .button::after {
+    display: none;
   }
 
   .masthead .button {
@@ -1316,8 +1553,11 @@
     display: block;
   }
 
-  .cover-land {
+  .cover-land::before {
     background-size: 58rem;
+  }
+
+  .cover-land {
     mask-image: linear-gradient(200deg, #000 5%, transparent 55%);
   }
 
@@ -1346,7 +1586,6 @@
 
   .letter-page {
     padding: 1.3rem 1.2rem 1.4rem 1.1rem;
-    transform: rotate(-1.5deg);
   }
 
   .letter-top {
@@ -1460,9 +1699,12 @@
   }
 
   .engraving {
-    background-position: right -50vw top 3rem;
-    background-size: 140vw;
     mask-image: linear-gradient(200deg, #000 5%, transparent 38%);
+  }
+
+  .engraving::before {
+    background-position: right -50vw top 8rem;
+    background-size: 140vw;
   }
 
   .archive [role='tablist'] {
@@ -1488,24 +1730,6 @@
 
   .record dl > div {
     display: block;
-  }
-
-  .process ol {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
-  }
-
-  .process li:nth-child(n) {
-    width: 80%;
-    margin-top: 0;
-  }
-
-  .process li:nth-child(even) {
-    margin-left: 20%;
-  }
-
-  .process li svg {
-    width: 10.5rem;
   }
 
   .ledger {
@@ -1553,129 +1777,5 @@
 
   .closing footer {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Movement says one thing at a time: the word is cut, the letter is read, the figures are measured.
-   Everything is in its final place without it. */
-@media (prefers-reduced-motion: no-preference) {
-  html:has(.landing) {
-    scroll-behavior: smooth;
-  }
-
-  .cover-line > span {
-    animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  }
-
-  .cover-line.is-offset {
-    clip-path: inset(-10% -100% 0 -100%);
-    animation: open-mask 0.1s 0.9s forwards;
-  }
-
-  .cover-line:nth-child(2) > span {
-    animation-delay: 0.08s;
-  }
-
-  .cover-line:nth-child(3) > span {
-    animation-delay: 0.4s;
-  }
-
-  .sliced span:last-child {
-    animation: slice 0.45s 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
-  }
-
-  .scan {
-    animation: scan 2.2s 1.2s ease-in-out;
-  }
-
-  .record {
-    animation: file-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .cuts [open] .cut-body {
-    animation: unfold 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  /* These follow the scroll position, in the browsers that can do that without a script. */
-  @supports (animation-timeline: view()) {
-    .share,
-    .giant {
-      animation: wipe linear both;
-      animation-timeline: view();
-      animation-range: entry 20% entry 100%;
-    }
-
-    .fragment.is-policy {
-      animation: lay-over linear both;
-      animation-timeline: view();
-      animation-range: entry 10% entry 100%;
-    }
-  }
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(105%);
-  }
-}
-
-@keyframes open-mask {
-  to {
-    clip-path: inset(-100%);
-  }
-}
-
-@keyframes slice {
-  from {
-    transform: none;
-  }
-}
-
-@keyframes scan {
-  0% {
-    top: 0;
-    opacity: 1;
-  }
-
-  90% {
-    top: 100%;
-    opacity: 1;
-  }
-
-  100% {
-    top: 100%;
-    opacity: 0;
-  }
-}
-
-@keyframes file-in {
-  from {
-    transform: translateY(1.5rem);
-  }
-}
-
-@keyframes unfold {
-  from {
-    clip-path: inset(0 0 100%);
-  }
-
-  to {
-    clip-path: inset(0);
-  }
-}
-
-@keyframes wipe {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-
-  to {
-    clip-path: inset(0);
-  }
-}
-
-@keyframes lay-over {
-  from {
-    transform: translate(3rem, 2rem);
   }
 }

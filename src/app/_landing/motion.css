@@ -1,0 +1,475 @@
+/*
+ * How the home page moves. Everything follows one idea: a straight, slanted cut.
+ *
+ * - The position of the page drives it, through scroll timelines, so nothing plays on its own time and
+ *   scrolling back undoes it. No script watches the scroll.
+ * - The ground of a section arrives first, then its heading, then the rest.
+ * - Without scroll timelines, or with reduced motion, everything is simply in place.
+ */
+@property --lag {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --blade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --slice {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* Cards lean towards the cursor and rise a little. The same amounts for every card. */
+.landing [data-tilt] {
+  --lean: rotateX(calc(var(--tilt-y, 0) * -1.4deg)) rotateY(calc(var(--tilt-x, 0) * 1.8deg));
+
+  transition:
+    transform var(--slow) var(--ease),
+    box-shadow var(--slow) var(--ease);
+}
+
+.landing .letter-page {
+  transform: rotate(var(--slant));
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .landing [data-tilt]:hover {
+    transform: perspective(70rem) translateY(-0.35rem) var(--lean);
+  }
+
+  .landing .letter-page:hover {
+    transform: perspective(70rem) translateY(-0.35rem) var(--lean) rotate(var(--slant));
+  }
+
+  .landing :is(.letter-page, .record, .ledger-code):hover {
+    box-shadow: 0 2rem 4rem rgb(32 41 35 / 30%);
+  }
+
+  .landing .ledger-ai:hover {
+    box-shadow: 0 1.5rem 3rem rgb(32 41 35 / 12%);
+  }
+}
+
+.landing [data-tilt]:active {
+  transition-duration: var(--fast);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) {
+    scroll-behavior: smooth;
+  }
+
+  .cover-line > span {
+    animation: rise 0.8s var(--ease) backwards;
+  }
+
+  .cover-line.is-offset {
+    clip-path: inset(-10% -100% 0 -100%);
+    animation: open-mask 0.1s 0.9s forwards;
+  }
+
+  .cover-line:nth-child(2) > span {
+    animation-delay: 0.08s;
+  }
+
+  .cover-line:nth-child(3) > span {
+    animation-delay: 0.4s;
+  }
+
+  .sliced span:last-child {
+    animation: slice var(--slow) 0.9s var(--ease) backwards;
+  }
+
+  .scan {
+    animation: scan 2.2s 1.4s ease-in-out;
+  }
+
+  .record {
+    animation: cut-across var(--slow) var(--ease);
+  }
+
+  .cuts [open] .cut-body {
+    animation: unfold var(--base) var(--ease);
+  }
+
+  /* The only thing that moves by itself, slowly, on the side without words. */
+  .cover-land::before {
+    animation: drift 48s ease-in-out infinite alternate;
+  }
+
+  @supports (animation-timeline: view()) {
+    .landing main > section,
+    .closing {
+      view-timeline: --section block;
+    }
+
+    .landing main > section:where(:not(.cover))::before,
+    .landing main > section:where(:not(.cover))::after,
+    .closing::before,
+    .closing::after {
+      animation: arrive ease-out both;
+      animation-timeline: --section;
+      animation-range: entry 0% entry 62%;
+    }
+
+    /* Headings are cut open along the slant. */
+    .landing main > section:where(:not(.cover)) h2,
+    .closing h2,
+    .problem-number {
+      animation: cut-open ease-out both;
+      animation-timeline: view();
+      animation-range: entry 45% cover 34%;
+    }
+
+    /* The rest follows: a short rise, and further along for what stands further right. */
+    .mark,
+    .problem-more,
+    .problem figcaption,
+    .fragments > .note,
+    .sample header > p:last-child,
+    .sample dl > div,
+    .sample-notes > *,
+    .cuts details,
+    .passport-text,
+    .archive-time,
+    .passports > .note,
+    .process li > :is(.step-art, h3, p),
+    .ledger > .note,
+    .limits > .note,
+    .limits li,
+    .closing section > :is(.button, .note) {
+      --from: 0 2.25rem;
+
+      animation: follow ease-out both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 22%;
+    }
+
+    .mark {
+      animation-range: cover 14% cover 27%;
+    }
+
+    /* Papers slide in whole. The policy comes from the side and lands on the letter. */
+    .fragment {
+      --from: 0 3.5rem;
+
+      animation: slide ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    .fragment.is-policy {
+      --from: 5rem 3.5rem;
+    }
+
+    .ledger > section {
+      animation: card-cut ease-out both;
+      animation-timeline: view();
+      animation-range: entry 15% cover 40%;
+    }
+
+    .sample dl > div:nth-child(2) {
+      animation-range: entry 40% cover 25%;
+    }
+
+    .sample dl > div:nth-child(3),
+    .limits > div:nth-of-type(2) li {
+      animation-range: entry 40% cover 28%;
+    }
+
+    .share,
+    .giant,
+    .cut-bar {
+      animation: cut-across linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 38%;
+    }
+
+    /* Depth: the letter comes forward, the patterns stay behind. */
+    .letter-proof {
+      animation: lift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    .cover-land {
+      animation: sink linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    .engraving::before {
+      animation: pass-behind linear both;
+      animation-timeline: --section;
+    }
+
+    /* The slice opens a little more as the page moves on. */
+    .sliced {
+      animation: widen linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+
+    /* The line reaches a step, and the step answers. */
+    .route {
+      view-timeline: --route block;
+    }
+
+    .is-across .thread-drawn {
+      animation: draw-across linear both;
+      animation-timeline: --route;
+      animation-range: cover 14% cover 52%;
+    }
+
+    .process li {
+      --met: 18.5%;
+    }
+
+    .process li:nth-child(2) {
+      --met: 25.7%;
+    }
+
+    .process li:nth-child(3) {
+      --met: 33%;
+    }
+
+    .process li:nth-child(4) {
+      --met: 40.3%;
+    }
+
+    .node {
+      animation: meet ease-out both;
+      animation-timeline: --route;
+      animation-range: cover calc(var(--met) - 1%) cover calc(var(--met) + 2%);
+    }
+
+    .step-art :is(.ink-mark, .ink-valid, .ink-stamp) {
+      animation: ink ease-out both;
+      animation-timeline: --route;
+      animation-range: cover var(--met) cover calc(var(--met) + 9%);
+    }
+
+    @media (max-width: 47.5rem) {
+      .landing {
+        --late: 22vh;
+      }
+    }
+
+    @media (max-width: 58rem) {
+      .process li {
+        view-timeline: --step block;
+      }
+
+      .is-down .thread-drawn {
+        animation: draw-down linear both;
+        animation-timeline: --step;
+        animation-range: cover 28% cover 62%;
+      }
+
+      .node {
+        animation-timeline: --step;
+        animation-range: cover 24% cover 29%;
+      }
+
+      .step-art :is(.ink-mark, .ink-valid, .ink-stamp) {
+        animation-timeline: --step;
+        animation-range: cover 28% cover 42%;
+      }
+    }
+  }
+}
+
+/* The bar has no ground while the cover is at the top. This is a change of colour, not movement. */
+@supports (animation-timeline: scroll()) {
+  .masthead::before {
+    animation: show linear both;
+    animation-timeline: scroll(root);
+    animation-range: 1rem 7rem;
+  }
+}
+
+@keyframes arrive {
+  from {
+    --lag: var(--late, 38vh);
+    --blade: calc(var(--late, 38vh) / 6);
+  }
+
+  to {
+    --lag: 0px;
+    --blade: 0px;
+  }
+}
+
+@keyframes cut-open {
+  from {
+    clip-path: polygon(-5% -36%, 105% -36%, 105% -36%, -5% -20%);
+    translate: 0 1.5rem;
+  }
+
+  to {
+    clip-path: polygon(-5% -36%, 105% -36%, 105% 125%, -5% 141%);
+  }
+}
+
+@keyframes cut-across {
+  from {
+    clip-path: polygon(-5% -10%, -5% -10%, -15% 115%, -15% 115%);
+  }
+
+  to {
+    clip-path: polygon(-5% -10%, 115% -10%, 105% 115%, -15% 115%);
+  }
+}
+
+@keyframes follow {
+  from {
+    opacity: 0;
+    translate: var(--from);
+  }
+}
+
+@keyframes slide {
+  from {
+    translate: var(--from);
+  }
+}
+
+/* Ends outside the card, so its shadow is whole. */
+@keyframes card-cut {
+  from {
+    clip-path: polygon(-20% -20%, 120% -20%, 120% -8%, -20% 8%);
+    translate: 0 1.5rem;
+  }
+
+  to {
+    clip-path: polygon(-20% -20%, 120% -20%, 120% 130%, -20% 146%);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes open-mask {
+  to {
+    clip-path: inset(-100%);
+  }
+}
+
+@keyframes slice {
+  from {
+    transform: none;
+  }
+}
+
+@keyframes widen {
+  to {
+    --slice: 0.09em;
+  }
+}
+
+@keyframes scan {
+  0% {
+    top: 0;
+    opacity: 1;
+  }
+
+  90% {
+    top: 100%;
+    opacity: 1;
+  }
+
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes unfold {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(-2rem, 1.5rem) rotate(1.2deg);
+  }
+}
+
+@keyframes lift {
+  to {
+    translate: 0 -2.5rem;
+  }
+}
+
+@keyframes sink {
+  to {
+    translate: 0 5rem;
+  }
+}
+
+@keyframes pass-behind {
+  from {
+    translate: 0 -4rem;
+  }
+
+  to {
+    translate: 0 4rem;
+  }
+}
+
+@keyframes draw-across {
+  from {
+    clip-path: inset(-10px 100% -10px -10px);
+  }
+
+  to {
+    clip-path: inset(-10px -10px -10px -10px);
+  }
+}
+
+@keyframes draw-down {
+  from {
+    clip-path: inset(-2px -10px 100% -10px);
+  }
+
+  to {
+    clip-path: inset(-2px -10px -2px -10px);
+  }
+}
+
+@keyframes meet {
+  from {
+    border-color: var(--line);
+    background: var(--paper);
+    scale: 0.7;
+  }
+}
+
+@keyframes ink {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(-4px);
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}

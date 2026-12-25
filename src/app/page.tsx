@@ -1,21 +1,17 @@
 import type { Metadata } from 'next';
 import { ClaimAnalysis } from './_landing/claim-analysis';
 import { Hero } from './_landing/hero';
+import { Masthead } from './_landing/masthead';
 import { Note, SectionMark } from './_landing/notes';
 import { Problem } from './_landing/problem';
 import { Process } from './_landing/process';
 import { RuleArchive } from './_landing/rule-archive';
 import { ruleRecords } from './_landing/rule-records';
+import { PointerMotion } from './pointer-motion';
 import './_landing/landing.css';
+import './_landing/motion.css';
 
 export const metadata: Metadata = { title: 'Clawback, an independent check on your claim' };
-
-const links = [
-  ['#claim', 'A claim, checked'],
-  ['#passport', 'Rule Passport'],
-  ['#how', 'How it works'],
-  ['#limits', 'What it can do'],
-] as const;
 
 const today = [
   'Cuts made in proportion to the room rent',
@@ -29,41 +25,18 @@ const notYet = [
   'Real claims. This is a prototype and takes fictional papers only.',
 ];
 
-function Links() {
-  return links.map(([href, label]) => (
-    <a key={href} href={href}>
-      {label}
-    </a>
-  ));
-}
-
 export default function HomePage() {
   return (
     <div className="landing">
-      <header className="masthead">
-        <a className="wordmark" href="/">
-          Clawback
-        </a>
-        <nav aria-label="Main">
-          <Links />
-        </nav>
-        <details className="menu">
-          <summary>Menu</summary>
-          <nav aria-label="Menu">
-            <Links />
-          </nav>
-        </details>
-        <a className="button" href="/check">
-          Start a claim review
-        </a>
-      </header>
+      <PointerMotion />
+      <Masthead />
 
       <main>
         <Hero />
         <Problem />
         <ClaimAnalysis />
 
-        <section id="passport" className="passports" aria-labelledby="title-passport">
+        <section id="passport" className="passports" data-light aria-labelledby="title-passport">
           <div className="engraving" aria-hidden="true" />
           <SectionMark number="03" name="The rules" />
           <h2 id="title-passport">
@@ -107,7 +80,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <div className="closing">
+      <div className="closing" data-light>
         <div className="closing-mesh" aria-hidden="true" />
         <section aria-labelledby="title-closing">
           <h2 id="title-closing">
