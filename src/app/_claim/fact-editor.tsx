@@ -26,7 +26,6 @@ interface Props {
   facts: ClaimFacts;
   currency: Currency;
   onSave: (value: unknown) => string | null;
-  onCancel: (() => void) | null;
 }
 
 type Read = { value: unknown } | { error: string };
@@ -48,7 +47,7 @@ const pickOne = 'Choose an answer.';
 const badAmount = 'Enter an amount in numbers, such as 5,000 or 5,000.50.';
 
 /** A small form for one fact. Which fields it shows depends on the kind of fact. */
-export function FactEditor({ row, facts, currency, onSave, onCancel }: Props) {
+export function FactEditor({ row, facts, currency, onSave }: Props) {
   const id = useId();
   const [error, setError] = useState<string | null>(null);
   const { kind, fact } = row;
@@ -277,11 +276,6 @@ export function FactEditor({ row, facts, currency, onSave, onCancel }: Props) {
       )}
       <div className="actions">
         <button type="submit">Save</button>
-        {onCancel && (
-          <button type="button" className="quiet" onClick={onCancel}>
-            Cancel
-          </button>
-        )}
       </div>
     </form>
   );

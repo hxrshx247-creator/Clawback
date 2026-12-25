@@ -9,15 +9,15 @@ checks the math, and every rule shows its source, dates and status.
 
 ## Status
 
-| Phase                      | State                                         |
-| -------------------------- | --------------------------------------------- |
-| P0 Rules and setup         | Done, answers and rules accepted              |
-| P1 Checker                 | Built, matches D1 to D6                       |
-| P2 Reader and confirmation | Built, not yet tried with the live AI service |
-| P3 Results and letter      | Built, not deployed. P2 must pass first       |
-| P4 Accounts and tracking   | Tracking and escalation built, nothing saved  |
-| P5 Controlled learning     | Not started                                   |
-| P6 Release                 | Not started                                   |
+| Phase                      | State                                    |
+| -------------------------- | ---------------------------------------- |
+| P0 Rules and setup         | Done, answers and rules accepted         |
+| P1 Checker                 | Built, matches D1 to D6                  |
+| P2 Reader and confirmation | Built, demos read by the live AI service |
+| P3 Results and letter      | Built and online                         |
+| P4 Accounts and tracking   | Built and online                         |
+| P5 Controlled learning     | Not started                              |
+| P6 Release                 | Not started                              |
 
 ## Setup
 
@@ -42,6 +42,9 @@ npm run check
 | `src/app`        | Screens and API routes                                                           |
 | `fixtures/cases` | Fictional demo documents, their facts and the hand-worked answers                |
 | `docs`           | [Hand-worked answers](docs/hand-worked-answers.md) and decision records          |
+
+`/check` keeps the open claim in the browser tab's own storage, so Back, Forward and a reload do not lose
+it. Closing the tab, "Start again", signing out or deleting the account removes it.
 
 A test fails the build if one module imports another that it should not.
 

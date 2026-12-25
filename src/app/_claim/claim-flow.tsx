@@ -17,6 +17,7 @@ import { call, withBody, type Answer } from './api';
 import { problemTexts } from './case-text';
 import { ConfirmScreen } from './confirm-screen';
 import { blankFacts } from './fact-edit';
+import { keepWork, keptWork } from './kept-work';
 import { LetterScreen } from './letter-screen';
 import { CaseScreen } from './case-screen';
 import { ResultsScreen } from './results-screen';
@@ -46,12 +47,38 @@ function Stages({ open }: { open: number }) {
   return (
     <ol className="stages" aria-label="Steps in this check">
       {stages.map((name, index) => (
-        <li key={name} aria-current={index === open ? 'step' : undefined}>
+        <li
+          key={name}
+          className={index < open ? 'is-done' : undefined}
+          aria-current={index === open ? 'step' : undefined}
+        >
+          <span className="stage-count">
+            Step {index + 1} of {stages.length}:
+          </span>{' '}
           {name}
         </li>
       ))}
     </ol>
   );
+}
+
+const historyKey = 'clawback';
+type Screen = Work['place'] | 'start' | 'sent';
+
+/** The screen a step in the browser's history belongs to. */
+function screenIn(state: unknown): Screen {
+  const screen = (state as Record<string, unknown> | null)?.[historyKey];
+  const known = (['facts', 'results', 'letter', 'sent'] as const).find((name) => name === screen);
+  return known ?? 'start';
+}
+
+const hasScreen = (state: unknown) =>
+  typeof state === 'object' && state !== null && historyKey in state;
+
+/** The claim on the asked screen, or on the facts when it has no result to show there. */
+function showing(work: Work, screen: Screen): Work {
+  if (!work.report) return { ...work, place: 'facts' };
+  return screen === 'start' || screen === 'sent' ? work : { ...work, place: screen };
 }
 
 /** The user's own date, as YYYY-MM-DD. */
@@ -68,35 +95,82 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
   /** Undefined until known, and for good where accounts are not set up. Null when signed out. */
   const [email, setEmail] = useState<string | null | undefined>(undefined);
   const [signInAgain, setSignInAgain] = useState(false);
+  /** A claim that was left open in this tab. */
+  const [hasKept, setHasKept] = useState(false);
   const main = useRef<HTMLElement>(null);
   const isSent = work?.progress.letterSentOn != null;
-  let stage = 'start';
-  if (work) stage = 'confirm';
-  if (work?.report) stage = work.writing ? 'letter' : 'results';
+  let stage: string = work?.place ?? 'start';
   // The heading changes with the state, so each move is announced.
   if (work && isSent) stage = `case-${work.progress.state}`;
   const shownStage = useRef(stage);
+  const screen = isSent ? 'sent' : (work?.place ?? 'start');
+
+  const shownScreen = useRef(screen);
 
   useEffect(() => {
+    shownScreen.current = screen;
     if (shownStage.current === stage) return;
     shownStage.current = stage;
     main.current?.querySelector('h1')?.focus();
     window.scrollTo(0, 0);
-  }, [stage]);
+    // Each screen is a step in the browser's history, so Back and Forward move between them.
+    if (screenIn(window.history.state) !== screen) {
+      window.history.pushState({ [historyKey]: screen }, '');
+    }
+  }, [stage, screen]);
+
+  // Opens the claim this tab was working on after a reload, or after coming back from another page.
+  useEffect(() => {
+    const open = () => {
+      const target = screenIn(window.history.state);
+      const kept = keptWork();
+      // Once a letter is sent, the screens before it are over. Back goes past them to the start.
+      if (kept?.progress.letterSentOn && !['start', 'sent'].includes(target)) {
+        window.history.back();
+        return;
+      }
+      setCheckError(null);
+      setWork(target === 'start' || !kept ? null : showing(kept, target));
+      setHasKept(kept !== null);
+    };
+    const moved = () => {
+      const state = window.history.state as unknown;
+      // A link to a place on this page also counts as a step, but it opens no other screen.
+      if (window.location.hash && !hasScreen(state)) {
+        window.history.replaceState({ [historyKey]: shownScreen.current }, '');
+      } else open();
+    };
+    open();
+    window.addEventListener('popstate', moved);
+    return () => {
+      window.removeEventListener('popstate', moved);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (work) keepWork(work);
+  }, [work]);
 
   useEffect(() => {
     void call('/api/session', z.object({ email: z.string().nullable() })).then((answer) => {
       if (answer.ok) setEmail(answer.value.email);
     });
   }, []);
-  const signedInAs = useCallback((next: string | null) => {
-    setEmail(next);
-    if (next) setSignInAgain(false);
+  const forget = useCallback(() => {
+    keepWork(null);
+    setHasKept(false);
   }, []);
+  const signedInAs = useCallback(
+    (next: string | null) => {
+      setEmail(next);
+      if (next) setSignInAgain(false);
+      else forget();
+    },
+    [forget],
+  );
 
   let step = 0;
-  if (work) step = 1;
-  if (work?.report) step = work.writing ? 3 : 2;
+  if (work) step = { facts: 1, results: 2, letter: 3 }[work.place];
   if (isSent) step = 4;
 
   const pack = packs.find(({ id }) => id === (work?.packId ?? 'india')) ?? packs[0];
@@ -124,7 +198,7 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
       progress: newProgress(log),
       report: null,
       letter: null,
-      writing: false,
+      place: 'facts',
       saved: null,
     });
   };
@@ -199,7 +273,7 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
   const check = async (current: Work) => {
     // For a saved case the server runs the check and keeps its report.
     if (current.saved) {
-      act(current, { type: 'check-run' });
+      act(current, { type: 'check-run' }, { place: 'results' });
       return;
     }
     setBusy(true);
@@ -210,7 +284,7 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
       withBody('POST', { facts: current.facts, packId: current.packId }),
     );
     setBusy(false);
-    if (answer.ok) act(current, { type: 'check-run' }, { report: answer.value });
+    if (answer.ok) act(current, { type: 'check-run' }, { report: answer.value, place: 'results' });
     else setCheckError(answer.error.message);
   };
 
@@ -249,10 +323,10 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
 
   const back = (current: Work) => {
     setCheckError(null);
-    if (current.progress.letterSentOn) setWork(null);
-    else if (current.writing) setWork({ ...current, writing: false });
-    else if (current.report) setWork({ ...current, report: null });
-    else setWork(null);
+    if (current.progress.letterSentOn || current.place === 'facts') {
+      setWork(null);
+      forget();
+    } else setWork({ ...current, place: current.place === 'letter' ? 'results' : 'facts' });
   };
 
   return (
@@ -272,9 +346,9 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
             >
               {isSent
                 ? '← Start a new claim'
-                : work.writing
+                : work.place === 'letter'
                   ? '← Back to the results'
-                  : work.report
+                  : work.place === 'results'
                     ? '← Back to the facts'
                     : '← Start again'}
             </button>
@@ -296,24 +370,22 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
                 The rules have changed since this check. The result below used the older ones.
               </p>
             )}
-          </div>
-        )}
-        {work && email !== undefined && (
-          <div className="save">
-            <SavePanel
-              key={work.saved?.id ?? 'new'}
-              email={email}
-              busy={busy}
-              savedTitle={work.saved?.title ?? null}
-              hasChanges={Object.values(unsaved(work)).includes(true)}
-              signInAgain={signInAgain}
-              onEmail={signedInAs}
-              onSaveNew={(title) => void keep(work, () => saveNew(work, title))}
-              onSaveChanges={() => {
-                const { saved } = work;
-                if (saved) void keep(work, () => saveChanges(work, saved, localDate(new Date())));
-              }}
-            />
+            {email !== undefined && (
+              <SavePanel
+                key={work.saved?.id ?? 'new'}
+                email={email}
+                busy={busy}
+                savedTitle={work.saved?.title ?? null}
+                hasChanges={Object.values(unsaved(work)).includes(true)}
+                signInAgain={signInAgain}
+                onEmail={signedInAs}
+                onSaveNew={(title) => void keep(work, () => saveNew(work, title))}
+                onSaveChanges={() => {
+                  const { saved } = work;
+                  if (saved) void keep(work, () => saveChanges(work, saved, localDate(new Date())));
+                }}
+              />
+            )}
           </div>
         )}
         {!work && (
@@ -323,6 +395,15 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
                 <SavedCases email={email} busy={busy} onEmail={signedInAs} onOpen={openCase} />
               )
             }
+            needsAccount={email === null}
+            onResume={
+              hasKept
+                ? () => {
+                    setWork(keptWork());
+                  }
+                : null
+            }
+            onForget={forget}
             demos={demos}
             busy={busy}
             failure={failure}
@@ -337,41 +418,36 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
             }}
           />
         )}
-        {work && !work.report && (
-          <>
-            <ConfirmScreen
-              reading={work.reading}
-              facts={work.facts}
-              currency={pack.currency}
-              busy={busy}
-              onChange={(facts, entry) => {
-                const { actionLog } = work.progress;
-                const progress = {
-                  ...work.progress,
-                  actionLog: entry ? [...actionLog, entry] : actionLog,
-                };
-                setWork({ ...work, facts, progress, letter: null });
-              }}
-              onCheck={() => void check(work)}
-            />
-            {checkError && (
-              <p className="error" role="alert">
-                {checkError}
-              </p>
-            )}
-          </>
+        {work?.place === 'facts' && !isSent && (
+          <ConfirmScreen
+            reading={work.reading}
+            facts={work.facts}
+            currency={pack.currency}
+            busy={busy}
+            error={checkError}
+            onChange={(facts, entry) => {
+              const { actionLog } = work.progress;
+              const progress = {
+                ...work.progress,
+                actionLog: entry ? [...actionLog, entry] : actionLog,
+              };
+              setWork({ ...work, facts, progress, report: null, letter: null });
+            }}
+            onCheck={() => void check(work)}
+          />
         )}
-        {work?.report && !work.writing && !isSent && (
+        {work?.report && work.place === 'results' && !isSent && (
           <ResultsScreen
             report={work.report}
             facts={work.facts}
             pack={pack}
+            others={packs.filter(({ id }) => id !== pack.id)}
             onLetter={() => {
-              setWork({ ...work, writing: true });
+              setWork({ ...work, place: 'letter' });
             }}
           />
         )}
-        {work?.report && work.writing && !isSent && (
+        {work?.report && work.place === 'letter' && !isSent && (
           <LetterScreen
             letter={work.letter}
             approved={work.progress.state === 'letter-approved'}
@@ -405,7 +481,7 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
             today={localDate(new Date())}
             problem={checkError}
             onAction={(action) => {
-              const restart = { report: null, letter: null, writing: false };
+              const restart = { report: null, letter: null, place: 'facts' as const };
               act(work, action, action.type === 'new-facts' ? restart : {});
             }}
           />

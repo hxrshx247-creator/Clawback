@@ -7,6 +7,7 @@ import {
   type Currency,
   type Deduction,
   type Fact,
+  type FactSource,
 } from '@/schemas';
 
 export type FactKind =
@@ -294,4 +295,37 @@ export function describeValue(
     case 'clause':
       return value as string;
   }
+}
+
+/** Facts that rest on the same words, so the user reads each clause once. */
+export interface FactCluster {
+  key: string;
+  source: FactSource | null;
+  /** Read as absent: the document says nothing about these. */
+  isUnmentioned: boolean;
+  rows: FactRow[];
+}
+
+/** An answer typed over a clause has no source of its own. The clause that was read stays beside it. */
+function wordsBeside({ path, fact }: FactRow, read: ClaimFacts): FactSource | null {
+  const [, list = '', key] = path.split('.');
+  const isFixed = key === undefined || list === 'ratioTreatments';
+  return fact.source ?? (isFixed ? factAt(read, path).source : null);
+}
+
+/** Puts each fact with the others that were read from the same words. */
+export function clusterRows(rows: FactRow[], read: ClaimFacts): FactCluster[] {
+  const clusters = new Map<string, FactCluster>();
+  for (const row of rows) {
+    const { status } = row.fact;
+    const source = wordsBeside(row, read);
+    const isUnmentioned = !source && (status === 'extracted' || status === 'confirmed');
+    let key = row.path;
+    if (source) key = `${source.document}-${source.page}-${source.quote}`;
+    if (isUnmentioned) key = 'unmentioned';
+    const cluster = clusters.get(key);
+    if (cluster) cluster.rows.push(row);
+    else clusters.set(key, { key, source, isUnmentioned, rows: [row] });
+  }
+  return [...clusters.values()];
 }

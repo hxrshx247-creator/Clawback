@@ -31,6 +31,11 @@ const uploads: { document: SourceDocument; label: string }[] = [
 interface Props {
   /** The account part, or null where accounts are not set up. */
   account: ReactNode;
+  /** True when the user would have to sign in before their own files can be read. */
+  needsAccount: boolean;
+  /** Goes back to the claim left open in this tab, or null when there is none. */
+  onResume: (() => void) | null;
+  onForget: () => void;
   demos: DemoCard[];
   busy: boolean;
   failure: UploadFailure | null;
@@ -50,7 +55,9 @@ function useReady(): boolean {
   );
 }
 
-export function StartScreen({ account, demos, busy, failure, onDemo, onUpload, onManual }: Props) {
+export function StartScreen(props: Props) {
+  const { account, needsAccount, demos, busy, failure } = props;
+  const { onResume, onForget, onDemo, onUpload, onManual } = props;
   const [isFictional, setFictional] = useState(false);
   const isReady = useReady();
   const general = failure && !failure.files.some(({ document }) => document !== null);
@@ -63,16 +70,31 @@ export function StartScreen({ account, demos, busy, failure, onDemo, onUpload, o
         which you can question, and which still need proof.
       </p>
 
+      {onResume && (
+        <section className="panel" aria-labelledby="title-resume">
+          <h2 id="title-resume">You left a claim open</h2>
+          <p>It is kept in this browser tab only, and goes when you close the tab.</p>
+          <div className="actions">
+            <button type="button" onClick={onResume}>
+              Go back to it
+            </button>
+            <button type="button" className="quiet" onClick={onForget}>
+              Remove it
+            </button>
+          </div>
+        </section>
+      )}
+
       <div className="columns">
         <section aria-labelledby="title-demos">
           <h2 id="title-demos">Try a made-up claim</h2>
           <p>
-            These use saved readings, so they work without the AI service. You still check every
-            fact yourself.
+            Start with the first one. These use saved readings, so they work without the AI service.
+            You still check every fact yourself.
           </p>
           <ul className="demos">
-            {demos.map(({ id, title, summary, documentsFrom }) => (
-              <li key={id}>
+            {demos.map(({ id, title, summary, documentsFrom }, index) => (
+              <li key={id} className={index === 0 ? 'is-first' : undefined}>
                 <div>
                   <h3>{title}</h3>
                   <p>{summary}</p>
@@ -91,6 +113,7 @@ export function StartScreen({ account, demos, busy, failure, onDemo, onUpload, o
                 </div>
                 <button
                   type="button"
+                  className={index === 0 ? undefined : 'quiet'}
                   disabled={busy || !isReady}
                   onClick={() => {
                     onDemo(id);
@@ -112,6 +135,13 @@ export function StartScreen({ account, demos, busy, failure, onDemo, onUpload, o
             their text to Google’s Gemini service. On its free plan, Google may use that text to
             improve its products.
           </p>
+          {needsAccount && (
+            <p className="notice">
+              You need a free account to have your own PDFs read, 10 times a day.{' '}
+              <a href="#title-saved">Sign in or create one below</a>. The made-up claims and typing
+              the facts in need no account.
+            </p>
+          )}
           <form
             className="upload"
             noValidate

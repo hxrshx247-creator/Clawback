@@ -125,7 +125,9 @@ export function SavedCases({ email, busy, onEmail, onOpen }: Props) {
 
   return (
     <section aria-labelledby="title-saved">
-      <h2 id="title-saved">Your saved cases</h2>
+      <h2 id="title-saved" tabIndex={-1}>
+        Your saved cases
+      </h2>
       {!email && (
         <>
           <p>

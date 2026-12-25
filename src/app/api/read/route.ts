@@ -56,7 +56,9 @@ export function POST(request: Request): Promise<Response> {
     const files: Parameters<typeof readUpload>[0] = {};
     for (const document of documents) {
       const file = form.get(document);
-      if (file instanceof File) files[document] = new Uint8Array(await file.arrayBuffer());
+      // A file field that was left alone arrives as a file with no name and nothing in it.
+      const isChosen = file instanceof File && (file.name !== '' || file.size > 0);
+      if (isChosen) files[document] = new Uint8Array(await file.arrayBuffer());
     }
     const upload = await readUpload(files);
     if (!upload.ok) {

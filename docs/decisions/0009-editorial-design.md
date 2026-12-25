@@ -18,8 +18,26 @@ applied to the app. It will be refined after they have seen it.
 - **The brief's "AI drafting" is shown as fixed code**, because the letter is filled from approved wording
   and no AI writes it.
 - **Movement is decoration.** The page is complete without it, without a script and with reduced motion.
-- **The rule records shown are real ones**, read from the rule packs. "Sign in" is left out until accounts
-  exist.
+- **The rule records shown are real ones**, read from the India rule pack.
 - **No styles are written into the pages the server sends**, so the design also works under rules that
   refuse them.
 - **Nothing about the check changed**: the calculation, the approvals and the letter are as they were.
+
+## Changed after a review, 25 December 2026
+
+harsha asked for a critical review of the whole product, then for its findings to be built.
+
+- **Facts are grouped by the words they rest on.** One clause is read once, beside every fact taken from
+  it. The way to change, skip or remove a fact is behind one "Change" button. A single fact is no longer
+  confirmed on its own: what is wrong is changed first, then the rest of that part is confirmed together.
+  Every fact still has to be answered before a check.
+- **Progress and the next step stay at the foot of the window** while the facts are checked.
+- **The open claim is kept in `sessionStorage`**, for this tab only, and each screen is a step in the
+  browser's history. A changed fact still removes the old result and letter.
+- **The questionable cut is open when the results appear.** The user can compare the claim with another
+  country's rules there. It is a second call to the same check and does not touch the result.
+- **The home page has seven sections instead of eight.** The two that explained the steps are one. Meridia
+  is left to the app and the rules page. The size of the problem is given with two sourced figures, and
+  the page says what Clawback cannot do yet.
+- **Rule passports say that an AI compared the rule with its source and a person approved it**, instead of
+  "Verified by Claude".

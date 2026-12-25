@@ -1,18 +1,13 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import type { ClaimFacts, Currency, ReadingWarning } from '@/schemas';
 import { FactEditor } from './fact-editor';
 import { describeValue, type FactRow } from './fact-list';
-
-const documentNames = {
-  policy: 'Policy',
-  bill: 'Hospital bill',
-  'insurer-letter': "Insurer's letter",
-} as const;
+import { Quote } from './quote';
 
 const statusNames = {
-  extracted: 'Please check',
+  extracted: 'To check',
   confirmed: '✓ Confirmed',
   edited: '✓ Your answer',
   missing: '? Needs your answer',
@@ -31,7 +26,6 @@ interface Props {
   facts: ClaimFacts;
   currency: Currency;
   warnings: ReadingWarning[];
-  onConfirm: () => void;
   onEdit: (value: unknown) => string | null;
   onUnknown: () => void;
   onRemove: (() => string | null) | null;
@@ -41,60 +35,55 @@ export function factElementId(path: string): string {
   return `fact-${path.replaceAll('.', '-')}`;
 }
 
-/** One fact beside the words it was read from, with the ways to answer it. */
+/** One fact and its state. Everything that changes it is behind one button. */
 export function FactItem(props: Props) {
-  const { row, facts, currency, warnings, onConfirm, onEdit, onUnknown, onRemove } = props;
-  const { status, source, value } = row.fact;
+  const { row, facts, currency, warnings, onEdit, onUnknown, onRemove } = props;
+  const { status, value } = row.fact;
   const [isEditing, setEditing] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
-  const item = useRef<HTMLLIElement>(null);
-  // The button just used may disappear, so keep the keyboard on this fact.
-  const stay = () => item.current?.focus({ preventScroll: true });
   const asks = status === 'missing';
   const showEditor = asks || isEditing;
-  const labelId = `${factElementId(row.path)}-label`;
+  const id = factElementId(row.path);
+  const labelId = `${id}-label`;
+  // The button just used disappears, and the fact may move, so the keyboard is put back on it.
+  const stay = () => {
+    requestAnimationFrame(() => document.getElementById(id)?.focus({ preventScroll: true }));
+  };
 
   return (
-    <li
-      ref={item}
-      className={`fact fact-${status}`}
-      id={factElementId(row.path)}
-      tabIndex={-1}
-      aria-labelledby={labelId}
-    >
-      <div>
+    <li className={`fact fact-${status}`} id={id} tabIndex={-1} aria-labelledby={labelId}>
+      <div className="fact-text">
         <h3 id={labelId}>{row.label}</h3>
         {!showEditor && value !== null && <p className="value">{describeValue(row, currency)}</p>}
-        <span className="status">{statusNames[status]}</span>
       </div>
-      <div className="fact-proof">
-        {asks &&
-          warnings.map((warning, index) => (
-            <div className="warning" key={index}>
-              <p>{warningTexts[warning.code]}</p>
-              {warning.passages.map(({ document, page, quote }) => (
-                <p className="source" key={`${page}-${quote}`}>
-                  <q>{quote}</q>{' '}
-                  <span>
-                    {documentNames[document]}, page {page}
-                  </span>
-                </p>
-              ))}
-            </div>
-          ))}
-        {source && (
-          <p className="source">
-            <q>{source.quote}</q>{' '}
-            <span>
-              {documentNames[source.document]}, page {source.page}
-              {source.clause && `, clause ${source.clause}`}
-            </span>
-          </p>
-        )}
-        {!source && status === 'extracted' && (
-          <p className="source">The document does not mention this.</p>
-        )}
-        {showEditor && (
+      <span className="status">{statusNames[status]}</span>
+      {!asks && (
+        <button
+          type="button"
+          className="plain"
+          aria-describedby={labelId}
+          aria-expanded={isEditing}
+          onClick={() => {
+            setEditing(!isEditing);
+          }}
+        >
+          {isEditing ? 'Close' : 'Change'}
+        </button>
+      )}
+      {showEditor && (
+        <div className="fact-edit">
+          {asks &&
+            warnings.map((warning, index) => (
+              <div className="warning" key={index}>
+                <p>{warningTexts[warning.code]}</p>
+                {warning.passages.map((passage) => (
+                  <Quote
+                    key={`${passage.page}-${passage.quote}`}
+                    source={{ ...passage, clause: null }}
+                  />
+                ))}
+              </div>
+            ))}
           <FactEditor
             row={row}
             facts={facts}
@@ -107,74 +96,42 @@ export function FactItem(props: Props) {
               }
               return error;
             }}
-            onCancel={
-              asks
-                ? null
-                : () => {
-                    setEditing(false);
-                    stay();
-                  }
-            }
           />
-        )}
-      </div>
-      <div className="actions">
-        {status === 'extracted' && !isEditing && (
-          <button
-            type="button"
-            aria-describedby={labelId}
-            onClick={() => {
-              onConfirm();
-              stay();
-            }}
-          >
-            Correct
-          </button>
-        )}
-        {!showEditor && (
-          <button
-            type="button"
-            className="quiet"
-            aria-describedby={labelId}
-            onClick={() => {
-              setEditing(true);
-            }}
-          >
-            Change
-          </button>
-        )}
-        {/* A cut has to have an amount, so "I don't know" cannot answer it. */}
-        {status !== 'unknown' && row.kind !== 'deduction' && (
-          <button
-            type="button"
-            className="quiet"
-            aria-describedby={labelId}
-            onClick={() => {
-              setEditing(false);
-              onUnknown();
-              stay();
-            }}
-          >
-            I don’t know
-          </button>
-        )}
-        {onRemove && (
-          <button
-            type="button"
-            className="quiet"
-            aria-describedby={labelId}
-            onClick={() => {
-              setRemoveError(onRemove());
-            }}
-          >
-            Remove
-          </button>
-        )}
-      </div>
-      {removeError && (
-        <p className="error" role="alert">
-          {removeError}
-        </p>
+          <div className="actions">
+            {/* A cut has to have an amount, so "I don't know" cannot answer it. */}
+            {status !== 'unknown' && row.kind !== 'deduction' && (
+              <button
+                type="button"
+                className="plain"
+                aria-describedby={labelId}
+                onClick={() => {
+                  setEditing(false);
+                  onUnknown();
+                  stay();
+                }}
+              >
+                I don’t know
+              </button>
+            )}
+            {onRemove && (
+              <button
+                type="button"
+                className="plain"
+                aria-describedby={labelId}
+                onClick={() => {
+                  setRemoveError(onRemove());
+                }}
+              >
+                Remove
+              </button>
+            )}
+          </div>
+          {removeError && (
+            <p className="error" role="alert">
+              {removeError}
+            </p>
+          )}
+        </div>
       )}
     </li>
   );

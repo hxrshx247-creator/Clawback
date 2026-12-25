@@ -1,4 +1,10 @@
-/** One claim's contradiction, told with the two papers that disagree. */
+const sources = {
+  cuts: 'https://business-standard.com/industry/news/health-insurers-disallowed-claims-worth-rs-15100-cr-during-fy24-irdai-124123000562_1.html',
+  complaints:
+    'https://www.angelone.in/news/personal-finance/irdai-data-reveals-41-spike-in-health-insurance-grievances-over-claim-settlements-in-fy25',
+};
+
+/** How common cuts are, then one claim's contradiction, told with the two papers that disagree. */
 export function Problem() {
   return (
     <section className="problem" aria-labelledby="title-problem">
@@ -7,7 +13,7 @@ export function Problem() {
       </h2>
       {/* The hatching marks what was taken away, as it would on a drawing. */}
       <figure className="problem-figure">
-        <svg viewBox="0 0 1240 430" role="img" aria-label="37.5%">
+        <svg viewBox="0 0 1240 430" role="img" aria-label="12.9%">
           <defs>
             <pattern
               id="hatch"
@@ -19,19 +25,13 @@ export function Problem() {
               <path d="M0 0H9M0 0V9" stroke="#d6a34a" strokeWidth="3.4" />
             </pattern>
           </defs>
-          <text
-            x="-14"
-            y="405"
-            textLength="1250"
-            lengthAdjust="spacingAndGlyphs"
-            fill="url(#hatch)"
-          >
-            37.5%
+          <text x="12" y="405" textLength="1220" lengthAdjust="spacingAndGlyphs" fill="url(#hatch)">
+            12.9%
           </text>
         </svg>
         <figcaption>
-          of a ₹2,32,000 hospital bill, taken off in one letter. That is ₹87,000 for the family to
-          find.
+          of health claims, about ₹15,100 crore, was disallowed by insurers in India in 2023-24.{' '}
+          <a href={sources.cuts}>IRDAI figures, reported by Business Standard</a>
         </figcaption>
       </figure>
       <div className="fragments">
@@ -46,8 +46,12 @@ export function Problem() {
             <mark>payable in full.</mark>
           </p>
         </blockquote>
-        <p className="fragment-note">Same claim. Two papers. They disagree by ₹30,000.</p>
+        <p className="fragment-note">One made-up claim. Two papers. They disagree by ₹30,000.</p>
       </div>
+      <p className="problem-more">
+        People made <strong>1,37,361</strong> health insurance complaints in 2024-25, up 41% in a
+        year. <a href={sources.complaints}>IRDAI figures, reported by Angel One</a>
+      </p>
     </section>
   );
 }

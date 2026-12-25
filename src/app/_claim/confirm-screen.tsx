@@ -19,7 +19,8 @@ import {
   type ListName,
 } from './fact-edit';
 import { FactItem, factElementId } from './fact-item';
-import { listFactRows, type FactGroup, type FactRow } from './fact-list';
+import { clusterRows, listFactRows, type FactGroup, type FactRow } from './fact-list';
+import { Quote } from './quote';
 
 const sections: { group: FactGroup; title: string; lists: [ListName, string][] }[] = [
   {
@@ -79,12 +80,15 @@ interface Props {
   facts: ClaimFacts;
   currency: Currency;
   busy: boolean;
+  /** Why the check could not be run. */
+  error: string | null;
   onChange: (facts: ClaimFacts, entry: ActionLogEntry | null) => void;
   onCheck: () => void;
 }
 
 /** The user checks every fact against the words it came from before anything is calculated. */
-export function ConfirmScreen({ reading, facts, currency, busy, onChange, onCheck }: Props) {
+export function ConfirmScreen(props: Props) {
+  const { reading, facts, currency, busy, error, onChange, onCheck } = props;
   const [announcement, setAnnouncement] = useState('');
   const rows = listFactRows(facts);
   const unanswered = new Set(findUnansweredFacts(facts));
@@ -99,36 +103,78 @@ export function ConfirmScreen({ reading, facts, currency, busy, onChange, onChec
     (type.value === 'rejected' && rejectionReasons.length === 0);
   const canCheck = unanswered.size === 0 && differences.length === 0 && !isEmpty && !busy;
 
+  /** Where the next open fact is: its part of the page, or the fact itself when it is a question. */
+  const nextStep = (waiting: FactRow[]) => {
+    const [first] = waiting;
+    if (!first) return null;
+    const own = waiting.filter(({ group }) => group === first.group);
+    const read = own.find(({ fact }) => fact.status === 'extracted');
+    const title = sections.find(({ group }) => group === first.group)?.title ?? '';
+    return read
+      ? { id: `title-${first.group}`, name: title }
+      : { id: factElementId(first.path), name: 'A question for you' };
+  };
+  const next = nextStep(rows.filter(({ path }) => unanswered.has(path)));
+
   const confirm = (paths: string[]) => {
     const now = new Date().toISOString();
     onChange(confirmFacts(facts, paths), logEntry('facts-confirmed', paths, now));
     setAnnouncement(`${paths.length} confirmed. ${unanswered.size - paths.length} left.`);
+    const step = nextStep(rows.filter(({ path }) => unanswered.has(path) && !paths.includes(path)));
+    // The check button can only take the keyboard once it is switched on.
+    requestAnimationFrame(() => {
+      const target = document.getElementById(step?.id ?? 'run-check');
+      target?.focus({ preventScroll: true });
+      if (step) target?.scrollIntoView({ block: 'start' });
+    });
   };
-  const edited = (next: ClaimFacts, path: string) => {
-    onChange(next, logEntry('fact-edited', [path], new Date().toISOString()));
+  const edited = (changed: ClaimFacts, path: string) => {
+    onChange(changed, logEntry('fact-edited', [path], new Date().toISOString()));
     setAnnouncement('Saved.');
   };
 
+  const item = (row: FactRow) => (
+    <FactItem
+      key={row.path}
+      row={row}
+      facts={facts}
+      currency={currency}
+      warnings={reading.warnings.filter(({ path }) => path === row.path)}
+      onEdit={(value) => {
+        const changed = editFact(facts, row.path, value);
+        if (!changed) {
+          return row.kind === 'deduction'
+            ? 'One of these bill lines already belongs to another cut.'
+            : 'This answer does not fit the other facts. Remove the cuts first if the insurer paid nothing.';
+        }
+        edited(changed, row.path);
+        return null;
+      }}
+      onUnknown={() => {
+        edited(markUnknown(facts, row.path), row.path);
+      }}
+      onRemove={
+        listKinds.includes(row.kind)
+          ? () => {
+              const changed = removeRow(facts, row.path);
+              if (!changed) return 'A cut still uses this bill line. Change that cut first.';
+              edited(changed, row.path);
+              document.getElementById(`title-${row.group}`)?.focus();
+              return null;
+            }
+          : null
+      }
+    />
+  );
+
   return (
     <>
-      <div className="confirm-head">
-        <div>
-          <h1 tabIndex={-1}>Check the facts</h1>
-          <p className="lead">
-            Nothing is calculated until you agree with what we read. Compare each fact with the
-            words beside it.
-          </p>
-        </div>
-        <div className="tally">
-          <p>
-            {answered.length} of {rows.length} answered
-          </p>
-          <div className="ticks" aria-hidden="true">
-            {rows.map((row, index) => (
-              <span key={row.path} className={index < answered.length ? 'is-done' : undefined} />
-            ))}
-          </div>
-        </div>
+      <div>
+        <h1 tabIndex={-1}>Check the facts</h1>
+        <p className="lead">
+          Nothing is calculated until you agree with what we read. Compare each fact with the words
+          beside it, change what is wrong, then confirm the rest together.
+        </p>
       </div>
       {questions.length > 0 && (
         <nav className="panel" aria-label="Facts that need your answer">
@@ -155,54 +201,33 @@ export function ConfirmScreen({ reading, facts, currency, busy, onChange, onChec
               {title}
             </h2>
             <ul className="facts">
-              {own.map((row) => (
-                <FactItem
-                  key={row.path}
-                  row={row}
-                  facts={facts}
-                  currency={currency}
-                  warnings={reading.warnings.filter(({ path }) => path === row.path)}
-                  onConfirm={() => {
-                    confirm([row.path]);
-                  }}
-                  onEdit={(value) => {
-                    const next = editFact(facts, row.path, value);
-                    if (!next) {
-                      return row.kind === 'deduction'
-                        ? 'One of these bill lines already belongs to another cut.'
-                        : 'This answer does not fit the other facts. Remove the cuts first if the insurer paid nothing.';
-                    }
-                    edited(next, row.path);
-                    return null;
-                  }}
-                  onUnknown={() => {
-                    edited(markUnknown(facts, row.path), row.path);
-                  }}
-                  onRemove={
-                    listKinds.includes(row.kind)
-                      ? () => {
-                          const next = removeRow(facts, row.path);
-                          if (!next)
-                            return 'A cut still uses this bill line. Change that cut first.';
-                          edited(next, row.path);
-                          document.getElementById(`title-${group}`)?.focus();
-                          return null;
-                        }
-                      : null
-                  }
-                />
-              ))}
+              {clusterRows(own, reading.facts).map(
+                ({ key, source, isUnmentioned, rows: facing }) => (
+                  <li key={key} className={source || isUnmentioned ? 'cluster' : 'cluster is-bare'}>
+                    <ul>{facing.map(item)}</ul>
+                    {source && <Quote source={source} />}
+                    {isUnmentioned && (
+                      <p className="source">
+                        {facing.length === 1
+                          ? 'The document does not mention this.'
+                          : 'The document does not mention these.'}
+                      </p>
+                    )}
+                  </li>
+                ),
+              )}
             </ul>
             <div className="actions section-actions">
-              {toConfirm.length > 1 && (
+              {toConfirm.length > 0 && (
                 <button
                   type="button"
                   onClick={() => {
                     confirm(toConfirm.map(({ path }) => path));
-                    document.getElementById(`title-${group}`)?.focus();
                   }}
                 >
-                  These {toConfirm.length} are correct
+                  {toConfirm.length === 1
+                    ? 'This one is correct'
+                    : `These ${toConfirm.length} are correct`}
                 </button>
               )}
               {lists.map(([list, label]) => (
@@ -222,33 +247,49 @@ export function ConfirmScreen({ reading, facts, currency, busy, onChange, onChec
           </section>
         );
       })}
-      <section className="finish" aria-labelledby="title-finish">
-        <h2 id="title-finish">Run the check</h2>
-        <div role="status">
+      {differences.length > 0 && (
+        <section aria-labelledby="title-differences">
+          <h2 id="title-differences" tabIndex={-1}>
+            These amounts do not agree
+          </h2>
           {differences.map((difference) => (
             <p className="mismatch" key={`${difference.where}-${String(difference.deductionId)}`}>
-              <strong>≠ These amounts do not agree.</strong>{' '}
-              {describeDifference(difference, rows, currency)}
+              <strong aria-hidden="true">≠</strong> {describeDifference(difference, rows, currency)}
             </p>
           ))}
-          {unanswered.size > 0 && (
-            <p>
-              {unanswered.size === 1
-                ? '1 fact is still waiting for you.'
-                : `${unanswered.size} facts are still waiting for you.`}
-            </p>
-          )}
-          {unanswered.size === 0 && isEmpty && (
-            <p>Add the bill lines and what the insurer cut or rejected.</p>
-          )}
-          {unanswered.size === 0 && !isEmpty && differences.length === 0 && (
-            <p>✓ Every fact is answered and the amounts agree.</p>
-          )}
+        </section>
+      )}
+      {/* Always in view, so it is never a hunt for how far along this is or what comes next. */}
+      <div className="progress" role="region" aria-label="Your progress">
+        <div className="tally">
+          <p>
+            {answered.length} of {rows.length} answered
+          </p>
+          <div className="ticks" aria-hidden="true">
+            {rows.map((row, index) => (
+              <span key={row.path} className={index < answered.length ? 'is-done' : undefined} />
+            ))}
+          </div>
         </div>
-        <button type="button" className="primary" disabled={!canCheck} onClick={onCheck}>
+        <div className="progress-next" role={error ? 'alert' : 'status'}>
+          {error && <p className="error">{error}</p>}
+          {next && <a href={`#${next.id}`}>Next: {next.name}</a>}
+          {!next && isEmpty && <p>Add the bill lines and what the insurer cut or rejected.</p>}
+          {!next && !isEmpty && differences.length > 0 && (
+            <a href="#title-differences">≠ Some amounts do not agree</a>
+          )}
+          {!next && !isEmpty && differences.length === 0 && <p>✓ The amounts agree.</p>}
+        </div>
+        <button
+          type="button"
+          id="run-check"
+          className="primary"
+          disabled={!canCheck}
+          onClick={onCheck}
+        >
           {busy ? 'Checking…' : 'Check this decision'}
         </button>
-      </section>
+      </div>
       <p className="visually-hidden" role="status">
         {announcement}
       </p>

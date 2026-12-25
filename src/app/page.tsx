@@ -5,23 +5,28 @@ import { Problem } from './_landing/problem';
 import { Process } from './_landing/process';
 import { RuleArchive } from './_landing/rule-archive';
 import { ruleRecords } from './_landing/rule-records';
-import { System } from './_landing/system';
 import './_landing/landing.css';
 
 export const metadata: Metadata = { title: 'Clawback, an independent check on your claim' };
 
 const links = [
-  ['#how', 'How it works'],
   ['#claim', 'A claim, checked'],
   ['#passport', 'Rule Passport'],
-  ['#trust', 'Our promises'],
+  ['#how', 'How it works'],
+  ['#limits', 'What it can do'],
 ] as const;
 
-const promises = [
-  ['If the insurer is right,', 'we say so.', 'In the sample claim, ₹57,000 of the cuts hold up.'],
-  ['If a paper is missing,', 'we ask for it.', 'The line is marked “needs proof”, never guessed.'],
-  ['If a rule has expired,', 'it has no say.', 'It stays in the archive with its dates.'],
-] as const;
+const today = [
+  'Cuts made in proportion to the room rent',
+  'Rejections for something not declared, or for missing documents',
+  'Letters that cite no policy clause or leave out the committee’s approval',
+  'Reply dates, and the way to the Insurance Ombudsman',
+];
+const notYet = [
+  'Co-pay, deductibles and items called “not payable”. They are marked “needs proof”, never guessed.',
+  'Scanned papers and photos. PDFs need real text.',
+  'Real claims. This is a prototype and takes fictional papers only.',
+];
 
 function Links() {
   return links.map(([href, label]) => (
@@ -55,7 +60,6 @@ export default function HomePage() {
       <main>
         <Hero />
         <Problem />
-        <Process />
         <ClaimAnalysis />
 
         <section id="passport" className="passports" aria-labelledby="title-passport">
@@ -73,20 +77,28 @@ export default function HomePage() {
           </a>
         </section>
 
-        <System />
+        <Process />
 
-        <section id="trust" className="trust" aria-labelledby="title-trust">
-          <h2 id="title-trust">Our promises</h2>
-          <ul>
-            {promises.map(([when, then, note]) => (
-              <li key={when}>
-                <p>
-                  {when} <em>{then}</em>
-                </p>
-                <p className="trust-note">{note}</p>
-              </li>
-            ))}
-          </ul>
+        <section id="limits" className="limits" aria-labelledby="title-limits">
+          <h2 id="title-limits">
+            If the insurer is right, <em>we say so.</em>
+          </h2>
+          <div>
+            <h3>What Clawback can check today</h3>
+            <ul className="can">
+              {today.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3>What it cannot do yet</h3>
+            <ul>
+              {notYet.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
         </section>
       </main>
 

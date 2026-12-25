@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { CountUp } from './count-up';
 
 /** The first demo claim. A browser test compares these amounts with the result of the real check. */
 const cuts = [
@@ -60,7 +59,7 @@ const spans = cuts.map((cut, index) => {
 const verdict = (questionable: boolean) => (questionable ? '! Questionable' : '✓ Valid');
 
 /** Rows of print dots inside the figure. The figure is the chart: its width is the whole deduction. */
-function Figure({ open }: { open: CutId | null }) {
+function Figure({ chosen }: { chosen: CutId | null }) {
   return (
     <svg className="giant" viewBox={`0 0 ${wide} 400`} role="img" aria-label="₹87,000">
       <defs>
@@ -80,7 +79,7 @@ function Figure({ open }: { open: CutId | null }) {
           <g
             key={id}
             clipPath={`url(#giant-${id})`}
-            className={`${questionable ? 'dots-questionable' : 'dots-valid'}${open && open !== id ? ' is-dim' : ''}`}
+            className={`${questionable ? 'dots-questionable' : 'dots-valid'}${chosen && chosen !== id ? ' is-dim' : ''}`}
           >
             {Array.from({ length: 41 }, (_, row) => (
               <line
@@ -103,16 +102,24 @@ function Figure({ open }: { open: CutId | null }) {
 /** One claim, cut by cut. Choosing a part of the bar opens the working behind it. */
 export function ClaimAnalysis() {
   const [open, setOpen] = useState<CutId | null>('exempt');
+  // Both colours are shown in full until the visitor picks a part.
+  const [hasChosen, setChosen] = useState(false);
+  const choose = (id: CutId) => {
+    setOpen(open === id ? null : id);
+    setChosen(true);
+  };
   return (
     <section id="claim" className="sample" aria-labelledby="title-sample">
       <header>
-        <h2 id="title-sample">Every rupee, accounted for</h2>
+        <h2 id="title-sample">
+          ₹87,000 cut. <em>₹30,000 looks wrong.</em>
+        </h2>
         <p>
           A fictional claim, checked the way yours would be. The figure is drawn to scale: green is
           the part that holds up, amber is the part worth questioning.
         </p>
       </header>
-      <Figure open={open} />
+      <Figure chosen={hasChosen ? open : null} />
       <div className="cut-bar" role="group" aria-label="Choose a cut to see its working">
         {spans.map(({ id, short, questionable }) => (
           <button
@@ -121,7 +128,7 @@ export function ClaimAnalysis() {
             className={`cut-${id} ${questionable ? 'is-questionable' : 'is-valid'}`}
             aria-pressed={open === id}
             onClick={() => {
-              setOpen(open === id ? null : id);
+              choose(id);
             }}
           >
             <span>{short}</span>
@@ -131,21 +138,15 @@ export function ClaimAnalysis() {
       <dl>
         <div className="is-total">
           <dt>Total deducted</dt>
-          <dd>
-            <CountUp rupees={87_000} />
-          </dd>
+          <dd>₹87,000</dd>
         </div>
         <div className="is-valid">
           <dt>✓ Valid</dt>
-          <dd>
-            <CountUp rupees={57_000} />
-          </dd>
+          <dd>₹57,000</dd>
         </div>
         <div className="is-questionable">
           <dt>! Questionable</dt>
-          <dd>
-            <CountUp rupees={30_000} />
-          </dd>
+          <dd>₹30,000</dd>
         </div>
       </dl>
       <div className="cuts">
@@ -154,7 +155,7 @@ export function ClaimAnalysis() {
             <summary
               onClick={(event) => {
                 event.preventDefault();
-                setOpen(open === id ? null : id);
+                choose(id);
               }}
             >
               <span>{name}</span>

@@ -41,8 +41,7 @@ test('the rule timeline can be used with the keyboard', async ({ page }) => {
   const record = page.getByRole('tabpanel');
   await expect(record).toContainText('✗ Superseded');
   await page.getByRole('tab', { selected: true }).press('End');
-  await expect(record).toContainText('? Waiting for approval');
-  await expect(record).toContainText('No one yet');
+  await expect(record).toContainText('answering a complaint');
   await page.keyboard.press('Home');
   await expect(page.getByRole('tab', { name: 'Escalation route' })).toBeFocused();
   await expect(record).toContainText('✓ In force');

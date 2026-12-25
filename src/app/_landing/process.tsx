@@ -14,8 +14,9 @@ const lines = (x: number, from: number, count: number, width = 70) => (
   />
 );
 
-const steps: { title: string; detail: string; art: ReactNode }[] = [
+const steps: { by: string; title: string; detail: string; art: ReactNode }[] = [
   {
+    by: 'You',
     title: 'Three papers go in',
     detail: 'Your policy, the itemised hospital bill and the insurer’s letter.',
     art: (
@@ -28,9 +29,10 @@ const steps: { title: string; detail: string; art: ReactNode }[] = [
     ),
   },
   {
+    by: 'AI reads, you confirm',
     title: 'The facts come out',
     detail:
-      'Bill items, limits, clauses and reasons, each with the words it came from. You confirm them.',
+      'The AI finds figures and clauses, each with the words it came from. Nothing counts until you agree.',
     art: (
       <>
         {sheet(48, 30)}
@@ -41,8 +43,9 @@ const steps: { title: string; detail: string; art: ReactNode }[] = [
     ),
   },
   {
+    by: 'Fixed code',
     title: 'Fixed code redoes the math',
-    detail: 'Every deduction is worked out again and marked valid, questionable or needs proof.',
+    detail: 'No AI here. The same facts always give the same answer, with every step shown.',
     art: (
       <>
         <path className="ink-grid" d={gridPath()} />
@@ -53,8 +56,10 @@ const steps: { title: string; detail: string; art: ReactNode }[] = [
     ),
   },
   {
+    by: 'You',
     title: 'You decide what is sent',
-    detail: 'If a cut looks wrong, you get a letter with exact figures to read, change and send.',
+    detail:
+      'If a cut looks wrong, code fills in approved letter wording. You read it, change it and send it.',
     art: (
       <>
         {sheet(48, 24)}
@@ -73,12 +78,12 @@ function gridPath() {
   return [...across, ...down].join('');
 }
 
-/** Four steps going down the page like a staircase, tied together by one line. */
+/** Four steps going down the page like a staircase, each with who does it. */
 export function Process() {
   return (
     <section id="how" className="process" aria-labelledby="title-how">
       <h2 id="title-how">
-        Three papers in. <em>One clear answer out.</em>
+        The AI reads. <em>It never decides.</em>
       </h2>
       <svg className="thread" viewBox="0 0 1200 760" preserveAspectRatio="none" aria-hidden="true">
         <path
@@ -87,19 +92,17 @@ export function Process() {
         />
       </svg>
       <ol>
-        {steps.map(({ title, detail, art }) => (
+        {steps.map(({ by, title, detail, art }) => (
           <li key={title}>
             <svg viewBox="0 0 210 210" aria-hidden="true">
               {art}
             </svg>
+            <p className="meta">{by}</p>
             <h3>{title}</h3>
             <p>{detail}</p>
           </li>
         ))}
       </ol>
-      <p className="process-note">
-        Nothing is worked out from a fact you have not confirmed, and nothing is sent for you.
-      </p>
     </section>
   );
 }

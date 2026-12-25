@@ -1,5 +1,6 @@
 import { listPacks } from '@/packs';
 import { formatDate } from '@/schemas';
+import { checkerName } from '../_claim/result-text';
 
 export interface RuleRecord {
   key: string;
@@ -24,10 +25,9 @@ const place = (date: string) => ((Date.parse(date) - first) / (last - first)) * 
 const shown: [ruleId: string, version: number, label: string][] = [
   ['IN-OMBUDSMAN-ROUTE-01', 1, 'Escalation route'],
   ['IN-RATIO-CIRCULAR-01', 1, 'Ratio limits'],
-  ['XM-REPLY-TARGET-01', 1, 'Demo rule, version 1'],
   ['IN-NON-DISCLOSURE-01', 1, '60-month rule'],
+  ['IN-COMMITTEE-01', 1, 'Committee approval'],
   ['IN-REPLY-TARGET-01', 1, 'Reply in 14 days'],
-  ['XM-REPLY-TARGET-01', 2, 'Demo rule, version 2'],
 ];
 
 /** The real records behind the timeline, read from the rule packs. */
@@ -61,8 +61,8 @@ export function ruleRecords(): RuleRecord[] {
           ? [['Replaced by', replacedBy.replaceAll('/', '/\u200b')] satisfies [string, string]]
           : []),
         [
-          'Checked by',
-          `${verification.by}, ${formatDate(verification.checkedOn)}${verification.verified ? '' : ' (not confirmed)'}`,
+          'Compared by',
+          `${checkerName(verification.by)} ${formatDate(verification.checkedOn)}${verification.verified ? '' : ' (not confirmed)'}`,
         ],
         [
           'Approved by',

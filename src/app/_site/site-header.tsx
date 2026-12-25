@@ -6,7 +6,7 @@ interface Props {
   children?: ReactNode;
 }
 
-/** The bar above every working page. The links load the page again, so they also clear the open claim. */
+/** The bar above every working page. The links load the page again, and the open claim is kept in the tab. */
 export function SiteHeader({ current, children }: Props) {
   return (
     <header className="site">
@@ -15,7 +15,9 @@ export function SiteHeader({ current, children }: Props) {
       </a>
       {children}
       <div className="site-side">
-        <p>Prototype. Fictional claims only.</p>
+        <p>
+          <span className="wide-only">Prototype. </span>Fictional claims only.
+        </p>
         {current === 'rules' ? <a href="/check">Check a claim</a> : <a href="/rules">Rules</a>}
       </div>
     </header>

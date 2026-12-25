@@ -42,9 +42,7 @@
 
 /* Small facts set around the large words. */
 .meta,
-.landing .trust h2,
-.archive-year,
-.system-lanes {
+.archive-year {
   font: 500 0.8125rem/1.45 var(--figures);
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -400,6 +398,24 @@
   background: var(--amber);
 }
 
+.problem-more {
+  grid-column: 2 / 8;
+  max-width: 25em !important;
+  margin-top: clamp(2.5rem, 4vw, 4rem) !important;
+  font-size: 1.15rem;
+}
+
+.problem a {
+  color: inherit;
+}
+
+.problem figcaption a,
+.problem-more a {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+}
+
 .fragment-note {
   margin-top: 1.5rem !important;
   font: 700 1.4rem/1.25 var(--headline);
@@ -431,15 +447,15 @@
 }
 
 .process li:nth-child(2) {
-  margin-top: clamp(8rem, 15vw, 15rem);
+  margin-top: clamp(4rem, 6vw, 6rem);
 }
 
 .process li:nth-child(3) {
-  margin-top: clamp(14rem, 25vw, 25rem);
+  margin-top: clamp(8rem, 12vw, 12rem);
 }
 
 .process li:nth-child(4) {
-  margin-top: clamp(20rem, 35vw, 35rem);
+  margin-top: clamp(12rem, 18vw, 18rem);
 }
 
 .process li svg {
@@ -466,8 +482,7 @@
   height: 60%;
 }
 
-.thread path,
-.system-plan svg path {
+.thread path {
   fill: none;
   stroke: var(--forest);
   stroke-width: 2;
@@ -516,12 +531,6 @@
   fill: none;
   stroke: var(--forest);
   stroke-width: 3;
-}
-
-.process-note {
-  max-width: 17em !important;
-  margin-top: -8rem !important;
-  font: italic 1.65rem/1.25 var(--serif);
 }
 
 /* 4. The claim, taken apart */
@@ -782,7 +791,7 @@
 
 .archive [role='tablist'] {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .archive [role='tab'] {
@@ -951,157 +960,45 @@
   color: var(--paper);
 }
 
-/* 6. Who does what */
-.landing .system {
-  background:
-    repeating-linear-gradient(var(--grid) 0 1px, transparent 1px 2.5rem),
-    repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 2.5rem), var(--paper);
-}
+/* 6. The limits */
 
-.system h2 span {
-  display: block;
-  margin-left: 1.55em;
-}
-
-.system-plan {
-  position: relative;
-  margin-top: clamp(3rem, 6vw, 6rem);
-  padding-left: 6.5rem;
-}
-
-.system-plan ol {
-  position: relative;
+.landing .limits {
   display: grid;
-  grid-template-rows: repeat(3, 12.5rem);
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: center;
-}
-
-.system-lanes {
-  position: absolute;
-  inset: 0 0 0 0;
-  display: grid;
-  grid-template-rows: repeat(3, 12.5rem);
-}
-
-.system-lanes span {
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--ink);
-}
-
-.system-plan > svg {
-  position: absolute;
-  inset: 0 0 0 6.5rem;
-  width: calc(100% - 6.5rem);
-  height: 100%;
-}
-
-.system-plan svg path {
-  stroke: var(--ink);
-}
-
-.system li {
-  position: relative;
-  margin: 0 0.6rem;
-  padding: 1rem 1.1rem 1.15rem;
-}
-
-.system li h3 {
-  margin: 0.15rem 0 0.3rem;
-  font-size: 1.7rem;
-  letter-spacing: -0.045em;
-}
-
-.system li p:last-child {
-  font-size: 1rem;
-  line-height: 1.4;
-}
-
-/* Broken outline: it suggests. Solid block: it is fixed. Green: a person says yes. */
-.system .is-ai {
-  grid-row: 1;
-  border: 2px dashed var(--ink);
-  background: var(--paper);
-}
-
-.system .is-code {
-  grid-row: 2;
-  background: var(--ink);
-  color: var(--ivory);
-}
-
-.system .is-person {
-  grid-row: 3;
-  background: var(--forest);
-  color: var(--paper);
-}
-
-.system li:nth-child(2) {
-  grid-column: 2;
-}
-
-.system li:nth-child(3) {
-  grid-column: 3;
-}
-
-.system li:nth-child(4) {
-  grid-column: 4;
-}
-
-.system li:nth-child(5) {
-  grid-column: 5;
-}
-
-.system-note {
-  max-width: 33em;
-  margin: 2.5rem 0 0 6.5rem !important;
-}
-
-/* 7. Promises */
-.landing .trust {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(2.5rem, 4vw, 4rem) 1.5rem;
   background: var(--ivory);
 }
 
-.landing .trust h2 {
-  position: absolute;
-  top: clamp(5rem, 10vw, 10rem);
-  left: var(--gutter);
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
+.limits h2 {
+  grid-column: 1 / -1;
 }
 
-.trust li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 14rem;
-  gap: 0.75rem 2rem;
-  align-items: end;
-  padding-left: 7vw;
+.limits > div:nth-of-type(1) {
+  grid-column: 2 / 8;
 }
 
-.trust li + li {
-  margin-top: clamp(2.5rem, 5vw, 5rem);
+.limits > div:nth-of-type(2) {
+  grid-column: 8 / 13;
 }
 
-.trust li:nth-child(2) {
-  padding-left: 17vw;
+.limits h3 {
+  margin-bottom: 1.1rem;
+  font: 650 1.05rem/1.4 var(--text);
+  letter-spacing: 0;
 }
 
-.trust li p:first-child {
-  max-width: none;
-  font: 800 clamp(2.3rem, 5.9vw, 6rem) / 0.95 var(--headline);
-  letter-spacing: -0.055em;
+.limits li {
+  padding: 0.7rem 0 0.8rem;
+  border-top: 1px dotted var(--dots);
 }
 
-.trust em {
-  display: block;
-  color: var(--forest);
+.limits .can li {
+  border-top: 1px solid var(--ink);
+  font: 700 1.4rem/1.25 var(--headline);
+  letter-spacing: -0.03em;
 }
 
-.trust-note {
-  padding-bottom: 0.4rem !important;
-}
-
-/* 8. The close */
+/* 7. The close */
 .closing {
   position: relative;
   overflow: clip;
@@ -1216,47 +1113,6 @@
     max-width: 17em;
   }
 
-  .process-note {
-    margin-top: 3rem !important;
-  }
-
-  .system-plan {
-    padding-left: 0;
-  }
-
-  .system-plan > svg,
-  .system-lanes {
-    display: none;
-  }
-
-  .system-plan ol {
-    display: grid;
-    grid-template-rows: none;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
-  }
-
-  .system-plan li,
-  .system-plan li:nth-child(n) {
-    grid-row: auto;
-    grid-column: 1;
-    width: min(24rem, 84%);
-    margin: 0;
-  }
-
-  /* The lanes become three edges: left, middle and right. */
-  .system-plan li.is-code {
-    margin-left: 25%;
-  }
-
-  .system-plan li.is-person {
-    margin-left: 45%;
-  }
-
-  .system-note {
-    margin-left: 0 !important;
-  }
-
   .archive {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
@@ -1269,6 +1125,14 @@
 }
 
 @media (max-width: 47.5rem) {
+  .limits > div:nth-of-type(n) {
+    grid-column: 1 / -1;
+  }
+
+  .problem-more {
+    margin-inline: var(--gutter) !important;
+  }
+
   .masthead {
     gap: 1rem;
   }
@@ -1390,22 +1254,12 @@
     margin-left: 22%;
   }
 
-  /* The line passes behind the words. */
-  .process li :is(h3, p) {
-    background: var(--paper);
-  }
-
   .process li svg {
     width: 12.5rem;
   }
 
   .thread {
-    inset: 20rem 0 auto;
-    height: 70%;
-  }
-
-  .process-note {
-    margin-top: 3rem !important;
+    display: none;
   }
 
   .sample header {
@@ -1493,31 +1347,6 @@
     display: block;
   }
 
-  .system h2 span {
-    margin-left: 0;
-  }
-
-  .system-plan li.is-code {
-    margin-left: 8%;
-  }
-
-  .system-plan li.is-person {
-    margin-left: 16%;
-  }
-
-  .landing .trust h2 {
-    position: static;
-    margin-bottom: 2rem;
-    writing-mode: horizontal-tb;
-    transform: none;
-  }
-
-  .trust li,
-  .trust li:nth-child(2) {
-    grid-template-columns: minmax(0, 1fr);
-    padding-left: 0;
-  }
-
   .closing h2 em {
     margin-left: 0.3em;
   }
@@ -1572,8 +1401,7 @@
 
   /* These follow the scroll position, in the browsers that can do that without a script. */
   @supports (animation-timeline: view()) {
-    .thread path,
-    .system-plan svg path {
+    .thread path {
       stroke-dasharray: 1;
       animation: draw linear both;
       animation-timeline: view();
@@ -1583,8 +1411,6 @@
     .problem h2,
     .process h2,
     .sample h2,
-    .system h2,
-    .trust li p:first-child,
     .closing h2 {
       animation: unmask linear both;
       animation-timeline: view();
