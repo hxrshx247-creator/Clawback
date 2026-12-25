@@ -1069,6 +1069,11 @@
 }
 
 @media (max-width: 68rem) {
+  /* In narrow columns the line would run through the words. */
+  .thread {
+    display: none;
+  }
+
   .masthead > nav {
     display: none;
   }
@@ -1256,10 +1261,6 @@
 
   .process li svg {
     width: 12.5rem;
-  }
-
-  .thread {
-    display: none;
   }
 
   .sample header {
