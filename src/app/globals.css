@@ -1,5 +1,5 @@
 :root {
-  --ink: #1f2925;
+  --ink: #202923;
   --ivory: #f5f2ea;
   --paper: #fffefa;
   --stone: #eae6db;
@@ -7,17 +7,19 @@
   --forest-text: #3c5c46;
   --forest-tint: #e3eae0;
   --amber: #d6a34a;
-  --amber-text: #7a4f0e;
+  --amber-text: #7a5314;
   --marker: #f1d9a8;
   --soft: #55605a;
   --line: #cfcbbe;
   --dots: #a9a797;
-  --alarm: #8f2f1c;
+  --alarm: #9a463f;
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
-  /* The headline face has no rupee sign, so that one comes from the next face in the list. */
-  --headline: var(--font-headline), var(--font-serif), georgia, serif;
+  --amber-tint: #f7ecd7;
+  --grid: #ebe7dc;
+  --headline: var(--font-headline), var(--font-text), system-ui, sans-serif;
   --serif: var(--font-serif), georgia, serif;
   --text: var(--font-text), system-ui, sans-serif;
+  --figures: var(--font-figures), ui-monospace, monospace;
   color-scheme: light;
 }
 
@@ -38,15 +40,16 @@ h1,
 h2,
 h3 {
   font-family: var(--headline);
-  font-weight: 400;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(3rem, 7.6vw, 7.25rem);
-  line-height: 0.98;
-  letter-spacing: -0.016em;
+  font-size: clamp(2.5rem, 5.2vw, 5rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
 }
 
 h1:focus {
@@ -55,14 +58,14 @@ h1:focus {
 
 h2 {
   margin: 0 0 0.6rem;
-  font-size: clamp(2rem, 3.2vw, 2.75rem);
-  line-height: 1.06;
+  font-size: clamp(1.65rem, 2.5vw, 2.2rem);
+  line-height: 1.15;
 }
 
 h3 {
   margin: 0;
-  font-size: 1.75rem;
-  line-height: 1.12;
+  font-size: 1.35rem;
+  line-height: 1.25;
 }
 
 p {
@@ -90,7 +93,8 @@ main {
 
 .wordmark {
   color: var(--ink);
-  font: 400 2rem/2.75rem var(--headline);
+  font: 800 1.6rem/2.75rem var(--headline);
+  letter-spacing: -0.02em;
   text-decoration: none;
 }
 
@@ -214,7 +218,7 @@ ul.demos > li {
 }
 
 ul.demos h3 {
-  font-size: 2rem;
+  font-size: 1.4rem;
 }
 
 ul.demos p {
@@ -243,7 +247,7 @@ button,
   min-height: 2.9rem;
   padding: 0.5rem 1.25rem;
   border: 1px solid var(--ink);
-  border-radius: 0;
+  border-radius: 3px;
   background: var(--ink);
   color: var(--paper);
   font: 600 1rem/1.2 var(--text);
@@ -327,7 +331,7 @@ textarea {
   min-height: 3.25rem;
   padding: 0.7rem 0.9rem;
   border: 1px solid var(--ink);
-  border-radius: 0;
+  border-radius: 3px;
   background: var(--paper);
   color: var(--ink);
   font: 400 1.0625rem/1.4 var(--text);
@@ -415,7 +419,7 @@ legend {
 .panel h2,
 .panel h3 {
   margin-bottom: 0.75rem;
-  font-size: 1.9rem;
+  font-size: 1.4rem;
 }
 
 .panel ul {
@@ -446,7 +450,7 @@ legend {
 
 .tally p {
   margin: 0;
-  font: 400 2.1rem/1.1 var(--serif);
+  font: 500 1.4rem/1.2 var(--figures);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -505,7 +509,7 @@ legend {
 
 .value {
   margin-top: 0.15rem;
-  font: 400 1.6rem/1.2 var(--serif);
+  font: 600 1.2rem/1.35 var(--text);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -593,9 +597,6 @@ legend {
 
 /* Results: an icon and a word carry the meaning. Colour only repeats it. */
 .headline-amount {
-  font-family: var(--serif);
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -0.03em;
   white-space: nowrap;
 }
 
@@ -683,7 +684,7 @@ legend {
 .totals dd,
 .paid-amount {
   margin: 0.35rem 0 0;
-  font: 400 clamp(1.9rem, 3.4vw, 3rem) / 1.15 var(--serif);
+  font: 500 clamp(1.5rem, 2.7vw, 2.3rem) / 1.25 var(--figures);
   font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
 }
@@ -705,7 +706,7 @@ legend {
 }
 
 .amount {
-  font: 400 1.3rem/1.25 var(--serif);
+  font: 500 1.1rem/1.4 var(--figures);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -738,7 +739,7 @@ legend {
 .result summary::after {
   content: '+';
   width: 1.4rem;
-  font: 400 2rem/1 var(--headline);
+  font: 500 1.6rem/1 var(--headline);
   text-align: center;
 }
 
@@ -748,12 +749,13 @@ legend {
 
 .result-name {
   flex: 1 1 17rem;
-  font: 400 clamp(1.7rem, 2.7vw, 2.4rem) / 1.1 var(--headline);
+  font: 650 clamp(1.2rem, 1.8vw, 1.5rem) / 1.3 var(--headline);
+  letter-spacing: -0.015em;
 }
 
 .result summary .amount {
   min-width: 6.5rem;
-  font-size: 1.85rem;
+  font-size: 1.3rem;
   line-height: 1.1;
   text-align: right;
 }
@@ -818,7 +820,7 @@ legend {
 .result-body .passport h3 {
   max-width: 20em;
   margin: 0;
-  font: 400 clamp(1.75rem, 2.8vw, 2.5rem) / 1.08 var(--headline);
+  font: 700 clamp(1.4rem, 2.2vw, 1.9rem) / 1.2 var(--headline);
 }
 
 .passport .tag {
@@ -933,7 +935,7 @@ legend {
 }
 
 .rule-list .result-name {
-  font-size: 1.5rem;
+  font-size: 1.15rem;
 }
 
 .rule-list .status {
@@ -983,7 +985,7 @@ legend {
 }
 
 .letter-desk h1 {
-  font-size: clamp(3rem, 6vw, 5.75rem);
+  font-size: clamp(2.4rem, 4.2vw, 4rem);
 }
 
 .letter-desk form.upload {
@@ -1063,7 +1065,7 @@ legend {
 
 .timeline .when {
   display: block;
-  font: 400 1.5rem/1.25 var(--serif);
+  font: 500 1.1rem/1.4 var(--figures);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
