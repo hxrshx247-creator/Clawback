@@ -17,6 +17,7 @@
     "test": "vitest run --coverage",
     "rules:approve": "node scripts/approve-rules.ts",
     "demos:pdf": "node scripts/make-demo-pdfs.ts",
+    "art": "node scripts/make-art.ts",
     "packs:check": "vitest run tests/packs",
     "e2e": "playwright test",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test"
