@@ -209,7 +209,7 @@
   z-index: 3;
   justify-self: end;
   width: min(100%, 41rem);
-  margin: -6.5vw 2.5vw -11rem 0 !important;
+  margin: -4.6vw 2.5vw -11rem 0 !important;
   transform: rotate(-3.5deg);
 }
 
@@ -299,7 +299,7 @@
 
 .letter-proof figcaption {
   position: absolute;
-  bottom: 0;
+  top: 4.2rem;
   right: calc(100% + 0.7rem);
   writing-mode: vertical-rl;
   transform: rotate(180deg);
@@ -1210,11 +1210,6 @@
 
   .letter-proof {
     margin-top: 1.25rem !important;
-  }
-
-  .letter-proof figcaption {
-    top: 0;
-    bottom: auto;
   }
 
   .problem-figure figcaption {

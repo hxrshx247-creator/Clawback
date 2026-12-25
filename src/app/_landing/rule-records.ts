@@ -64,7 +64,14 @@ export function ruleRecords(): RuleRecord[] {
           'Checked by',
           `${verification.by}, ${formatDate(verification.checkedOn)}${verification.verified ? '' : ' (not confirmed)'}`,
         ],
-        ['Approved by', approval ? `${approval.by}, ${formatDate(approval.on)}` : 'No one yet'],
+        [
+          'Approved by',
+          approval
+            ? `${approval.by}, ${formatDate(approval.on)}`
+            : endDate
+              ? 'Not approved'
+              : 'No one yet',
+        ],
       ],
     };
   });
