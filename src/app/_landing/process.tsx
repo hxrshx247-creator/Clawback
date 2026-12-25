@@ -79,6 +79,30 @@ function gridPath() {
   return [...across, ...down].join('');
 }
 
+/*
+ * The line through the steps. Side by side, it is one path: 100 units to a step across, 16 to a rem
+ * down, and each step starts 40 lower than the last. In one column its height depends on the text, so
+ * each step draws the stretch down to the next, and the ends meet at the same angle.
+ */
+const rise = (x: number, y: number) =>
+  `C${x + 22} ${y} ${x + 26} ${y - 40} ${x + 48} ${y - 40}S${x + 74} ${y + 40} ${x + 100} ${y + 40}`;
+const across = `M-60 -30C-40 -30 -26 0 0 0${[0, 1, 2].map((step) => rise(step * 100, step * 40)).join('')}C330 120 336 40 372 40S420 70 460 60`;
+const down = 'M24 0C24 25 6 25 6 50S24 75 24 100';
+
+function Thread({ d, box, className }: { d: string; box: string; className: string }) {
+  return (
+    <svg
+      className={`thread ${className}`}
+      viewBox={box}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path className="thread-track" d={d} />
+      <path className="thread-drawn" d={d} />
+    </svg>
+  );
+}
+
 /** Four steps with who does each, then the line between what the AI does and what fixed code does. */
 export function Process() {
   return (
@@ -87,20 +111,25 @@ export function Process() {
       <h2 id="title-how">
         The AI reads. <em>It never decides.</em>
       </h2>
-      <ol>
-        {steps.map(({ by, title, detail, art }) => (
-          <li key={title}>
-            <svg viewBox="0 0 210 210" aria-hidden="true">
-              {art}
-            </svg>
-            <p className="note">{by}</p>
-            <h3>{title}</h3>
-            <p>{detail}</p>
-          </li>
-        ))}
-      </ol>
+      <div className="route">
+        <Thread className="is-across" d={across} box="0 0 400 100" />
+        <ol>
+          {steps.map(({ by, title, detail, art }) => (
+            <li key={title}>
+              <Thread className="is-down" d={down} box="0 0 48 100" />
+              <span className="node" aria-hidden="true" />
+              <svg className="step-art" viewBox="0 0 210 210" aria-hidden="true">
+                {art}
+              </svg>
+              <p className="note">{by}</p>
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
       <div className="ledger">
-        <section className="ledger-ai" aria-labelledby="title-ai">
+        <section className="ledger-ai" data-tilt aria-labelledby="title-ai">
           <p className="note">Can be wrong, so you check it</p>
           <h3 id="title-ai">Reading is the AI’s job</h3>
           <blockquote>
@@ -111,7 +140,7 @@ export function Process() {
             that page.
           </p>
         </section>
-        <section className="ledger-code" aria-labelledby="title-code">
+        <section className="ledger-code" data-tilt aria-labelledby="title-code">
           <p className="note">Same facts, same answer, every time</p>
           <h3 id="title-code">The math is fixed code’s job</h3>
           <dl>

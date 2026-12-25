@@ -63,7 +63,7 @@ export function Hero() {
       </div>
 
       <figure className="letter-proof">
-        <div className="letter-page">
+        <div className="letter-page" data-tilt>
           <p className="note letter-top">
             <span>Claim settlement letter</span>
             <span>7 September 2026</span>

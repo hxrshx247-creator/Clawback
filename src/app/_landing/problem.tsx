@@ -46,11 +46,11 @@ export function Problem() {
         <a href={sources.complaints}>IRDAI figures, reported by Angel One</a>
       </p>
       <div className="fragments">
-        <blockquote className="fragment is-letter">
+        <blockquote className="fragment is-letter" data-tilt>
           <p className="note">The insurer’s letter, line 3</p>
           <p>Medicines, implants and tests: room rent ratio 62.5% applied.</p>
         </blockquote>
-        <blockquote className="fragment is-policy">
+        <blockquote className="fragment is-policy" data-tilt>
           <p className="note">The policy, page 2, clause 4.3</p>
           <p>
             The proportion does not apply to medicines, implants or diagnostic tests, which are{' '}

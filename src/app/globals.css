@@ -21,7 +21,22 @@
   --headline: var(--font-headline), var(--font-text), georgia, serif;
   --text: var(--font-text), system-ui, sans-serif;
   --figures: var(--font-figures), ui-monospace, monospace;
+  /* One curve and three lengths for all movement. */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 0.16s;
+  --base: 0.32s;
+  --slow: 0.6s;
+  /* The angle of the slice through the word "cut", kept by every slanted edge. */
+  --cut: 4.6vw;
+  --slant: -2.63deg;
   color-scheme: light;
+}
+
+@media (max-width: 47.5rem) {
+  :root {
+    --cut: 7vw;
+    --slant: -4deg;
+  }
 }
 
 *,
@@ -89,7 +104,7 @@ a:hover {
 }
 
 main {
-  padding: clamp(2.5rem, 5vw, 4.5rem) var(--gutter) 0;
+  padding: clamp(1.75rem, 2.5vw, 2.25rem) var(--gutter) 6rem;
 }
 
 .wordmark {
@@ -105,8 +120,30 @@ header.site {
   gap: 0.25rem 2rem;
   align-items: center;
   justify-content: space-between;
-  padding: 0.9rem var(--gutter) calc(0.9rem + 18px);
-  background: url('/art/band.svg') left bottom / 60px 18px repeat-x;
+  position: relative;
+  padding: 0.9rem var(--gutter) calc(1.4rem + var(--cut));
+}
+
+/* The slant of the home page, with the engraved band running along its edge. */
+header.site::before,
+header.site::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+header.site::before {
+  background: var(--paper);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%);
+}
+
+header.site::after {
+  inset: auto 0 0;
+  height: 14px;
+  background: url('/art/band.svg') left bottom / 47px 14px repeat-x;
+  transform: skewY(var(--slant));
+  transform-origin: left bottom;
 }
 
 .site-side {
@@ -135,10 +172,20 @@ footer.site p {
   color: var(--soft);
 }
 
+/* The footer closes the window when the page is short. */
+@media screen {
+  body:has(> footer.site) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+}
+
 footer.site {
-  margin-top: 6rem;
-  padding: 1.75rem var(--gutter) 2.5rem;
-  border-top: 1px solid var(--line);
+  margin-top: auto;
+  padding: calc(1.75rem + var(--cut)) var(--gutter) 2.5rem;
+  background: var(--stone);
+  clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%);
 }
 
 /* Where the user is in the check. A line fills up under the names, and nothing here is a link. */
@@ -307,12 +354,45 @@ button,
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 0.15s,
-    border-color 0.15s;
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    translate var(--fast) var(--ease);
+}
+
+/* What leads onward carries an arrow, and the arrow moves the way the reader will. */
+.button:not(.quiet)::after,
+button.primary::after,
+.text-link::after {
+  content: '';
+  flex: none;
+  width: 1.25rem;
+  height: 0.75rem;
+  margin-left: 0.7rem;
+  background: currentColor;
+  mask: url('/art/arrow.svg') center / contain no-repeat;
+  transition: translate var(--base) var(--ease);
+}
+
+:is(.button, button.primary, .text-link):is(:hover, :focus-visible)::after {
+  translate: 0.3rem 0;
+}
+
+/* This one leads further down the same page. */
+.text-link[href^='#']::after {
+  rotate: 90deg;
+}
+
+.text-link[href^='#']:is(:hover, :focus-visible)::after {
+  translate: 0 0.2rem;
+}
+
+:is(button, .button):not(:disabled):active {
+  translate: 0 1px;
 }
 
 .button {
   min-height: 3.25rem;
+  white-space: nowrap;
   padding-inline: 1.6rem;
 }
 
@@ -901,7 +981,7 @@ html:has(.progress) {
 }
 
 .result-name {
-  transition: transform 0.2s;
+  transition: transform var(--base) var(--ease);
 }
 
 .result summary:hover .result-name {
@@ -1510,6 +1590,60 @@ html:has(.progress) {
 
   .result summary .verdict {
     margin-right: auto;
+  }
+}
+
+/* A new page is cut open along the slant, over the one before it. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: none;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-cut var(--slow) var(--ease);
+  }
+
+  /* On the working screens only the heading moves, and only when the screen opens. */
+  header.site ~ main h1 {
+    animation: heading-cut var(--slow) var(--ease) backwards;
+  }
+
+  ul.demos > .is-first {
+    transition:
+      translate var(--base) var(--ease),
+      box-shadow var(--base) var(--ease);
+  }
+
+  @media (hover: hover) {
+    ul.demos > .is-first:hover {
+      box-shadow: 0 14px 30px rgb(31 41 37 / 12%);
+      translate: 0 -0.2rem;
+    }
+  }
+}
+
+@keyframes page-cut {
+  from {
+    clip-path: polygon(0 104.6%, 100% 100%, 100% 110%, 0 110%);
+  }
+
+  to {
+    clip-path: polygon(0 0, 100% -4.6%, 100% 110%, 0 110%);
+  }
+}
+
+@keyframes heading-cut {
+  from {
+    clip-path: polygon(-5% -36%, 105% -36%, 105% -36%, -5% -20%);
+    translate: 0 1rem;
+  }
+
+  to {
+    clip-path: polygon(-5% -36%, 105% -36%, 105% 125%, -5% 141%);
   }
 }
 
