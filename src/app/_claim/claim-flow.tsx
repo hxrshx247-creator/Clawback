@@ -475,6 +475,7 @@ export function ClaimFlow({ demos, packs }: { demos: DemoCard[]; packs: CountryP
         {work?.report && isSent && (
           <CaseScreen
             progress={work.progress}
+            isSaved={work.saved !== null}
             facts={work.facts}
             report={work.report}
             pack={pack}

@@ -100,7 +100,7 @@ export function RuleArchive({ records }: { records: RuleRecord[] }) {
         aria-labelledby={`tab-${record.key}`}
         className={`record is-${record.status}`}
       >
-        <p className="meta">
+        <p className="note record-top">
           <span>Rule Passport</span>
           <span>{record.country}</span>
         </p>

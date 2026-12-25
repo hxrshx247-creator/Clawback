@@ -41,3 +41,22 @@ harsha asked for a critical review of the whole product, then for its findings t
   the page says what Clawback cannot do yet.
 - **Rule passports say that an AI compared the rule with its source and a person approved it**, instead of
   "Verified by Claude".
+
+## Refined, 25 December 2026
+
+harsha liked the direction but found that the patterns competed with the content, and chose new fonts.
+
+- **The fonts are Instrument Serif for headings and quoted words, DM Sans for text and controls, and IBM
+  Plex Mono for amounts, identifiers and notes.** They replace Manrope, Inter and Newsreader. Instrument
+  Serif has no ₹ sign, so an amount is never set in it.
+- **Patterned and plain sections alternate.** The cover, the Rule Passport and the close carry a pattern.
+  The sections that explain or calculate have none. The patterns have fewer, fainter lines and fade out
+  before they reach text. Grain, hatching and the print dots behind text are gone.
+- **Sections are numbered, and notes sit in the margin.** A note says how to read the thing beside it, such
+  as what one mark on a ruler is worth. It is not used where there is nothing to explain.
+- **AI and fixed code are drawn differently**: a broken outline for the reading, which can be wrong, and a
+  solid block for the calculation.
+- **Sections join on a slant that repeats the cut in the word "cut"**, and the letter and the passport lie
+  over the edge of theirs.
+- **Slow background movement was removed.** What is left shows the word being cut, the letter being read
+  and the figures being measured.
