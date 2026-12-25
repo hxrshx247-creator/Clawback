@@ -38,8 +38,6 @@
 .closing {
   --left: var(--cut);
   --right: 0px;
-  --lag: 0px;
-  --blade: 0px;
 
   position: relative;
   isolation: isolate;
@@ -54,14 +52,12 @@
 }
 
 .landing main > section:where(:not(.cover))::before,
-.landing main > section:where(:not(.cover))::after,
-.closing::before,
-.closing::after {
+.closing::before {
   content: '';
   position: absolute;
   z-index: -1;
   inset: -1px 0 auto;
-  height: calc(var(--cut) + 45vh);
+  height: calc(var(--cut) + 15vh);
   background: var(--above);
   clip-path: polygon(
     0 0,
@@ -70,18 +66,6 @@
     0 calc(var(--left) + var(--lag))
   );
   pointer-events: none;
-}
-
-/* The thin edge that leads each ground in. It has no width once the ground is in place. */
-.landing main > section:where(:not(.cover))::after,
-.closing::after {
-  background: var(--edge, var(--amber));
-  clip-path: polygon(
-    0 calc(var(--left) + var(--lag)),
-    100% calc(var(--right) + var(--lag)),
-    100% calc(var(--right) + var(--lag) + var(--blade)),
-    0 calc(var(--left) + var(--lag) + var(--blade))
-  );
 }
 
 .problem {
@@ -102,7 +86,6 @@
 
 .limits {
   --above: var(--paper);
-  --edge: var(--forest);
 }
 
 .closing {
@@ -1397,6 +1380,14 @@
 .record:focus-visible,
 .record :focus-visible {
   outline-color: var(--forest);
+}
+
+/* Room for the notes between the words and the letter. */
+@media (min-width: 68rem) and (max-width: 88rem) {
+  .cover-foot {
+    grid-column: 1 / 5;
+    padding-right: 1rem;
+  }
 }
 
 @media (max-width: 68rem) {

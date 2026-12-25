@@ -21,11 +21,12 @@
   --headline: var(--font-headline), var(--font-text), georgia, serif;
   --text: var(--font-text), system-ui, sans-serif;
   --figures: var(--font-figures), ui-monospace, monospace;
-  /* One curve and three lengths for all movement. */
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* One curve and four lengths for all movement. */
+  --ease: cubic-bezier(0.22, 0.75, 0.25, 1);
   --fast: 0.16s;
   --base: 0.32s;
   --slow: 0.6s;
+  --arrive: 0.9s;
   /* The angle of the slice through the word "cut", kept by every slanted edge. */
   --cut: 4.6vw;
   --slant: -2.63deg;
@@ -357,6 +358,11 @@ button,
     background-color var(--fast) var(--ease),
     border-color var(--fast) var(--ease),
     translate var(--fast) var(--ease);
+}
+
+/* A button changes its text and ground together when it stops being disabled, so its ground must not fade. */
+button:not(:hover) {
+  transition: translate var(--fast) var(--ease);
 }
 
 /* What leads onward carries an arrow, and the arrow moves the way the reader will. */
@@ -1593,7 +1599,25 @@ html:has(.progress) {
   }
 }
 
-/* A new page is cut open along the slant, over the one before it. */
+/* How far a soft edge has passed over what is arriving. */
+@property --wipe {
+  syntax: '<percentage>';
+  inherits: false;
+  /* Past the end: nothing is masked. */
+  initial-value: 135%;
+}
+
+@keyframes wipe-down {
+  from {
+    --wipe: 25%;
+  }
+
+  to {
+    --wipe: 135%;
+  }
+}
+
+/* A new page, and the heading of a screen, arrive like the sections of the home page do. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -1604,12 +1628,24 @@ html:has(.progress) {
   }
 
   ::view-transition-new(root) {
-    animation: page-cut var(--slow) var(--ease);
+    mask-image: linear-gradient(
+      calc(180deg + var(--slant)),
+      #000 calc(var(--wipe) - 35%),
+      transparent var(--wipe)
+    );
+    animation: wipe-down var(--slow) var(--ease) both;
   }
 
   /* On the working screens only the heading moves, and only when the screen opens. */
   header.site ~ main h1 {
-    animation: heading-cut var(--slow) var(--ease) backwards;
+    margin-bottom: -0.35em;
+    padding-bottom: 0.35em;
+    mask-image: linear-gradient(
+      calc(180deg + var(--slant)),
+      #000 calc(var(--wipe) - 35%),
+      transparent var(--wipe)
+    );
+    animation: wipe-down var(--arrive) var(--ease) backwards;
   }
 
   ul.demos > .is-first {
@@ -1623,27 +1659,6 @@ html:has(.progress) {
       box-shadow: 0 14px 30px rgb(31 41 37 / 12%);
       translate: 0 -0.2rem;
     }
-  }
-}
-
-@keyframes page-cut {
-  from {
-    clip-path: polygon(0 104.6%, 100% 100%, 100% 110%, 0 110%);
-  }
-
-  to {
-    clip-path: polygon(0 0, 100% -4.6%, 100% 110%, 0 110%);
-  }
-}
-
-@keyframes heading-cut {
-  from {
-    clip-path: polygon(-5% -36%, 105% -36%, 105% -36%, -5% -20%);
-    translate: 0 1rem;
-  }
-
-  to {
-    clip-path: polygon(-5% -36%, 105% -36%, 105% 125%, -5% 141%);
   }
 }
 

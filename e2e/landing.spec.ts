@@ -69,6 +69,24 @@ for (const [width, height] of [
   });
 }
 
+test('a part arrives once, and is whole wherever the reader stops', async ({ page }) => {
+  await page.goto('/');
+  const heading = page.getByRole('heading', { name: 'Rule Passport' });
+  await expect(heading).toHaveAttribute('data-reveal', 'waiting');
+  await heading.evaluate((node) => {
+    window.scrollTo({ top: node.getBoundingClientRect().top - 500, behavior: 'instant' });
+  });
+  await expect(heading).toHaveAttribute('data-reveal', 'done');
+  await expect(heading).toHaveCSS('opacity', '1');
+
+  // What was passed on the way has arrived too, so scrolling back plays nothing.
+  await page.evaluate(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+  await expect(heading).toHaveAttribute('data-reveal', 'done');
+  await expect(page.locator('.problem h2')).not.toHaveAttribute('data-reveal', 'waiting');
+});
+
 test('with reduced motion nothing waits for the scroll', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -77,6 +95,7 @@ test('with reduced motion nothing waits for the scroll', async ({ page }) => {
     document.getAnimations().map((animation) => (animation as CSSAnimation).animationName),
   );
   expect(moving.filter((name) => name !== 'show')).toEqual([]);
+  await expect(page.locator('[data-reveal]')).toHaveCount(0);
 });
 
 test('the bar marks the section being read, and its menu closes on a choice', async ({ page }) => {

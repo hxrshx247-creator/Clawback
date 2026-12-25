@@ -6,6 +6,7 @@ import { Note, SectionMark } from './_landing/notes';
 import { Problem } from './_landing/problem';
 import { Process } from './_landing/process';
 import { RuleArchive } from './_landing/rule-archive';
+import { Reveal } from './_landing/reveal';
 import { ruleRecords } from './_landing/rule-records';
 import { PointerMotion } from './pointer-motion';
 import './_landing/landing.css';
@@ -29,6 +30,7 @@ export default function HomePage() {
   return (
     <div className="landing">
       <PointerMotion />
+      <Reveal />
       <Masthead />
 
       <main>
