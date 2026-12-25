@@ -112,6 +112,11 @@ export function ResultsScreen({ report, facts, pack, others, onLetter }: Props) 
       {deductions.length > 0 && (
         <section aria-labelledby="title-cuts">
           <h2 id="title-cuts">Each cut</h2>
+          <p className="note">
+            {deductions.some(({ result }) => result === 'questionable')
+              ? 'The one to question is open. Open the others to see why they hold up.'
+              : 'Open a cut to see the words, the steps and the rule behind it.'}
+          </p>
           {deductions.map((item) => {
             const path = `decision.deductions.${item.deductionId}`;
             const cut = facts.decision.deductions.find(({ id }) => id === item.deductionId);

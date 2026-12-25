@@ -17,6 +17,8 @@ import { RulePassport } from './rule-passport';
 
 interface Props {
   progress: CaseProgress;
+  /** True when the account has a copy. */
+  isSaved: boolean;
   facts: ClaimFacts;
   report: CheckReport;
   pack: CountryPack;
@@ -118,7 +120,7 @@ function WaitingReply({ reply, onAction }: { reply: Reply; onAction: Props['onAc
 
 /** Where the case stands, what to do next and by when. */
 export function CaseScreen(props: Props) {
-  const { progress, facts, report, pack, today, problem, onAction } = props;
+  const { progress, isSaved, facts, report, pack, today, problem, onAction } = props;
   const [showLog, setShowLog] = useState(false);
   const { state, letterSentOn: sentOn, replies } = progress;
   if (sentOn === null) return null;
@@ -193,7 +195,11 @@ export function CaseScreen(props: Props) {
           {lastReply &&
             ` On ${formatDate(lastReply.receivedOn)}: ${replyNames[lastReply.type].toLowerCase()}.`}
         </p>
-        <p className="tag">This case is not saved. It is lost if you close or reload this page.</p>
+        {!isSaved && (
+          <p className="tag">
+            This case is kept in this browser tab only, and goes when you close it.
+          </p>
+        )}
         {problem && (
           <p className="error" role="alert">
             {problem}

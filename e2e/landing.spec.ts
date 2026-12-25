@@ -50,3 +50,64 @@ test('the rule timeline can be used with the keyboard', async ({ page }) => {
   await expect(record).toContainText('✓ In force');
   await expectAccessible(page);
 });
+
+for (const [width, height] of [
+  [390, 800],
+  [1440, 1400],
+] as const) {
+  test(`scrolling to the end leaves the last call in full view at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    });
+    const call = page.locator('.closing').getByRole('link', { name: 'Check your claim' });
+    await expect(call).toHaveCSS('opacity', '1');
+    await expect(call).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test('a part arrives once, and is whole wherever the reader stops', async ({ page }) => {
+  await page.goto('/');
+  const heading = page.getByRole('heading', { name: 'Rule Passport' });
+  await expect(heading).toHaveAttribute('data-reveal', 'waiting');
+  await heading.evaluate((node) => {
+    window.scrollTo({ top: node.getBoundingClientRect().top - 500, behavior: 'instant' });
+  });
+  await expect(heading).toHaveAttribute('data-reveal', 'done');
+  await expect(heading).toHaveCSS('opacity', '1');
+
+  // What was passed on the way has arrived too, so scrolling back plays nothing.
+  await page.evaluate(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+  await expect(heading).toHaveAttribute('data-reveal', 'done');
+  await expect(page.locator('.problem h2')).not.toHaveAttribute('data-reveal', 'waiting');
+});
+
+test('with reduced motion nothing waits for the scroll', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  // Only the ground of the bar changes, and that is a colour.
+  const moving = await page.evaluate(() =>
+    document.getAnimations().map((animation) => (animation as CSSAnimation).animationName),
+  );
+  expect(moving.filter((name) => name !== 'show')).toEqual([]);
+  await expect(page.locator('[data-reveal]')).toHaveCount(0);
+});
+
+test('the bar marks the section being read, and its menu closes on a choice', async ({ page }) => {
+  await page.goto('/');
+  const main = page.getByRole('navigation', { name: 'Main' });
+  await main.getByRole('link', { name: 'How it works' }).click();
+  await expect(main.locator('[aria-current]')).toHaveText('How it works');
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.getByText('Menu', { exact: true }).click();
+  const menu = page.getByRole('navigation', { name: 'Menu' });
+  await menu.getByRole('link', { name: 'Rule Passport' }).click();
+  await expect(menu).toBeHidden();
+  await expect(page.locator('#passport')).toBeInViewport();
+});

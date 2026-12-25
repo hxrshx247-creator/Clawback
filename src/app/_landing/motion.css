@@ -1,0 +1,391 @@
+/*
+ * How the home page moves. Everything follows one idea: a straight, slanted cut.
+ *
+ * - A part arrives once, when it comes into view: the ground of a section, then its heading, then the
+ *   rest close behind. `reveal.tsx` says when, and the arrival then plays to its end by itself.
+ * - Only what has a position on the page follows the scroll: the line through the steps and the depth of
+ *   the patterns.
+ * - With reduced motion, or without a script, everything is simply in place.
+ */
+@property --lag {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --slice {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* Cards lean towards the cursor and rise a little. The same amounts for every card. */
+.landing [data-tilt] {
+  --lean: rotateX(calc(var(--tilt-y, 0) * -1.4deg)) rotateY(calc(var(--tilt-x, 0) * 1.8deg));
+
+  transition:
+    transform var(--slow) var(--ease),
+    box-shadow var(--slow) var(--ease);
+}
+
+.landing .letter-page {
+  transform: rotate(var(--slant));
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .landing [data-tilt]:hover {
+    transform: perspective(70rem) translateY(-0.35rem) var(--lean);
+  }
+
+  .landing .letter-page:hover {
+    transform: perspective(70rem) translateY(-0.35rem) var(--lean) rotate(var(--slant));
+  }
+
+  .landing :is(.letter-page, .record, .ledger-code):hover {
+    box-shadow: 0 2rem 4rem rgb(32 41 35 / 30%);
+  }
+
+  .landing .ledger-ai:hover {
+    box-shadow: 0 1.5rem 3rem rgb(32 41 35 / 12%);
+  }
+}
+
+.landing [data-tilt]:active {
+  transition-duration: var(--fast);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) {
+    scroll-behavior: smooth;
+  }
+
+  .cover-line > span {
+    animation: rise 0.8s var(--ease) backwards;
+  }
+
+  .cover-line.is-offset {
+    clip-path: inset(-10% -100% 0 -100%);
+    animation: open-mask 0.1s 0.9s forwards;
+  }
+
+  .cover-line:nth-child(2) > span {
+    animation-delay: 0.08s;
+  }
+
+  .cover-line:nth-child(3) > span {
+    animation-delay: 0.4s;
+  }
+
+  .sliced span:last-child {
+    animation: slice var(--slow) 0.9s var(--ease) backwards;
+  }
+
+  .scan {
+    animation: scan 2.2s 1.4s ease-in-out;
+  }
+
+  /* Another passport was chosen. */
+  .record {
+    animation: arrive var(--slow) var(--ease);
+  }
+
+  /* The ground unfolds to its slant. Nothing on it has arrived yet. */
+  .landing [data-reveal='waiting']::before {
+    --lag: 14vh;
+  }
+
+  .landing [data-reveal='shown']::before {
+    animation: unfold-ground var(--arrive) var(--ease);
+  }
+
+  /* Everything else rises a few pixels out of nothing. */
+  .landing [data-reveal='waiting']:not(main > section, .closing) {
+    opacity: 0;
+  }
+
+  .landing [data-reveal='shown']:not(main > section, .closing) {
+    animation: arrive var(--arrive) var(--delay, 0s) var(--ease) backwards;
+  }
+
+  /* A mask ends at the edge of its box, so the box is made to hold the tails of the letters. */
+  .landing :is(h2, .problem-number) {
+    margin-bottom: -0.35em;
+    padding-bottom: 0.35em;
+  }
+
+  /* Headings and figures also have a soft edge, which passes over them along the slant. */
+  .landing :is(h2, .problem-number)[data-reveal='shown'] {
+    mask: linear-gradient(
+        calc(180deg + var(--slant)),
+        #000 calc(var(--wipe) - 35%),
+        transparent var(--wipe)
+      )
+      center / 120% 200%;
+    animation:
+      arrive var(--arrive) var(--delay, 0s) var(--ease) backwards,
+      wipe-down var(--arrive) var(--delay, 0s) var(--ease) both;
+  }
+
+  .landing :is(.share, .giant, .cut-bar)[data-reveal='shown'] {
+    mask-image: linear-gradient(
+      calc(90deg + var(--slant)),
+      #000 calc(var(--wipe) - 35%),
+      transparent var(--wipe)
+    );
+    animation: wipe-along calc(var(--arrive) * 1.25) var(--delay, 0s) var(--ease) both;
+  }
+
+  .cuts [open] .cut-body {
+    animation: unfold var(--base) var(--ease);
+  }
+
+  /* The marks are inked once the drawing is there. */
+  .process [data-reveal='shown'] :is(.ink-mark, .ink-valid, .ink-stamp) {
+    animation: ink var(--arrive) calc(var(--delay, 0s) + 0.35s) var(--ease) backwards;
+  }
+
+  /* The only thing that moves by itself, slowly, on the side without words. */
+  .cover-land::before {
+    animation: drift 48s ease-in-out infinite alternate;
+  }
+
+  @supports (animation-timeline: view()) {
+    .passports {
+      view-timeline: --section block;
+    }
+
+    /* Depth: the letter comes forward, the patterns stay behind. */
+    .letter-proof {
+      animation: lift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    .cover-land {
+      animation: sink linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    .engraving::before {
+      animation: pass-behind linear both;
+      animation-timeline: --section;
+    }
+
+    /* The slice opens a little more as the page moves on. */
+    .sliced {
+      animation: widen linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60vh;
+    }
+
+    /* The line reaches a step, and the step answers. */
+    .route {
+      view-timeline: --route block;
+    }
+
+    .is-across .thread-drawn {
+      animation: draw-across linear both;
+      animation-timeline: --route;
+      animation-range: cover 14% cover 52%;
+    }
+
+    .process li {
+      --met: 18.5%;
+    }
+
+    .process li:nth-child(2) {
+      --met: 25.7%;
+    }
+
+    .process li:nth-child(3) {
+      --met: 33%;
+    }
+
+    .process li:nth-child(4) {
+      --met: 40.3%;
+    }
+
+    .node {
+      animation: meet ease-out both;
+      animation-timeline: --route;
+      animation-range: cover calc(var(--met) - 1%) cover calc(var(--met) + 2%);
+    }
+
+    @media (max-width: 58rem) {
+      .process li {
+        view-timeline: --step block;
+      }
+
+      .is-down .thread-drawn {
+        animation: draw-down linear both;
+        animation-timeline: --step;
+        animation-range: cover 28% cover 62%;
+      }
+
+      .node {
+        animation-timeline: --step;
+        animation-range: cover 24% cover 29%;
+      }
+    }
+  }
+}
+
+/* The bar has no ground while the cover is at the top. This is a change of colour, not movement. */
+@supports (animation-timeline: scroll()) {
+  .masthead::before {
+    animation: show linear both;
+    animation-timeline: scroll(root);
+    animation-range: 1rem 7rem;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 1.1rem;
+  }
+}
+
+@keyframes unfold-ground {
+  from {
+    --lag: 14vh;
+  }
+
+  to {
+    --lag: 0px;
+  }
+}
+
+@keyframes wipe-along {
+  from {
+    --wipe: 0%;
+  }
+
+  to {
+    --wipe: 135%;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes open-mask {
+  to {
+    clip-path: inset(-100%);
+  }
+}
+
+@keyframes slice {
+  from {
+    transform: none;
+  }
+}
+
+@keyframes widen {
+  to {
+    --slice: 0.09em;
+  }
+}
+
+@keyframes scan {
+  0% {
+    top: 0;
+    opacity: 1;
+  }
+
+  90% {
+    top: 100%;
+    opacity: 1;
+  }
+
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes unfold {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(-2rem, 1.5rem) rotate(1.2deg);
+  }
+}
+
+@keyframes lift {
+  to {
+    translate: 0 -2.5rem;
+  }
+}
+
+@keyframes sink {
+  to {
+    translate: 0 5rem;
+  }
+}
+
+@keyframes pass-behind {
+  from {
+    translate: 0 -4rem;
+  }
+
+  to {
+    translate: 0 4rem;
+  }
+}
+
+@keyframes draw-across {
+  from {
+    clip-path: inset(-10px 100% -10px -10px);
+  }
+
+  to {
+    clip-path: inset(-10px -10px -10px -10px);
+  }
+}
+
+@keyframes draw-down {
+  from {
+    clip-path: inset(-2px -10px 100% -10px);
+  }
+
+  to {
+    clip-path: inset(-2px -10px -2px -10px);
+  }
+}
+
+@keyframes meet {
+  from {
+    border-color: var(--line);
+    background: var(--paper);
+    scale: 0.7;
+  }
+}
+
+@keyframes ink {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(-4px);
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}

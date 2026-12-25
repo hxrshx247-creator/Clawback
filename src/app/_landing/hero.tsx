@@ -1,3 +1,5 @@
+import { Note } from './notes';
+
 const rows = [
   {
     item: 'Room, 4 days',
@@ -61,8 +63,8 @@ export function Hero() {
       </div>
 
       <figure className="letter-proof">
-        <div className="letter-page">
-          <p className="meta">
+        <div className="letter-page" data-tilt>
+          <p className="note letter-top">
             <span>Claim settlement letter</span>
             <span>7 September 2026</span>
           </p>
@@ -90,7 +92,10 @@ export function Hero() {
           </table>
           <span className="scan" aria-hidden="true" />
         </div>
-        <figcaption className="meta">Fictional insurer, fictional claim</figcaption>
+        <figcaption>
+          <Note>Line 3 is the one we question: ₹30,000.</Note>
+          <p className="note">Fictional insurer, fictional claim</p>
+        </figcaption>
       </figure>
     </section>
   );

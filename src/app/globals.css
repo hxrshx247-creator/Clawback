@@ -17,11 +17,27 @@
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
   --amber-tint: #f7ecd7;
   --grid: #ebe7dc;
-  --headline: var(--font-headline), var(--font-text), system-ui, sans-serif;
-  --serif: var(--font-serif), georgia, serif;
+  /* The large face has no rupee sign, so amounts are set in the figures face. */
+  --headline: var(--font-headline), var(--font-text), georgia, serif;
   --text: var(--font-text), system-ui, sans-serif;
   --figures: var(--font-figures), ui-monospace, monospace;
+  /* One curve and four lengths for all movement. */
+  --ease: cubic-bezier(0.22, 0.75, 0.25, 1);
+  --fast: 0.16s;
+  --base: 0.32s;
+  --slow: 0.6s;
+  --arrive: 0.9s;
+  /* The angle of the slice through the word "cut", kept by every slanted edge. */
+  --cut: 4.6vw;
+  --slant: -2.63deg;
   color-scheme: light;
+}
+
+@media (max-width: 47.5rem) {
+  :root {
+    --cut: 7vw;
+    --slant: -4deg;
+  }
 }
 
 *,
@@ -41,16 +57,16 @@ h1,
 h2,
 h3 {
   font-family: var(--headline);
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-weight: 400;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(2.4rem, 5.6vw, 5.2rem);
-  line-height: 0.96;
-  letter-spacing: -0.06em;
+  font-size: clamp(3rem, 6.6vw, 6.2rem);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
 }
 
 h1:focus {
@@ -59,14 +75,14 @@ h1:focus {
 
 h2 {
   margin: 0 0 0.6rem;
-  font-size: clamp(1.8rem, 3.2vw, 3rem);
-  line-height: 1.02;
+  font-size: clamp(2.2rem, 3.8vw, 3.5rem);
+  line-height: 1;
 }
 
 h3 {
   margin: 0;
-  font-size: 1.35rem;
-  line-height: 1.25;
+  font: 600 1.2rem/1.3 var(--text);
+  letter-spacing: -0.01em;
 }
 
 p {
@@ -89,12 +105,12 @@ a:hover {
 }
 
 main {
-  padding: clamp(2.5rem, 5vw, 4.5rem) var(--gutter) 0;
+  padding: clamp(1.75rem, 2.5vw, 2.25rem) var(--gutter) 6rem;
 }
 
 .wordmark {
   color: var(--ink);
-  font: 800 1.6rem/2.75rem var(--headline);
+  font: 400 2rem/2.75rem var(--headline);
   letter-spacing: -0.02em;
   text-decoration: none;
 }
@@ -105,8 +121,30 @@ header.site {
   gap: 0.25rem 2rem;
   align-items: center;
   justify-content: space-between;
-  padding: 0.9rem var(--gutter) calc(0.9rem + 18px);
-  background: url('/art/band.svg') left bottom / 60px 18px repeat-x;
+  position: relative;
+  padding: 0.9rem var(--gutter) calc(1.4rem + var(--cut));
+}
+
+/* The slant of the home page, with the engraved band running along its edge. */
+header.site::before,
+header.site::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+header.site::before {
+  background: var(--paper);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%);
+}
+
+header.site::after {
+  inset: auto 0 0;
+  height: 14px;
+  background: url('/art/band.svg') left bottom / 47px 14px repeat-x;
+  transform: skewY(var(--slant));
+  transform-origin: left bottom;
 }
 
 .site-side {
@@ -135,10 +173,20 @@ footer.site p {
   color: var(--soft);
 }
 
+/* The footer closes the window when the page is short. */
+@media screen {
+  body:has(> footer.site) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+}
+
 footer.site {
-  margin-top: 6rem;
-  padding: 1.75rem var(--gutter) 2.5rem;
-  border-top: 1px solid var(--line);
+  margin-top: auto;
+  padding: calc(1.75rem + var(--cut)) var(--gutter) 2.5rem;
+  background: var(--stone);
+  clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%);
 }
 
 /* Where the user is in the check. A line fills up under the names, and nothing here is a link. */
@@ -183,12 +231,32 @@ section {
 
 .lead,
 .standfirst {
-  max-width: 34em;
-  font: italic clamp(1.4rem, 1.9vw, 1.7rem) / 1.38 var(--serif);
+  max-width: 36em;
+  font: 400 clamp(1.15rem, 1.5vw, 1.35rem) / 1.5 var(--text);
+}
+
+/* A remark about how to read something: small, exact and out of the way. */
+.note {
+  max-width: 24rem;
+  margin: 0;
+  font: 400 0.8125rem/1.5 var(--figures);
+}
+
+h2 + .note {
+  margin-bottom: 0.9rem;
+}
+
+section > .note:has(+ h2) {
+  margin-bottom: 0.4rem;
+  color: var(--soft);
+}
+
+.figure {
+  font: 500 0.94em/1 var(--figures);
 }
 
 .lead {
-  margin: 1.5rem 0 0;
+  margin: 1.25rem 0 0;
 }
 
 .lead + .tag {
@@ -235,7 +303,7 @@ ul.demos > li {
 }
 
 ul.demos h3 {
-  font-size: 1.4rem;
+  font-size: 1.25rem;
 }
 
 ul.demos p {
@@ -250,8 +318,9 @@ ul.demos > .is-first {
   background: var(--paper);
 }
 
-.is-first h3 {
-  font-size: 1.8rem;
+ul.demos .is-first h3 {
+  font: 400 2.3rem/1.05 var(--headline);
+  letter-spacing: -0.015em;
 }
 
 .is-first button {
@@ -263,7 +332,7 @@ ul.demos > .is-first {
   display: block;
   margin-top: 0.4rem;
   color: var(--soft);
-  font-size: 0.9rem;
+  font: 400 0.84rem/1.5 var(--figures);
 }
 
 .files a {
@@ -285,10 +354,51 @@ button,
   font: 600 1rem/1.2 var(--text);
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    translate var(--fast) var(--ease);
+}
+
+/* A button changes its text and ground together when it stops being disabled, so its ground must not fade. */
+button:not(:hover) {
+  transition: translate var(--fast) var(--ease);
+}
+
+/* What leads onward carries an arrow, and the arrow moves the way the reader will. */
+.button:not(.quiet)::after,
+button.primary::after,
+.text-link::after {
+  content: '';
+  flex: none;
+  width: 1.25rem;
+  height: 0.75rem;
+  margin-left: 0.7rem;
+  background: currentColor;
+  mask: url('/art/arrow.svg') center / contain no-repeat;
+  transition: translate var(--base) var(--ease);
+}
+
+:is(.button, button.primary, .text-link):is(:hover, :focus-visible)::after {
+  translate: 0.3rem 0;
+}
+
+/* This one leads further down the same page. */
+.text-link[href^='#']::after {
+  rotate: 90deg;
+}
+
+.text-link[href^='#']:is(:hover, :focus-visible)::after {
+  translate: 0 0.2rem;
+}
+
+:is(button, .button):not(:disabled):active {
+  translate: 0 1px;
 }
 
 .button {
   min-height: 3.25rem;
+  white-space: nowrap;
   padding-inline: 1.6rem;
 }
 
@@ -467,7 +577,7 @@ ul.demos div .quiet {
 .tag {
   margin: 0;
   color: var(--soft);
-  font-size: 0.95rem;
+  font: 400 0.875rem/1.5 var(--figures);
 }
 
 .panel {
@@ -480,7 +590,7 @@ ul.demos div .quiet {
 .panel h2,
 .panel h3 {
   margin-bottom: 0.75rem;
-  font-size: 1.4rem;
+  font-size: 1.8rem;
 }
 
 .panel ul {
@@ -544,8 +654,8 @@ ul.demos div .quiet {
 }
 
 .cluster > .source q {
-  font-size: 1.15rem;
-  line-height: 1.45;
+  font-size: 1.3rem;
+  line-height: 1.35;
 }
 
 /* The place follows the words on the same line where there is room. */
@@ -630,7 +740,7 @@ ul.demos div .quiet {
   padding: 0.05em 0.25em;
   background: var(--marker);
   color: var(--ink);
-  font: italic 1.3rem/1.5 var(--serif);
+  font: italic 1.4rem/1.4 var(--headline);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
   overflow-wrap: anywhere;
@@ -639,6 +749,7 @@ ul.demos div .quiet {
 .source q + span {
   display: block;
   margin-top: 0.4rem;
+  font: 400 0.8125rem/1.5 var(--figures);
 }
 
 .warning {
@@ -733,6 +844,8 @@ html:has(.progress) {
 
 /* Results: an icon and a word carry the meaning. Colour only repeats it. */
 .headline-amount {
+  font: 500 0.78em/1 var(--figures);
+  letter-spacing: -0.07em;
   white-space: nowrap;
 }
 
@@ -772,6 +885,11 @@ html:has(.progress) {
 
 .split-head > * {
   margin: 0;
+}
+
+.split-head p {
+  color: var(--soft);
+  font: 400 0.875rem/1.5 var(--figures);
 }
 
 .split {
@@ -868,14 +986,18 @@ html:has(.progress) {
   display: none;
 }
 
-.result summary:hover {
-  background: var(--stone);
+.result-name {
+  transition: transform var(--base) var(--ease);
+}
+
+.result summary:hover .result-name {
+  transform: translateX(0.4rem);
 }
 
 .result summary::after {
   content: '+';
   width: 1.4rem;
-  font: 500 1.6rem/1 var(--headline);
+  font: 400 1.6rem/1 var(--text);
   text-align: center;
 }
 
@@ -885,8 +1007,7 @@ html:has(.progress) {
 
 .result-name {
   flex: 1 1 17rem;
-  font: 650 clamp(1.2rem, 1.8vw, 1.5rem) / 1.3 var(--headline);
-  letter-spacing: -0.015em;
+  font: 600 clamp(1.1rem, 1.5vw, 1.25rem) / 1.35 var(--text);
 }
 
 .result summary .amount {
@@ -949,14 +1070,26 @@ html:has(.progress) {
 .passport {
   margin: 1rem 0 0;
   padding: clamp(1.5rem, 3.5vw, 3rem);
-  background: var(--ink) url('/art/rosette.svg') right -22rem center / 52rem no-repeat;
+  position: relative;
+  isolation: isolate;
+  background: var(--ink);
   color: var(--ivory);
+}
+
+/* The engraving fades before it reaches the words. */
+.passport::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url('/art/rosette.svg') right -20rem center / 46rem no-repeat;
+  mask-image: linear-gradient(90deg, transparent 62%, #000);
 }
 
 .result-body .passport h3 {
   max-width: 20em;
   margin: 0;
-  font: 700 clamp(1.4rem, 2.2vw, 1.9rem) / 1.2 var(--headline);
+  font: 400 clamp(1.9rem, 2.8vw, 2.6rem) / 1.05 var(--headline);
 }
 
 .passport .tag {
@@ -991,13 +1124,17 @@ html:has(.progress) {
 
 .passport dt {
   color: #c9cec6;
-  font-size: 0.9rem;
+  font: 400 0.8125rem/1.5 var(--figures);
 }
 
 .passport dd {
   margin: 0.15rem 0 0;
   line-height: 1.45;
   overflow-wrap: anywhere;
+}
+
+.passport.is-old::before {
+  display: none;
 }
 
 .passport.is-old {
@@ -1133,7 +1270,7 @@ html:has(.progress) {
   padding: clamp(1.5rem, 4.5vw, 4.25rem);
   border-color: transparent;
   box-shadow: 0 18px 40px rgb(31 41 37 / 13%);
-  font: 400 clamp(1.15rem, 1.5vw, 1.3rem) / 1.58 var(--serif);
+  font: 400 1.05rem/1.65 var(--text);
   field-sizing: content;
 }
 
@@ -1151,7 +1288,7 @@ html:has(.progress) {
   background: var(--paper);
   box-shadow: 0 18px 40px rgb(31 41 37 / 13%);
   color: var(--soft);
-  font: italic 1.4rem/1.4 var(--serif);
+  font: italic 1.4rem/1.4 var(--headline);
   text-align: center;
 }
 
@@ -1272,7 +1409,7 @@ html:has(.progress) {
 }
 
 .file .letter-print {
-  font: 400 1.2rem/1.58 var(--serif);
+  font: 400 1.05rem/1.65 var(--text);
 }
 
 @media (max-width: 60rem) {
@@ -1323,8 +1460,8 @@ html:has(.progress) {
     grid-column: 1 / -1;
   }
 
-  .passport {
-    background-image: none;
+  .passport::before {
+    display: none;
   }
 }
 
@@ -1339,7 +1476,7 @@ html:has(.progress) {
   }
 
   .cluster > .source q {
-    font-size: 1.05rem;
+    font-size: 1.25rem;
   }
 
   .fact {
@@ -1365,6 +1502,11 @@ html:has(.progress) {
 
   .bar > .tag {
     order: 1;
+  }
+
+  .bar button {
+    padding-inline: 0.75rem;
+    font-size: 0.92rem;
   }
 
   .fact-missing {
@@ -1454,6 +1596,77 @@ html:has(.progress) {
 
   .result summary .verdict {
     margin-right: auto;
+  }
+}
+
+/* How far a soft edge has passed over what is arriving. */
+@property --wipe {
+  syntax: '<percentage>';
+  inherits: false;
+  /* Past the end: nothing is masked. */
+  initial-value: 135%;
+}
+
+@keyframes wipe-down {
+  from {
+    --wipe: 25%;
+  }
+
+  to {
+    --wipe: 135%;
+  }
+}
+
+/* A new page, and the heading of a screen, arrive like the sections of the home page do. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: none;
+  }
+
+  ::view-transition-new(root) {
+    mask-image: linear-gradient(
+      calc(180deg + var(--slant)),
+      #000 calc(var(--wipe) - 35%),
+      transparent var(--wipe)
+    );
+    animation: wipe-down var(--slow) var(--ease) both;
+  }
+
+  /* On the working screens only the heading moves, and only when the screen opens. */
+  header.site ~ main h1 {
+    margin-bottom: -0.35em;
+    padding-bottom: 0.35em;
+    mask-image: linear-gradient(
+      calc(180deg + var(--slant)),
+      #000 calc(var(--wipe) - 35%),
+      transparent var(--wipe)
+    );
+    animation: wipe-down var(--arrive) var(--ease) backwards;
+  }
+
+  ul.demos > .is-first {
+    transition:
+      translate var(--base) var(--ease),
+      box-shadow var(--base) var(--ease);
+  }
+
+  @media (hover: hover) {
+    ul.demos > .is-first:hover {
+      box-shadow: 0 14px 30px rgb(31 41 37 / 12%);
+      translate: 0 -0.2rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
   }
 }
 

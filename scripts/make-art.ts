@@ -69,8 +69,8 @@ function contours() {
       0.05 * Math.sin(x / 95 + y / 160) + 0.04 * Math.sin(y / 70 - x / 210),
     );
   const [thin, thick]: [string[], string[]] = [[], []];
-  for (let step = 0; step < 34; step += 1) {
-    const level = -0.06 + step * 0.037;
+  for (let step = 0; step < 20; step += 1) {
+    const level = -0.06 + step * 0.063;
     const pieces: [Point, Point][] = [];
     for (let x = 0; x < width; x += cell) {
       for (let y = 0; y < height; y += cell) {
@@ -100,7 +100,7 @@ function contours() {
     'contours',
     width,
     height,
-    strokes(thin, forest, 0.9, 0.42) + strokes(thick, forest, 1.7, 0.6),
+    strokes(thin, forest, 0.8, 0.3) + strokes(thick, forest, 1.2, 0.42),
   );
 }
 
@@ -122,34 +122,33 @@ function rosette(name: string, colour: string, opacity: number) {
     return paths;
   };
   const paths = [
-    ...ring(452, 38, 24, 9),
-    ...ring(372, 62, 12, 13),
-    ...ring(262, 58, 9, 13),
-    ...ring(160, 48, 6, 11),
-    ...ring(82, 26, 5, 7),
+    ...ring(452, 38, 24, 5),
+    ...ring(372, 62, 12, 7),
+    ...ring(262, 58, 9, 7),
+    ...ring(160, 48, 6, 5),
   ];
   save(name, 1000, 1000, strokes(paths, colour, 0.8, opacity));
 }
 
 /** The strip of plaited lines along the edge of a security document. It repeats sideways. */
 function band() {
-  const paths = Array.from({ length: 10 }, (_, k) => {
+  const paths = Array.from({ length: 6 }, (_, k) => {
     const points: Point[] = [];
     for (let x = 0; x <= 120; x += 3) {
       const a = (x / 120) * 2 * Math.PI;
-      const phase = (k / 10) * 2 * Math.PI;
+      const phase = (k / 6) * 2 * Math.PI;
       points.push([x, 18 + 15 * Math.sin(a * 2 + phase) * Math.cos(a + phase / 2)]);
     }
     return line(points);
   });
-  save('band', 120, 36, strokes(paths, forest, 0.7, 0.85));
+  save('band', 120, 36, strokes(paths, forest, 0.7, 0.6));
 }
 
 /** Two sheets of the same ruled lines, one slightly turned: two versions of one rule. */
 function moire() {
   const sheet = (turn: number) => {
     const paths: string[] = [];
-    for (let r = 6; r < 292; r += 6) {
+    for (let r = 6; r < 292; r += 10) {
       const points: Point[] = [];
       for (let i = 0; i <= 64; i += 1) {
         const a = (i / 64) * 2 * Math.PI;
@@ -159,7 +158,7 @@ function moire() {
     }
     return paths;
   };
-  save('moire', 600, 600, strokes([...sheet(-11), ...sheet(11)], charcoal, 0.9, 0.3));
+  save('moire', 600, 600, strokes([...sheet(-11), ...sheet(11)], charcoal, 0.8, 0.17));
 }
 
 /** A net laid over moving ground, seen from a low angle. */
@@ -176,13 +175,13 @@ function mesh() {
     ];
   };
   const paths: string[] = [];
-  for (let i = 0; i <= 44; i += 1) {
-    paths.push(line(Array.from({ length: 34 }, (_, k) => at(i / 44, k / 33))));
+  for (let i = 0; i <= 28; i += 1) {
+    paths.push(line(Array.from({ length: 34 }, (_, k) => at(i / 28, k / 33))));
   }
-  for (let i = 0; i <= 26; i += 1) {
-    paths.push(line(Array.from({ length: 66 }, (_, k) => at(k / 65, i / 26))));
+  for (let i = 0; i <= 14; i += 1) {
+    paths.push(line(Array.from({ length: 66 }, (_, k) => at(k / 65, i / 14))));
   }
-  save('mesh', 1600, 800, strokes(paths, ivory, 0.8, 0.34));
+  save('mesh', 1600, 800, strokes(paths, ivory, 0.8, 0.2));
 }
 
 /** The tooth of uncoated paper. */
@@ -196,8 +195,8 @@ function grain() {
 }
 
 contours();
-rosette('rosette', amber, 0.55);
-rosette('rosette-pale', ivory, 0.42);
+rosette('rosette', amber, 0.34);
+rosette('rosette-pale', ivory, 0.3);
 band();
 moire();
 mesh();

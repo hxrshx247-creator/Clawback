@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Note, SectionMark } from './notes';
 
 const sheet = (x: number, y: number, key?: string) => (
   <path key={key} className="ink-paper" d={`M${x} ${y}h92l22 22v124h-114z`} />
@@ -78,31 +79,88 @@ function gridPath() {
   return [...across, ...down].join('');
 }
 
-/** Four steps going down the page like a staircase, each with who does it. */
+/*
+ * The line through the steps. Side by side, it is one path: 100 units to a step across, 16 to a rem
+ * down, and each step starts 40 lower than the last. In one column its height depends on the text, so
+ * each step draws the stretch down to the next, and the ends meet at the same angle.
+ */
+const rise = (x: number, y: number) =>
+  `C${x + 22} ${y} ${x + 26} ${y - 40} ${x + 48} ${y - 40}S${x + 74} ${y + 40} ${x + 100} ${y + 40}`;
+const across = `M-60 -30C-40 -30 -26 0 0 0${[0, 1, 2].map((step) => rise(step * 100, step * 40)).join('')}C330 120 336 40 372 40S420 70 460 60`;
+const down = 'M24 0C24 25 6 25 6 50S24 75 24 100';
+
+function Thread({ d, box, className }: { d: string; box: string; className: string }) {
+  return (
+    <svg
+      className={`thread ${className}`}
+      viewBox={box}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path className="thread-track" d={d} />
+      <path className="thread-drawn" d={d} />
+    </svg>
+  );
+}
+
+/** Four steps with who does each, then the line between what the AI does and what fixed code does. */
 export function Process() {
   return (
     <section id="how" className="process" aria-labelledby="title-how">
+      <SectionMark number="04" name="How it works" />
       <h2 id="title-how">
         The AI reads. <em>It never decides.</em>
       </h2>
-      <svg className="thread" viewBox="0 0 1200 760" preserveAspectRatio="none" aria-hidden="true">
-        <path
-          pathLength="1"
-          d="M-60 60C60 40 90 120 150 130S330 90 420 250s110 60 230 110 60 60 150 120 90 40 190 110 90 130 260 90"
-        />
-      </svg>
-      <ol>
-        {steps.map(({ by, title, detail, art }) => (
-          <li key={title}>
-            <svg viewBox="0 0 210 210" aria-hidden="true">
-              {art}
-            </svg>
-            <p className="meta">{by}</p>
-            <h3>{title}</h3>
-            <p>{detail}</p>
-          </li>
-        ))}
-      </ol>
+      <div className="route">
+        <Thread className="is-across" d={across} box="0 0 400 100" />
+        <ol>
+          {steps.map(({ by, title, detail, art }) => (
+            <li key={title}>
+              <Thread className="is-down" d={down} box="0 0 48 100" />
+              <span className="node" aria-hidden="true" />
+              <svg className="step-art" viewBox="0 0 210 210" aria-hidden="true">
+                {art}
+              </svg>
+              <p className="note">{by}</p>
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="ledger">
+        <section className="ledger-ai" data-tilt aria-labelledby="title-ai">
+          <p className="note">Can be wrong, so you check it</p>
+          <h3 id="title-ai">Reading is the AI’s job</h3>
+          <blockquote>
+            Room rent ratio <mark>62.5%</mark> applied
+          </blockquote>
+          <p>
+            It points at words and figures. Code throws a reading away if those words are not on
+            that page.
+          </p>
+        </section>
+        <section className="ledger-code" data-tilt aria-labelledby="title-code">
+          <p className="note">Same facts, same answer, every time</p>
+          <h3 id="title-code">The math is fixed code’s job</h3>
+          <dl>
+            <div>
+              <dt>Payable in full</dt>
+              <dd>₹80,000</dd>
+            </div>
+            <div>
+              <dt>Insurer paid</dt>
+              <dd>− ₹50,000</dd>
+            </div>
+            <div>
+              <dt>To question</dt>
+              <dd>₹30,000</dd>
+            </div>
+          </dl>
+          <p>It uses only the facts you confirmed and rules a named person approved.</p>
+        </section>
+        <Note>If two passages disagree, nobody guesses. You are asked.</Note>
+      </div>
     </section>
   );
 }
