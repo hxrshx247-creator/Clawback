@@ -32,17 +32,17 @@ export function Problem() {
         </p>
         <Share />
         <figcaption>
-          <Note>One mark is 1% of claims</Note>
+          <Note>One mark is 1% of the money claimed</Note>
           <p>
-            of health claims, about <span className="figure">₹15,100 crore</span>, was disallowed by
-            insurers in India in 2023-24.{' '}
+            of the money claimed, about <span className="figure">₹15,100 crore</span>, was
+            disallowed by health insurers in India in <span className="year">2023-24</span>.{' '}
             <a href={sources.cuts}>IRDAI figures, reported by Business Standard</a>
           </p>
         </figcaption>
       </figure>
       <p className="problem-more">
-        People made <span className="figure">1,37,361</span> health insurance complaints in 2024-25,
-        up <span className="figure">41%</span> in a year.{' '}
+        People made <span className="figure">1,37,361</span> health insurance complaints in{' '}
+        <span className="year">2024-25</span>, up <span className="figure">41%</span> in a year.{' '}
         <a href={sources.complaints}>IRDAI figures, reported by Angel One</a>
       </p>
       <div className="fragments">

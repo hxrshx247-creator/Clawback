@@ -15,7 +15,8 @@ export function SiteHeader({ current, children }: Props) {
       </a>
       {children}
       <div className="site-side">
-        <p>
+        {/* The rules hold no claim, and on a phone the link needs the room. */}
+        <p className={current === 'rules' ? 'wide-only' : undefined}>
           <span className="wide-only">Prototype. </span>Fictional claims only.
         </p>
         {current === 'rules' ? <a href="/check">Check a claim</a> : <a href="/rules">Rules</a>}

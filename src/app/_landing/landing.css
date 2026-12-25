@@ -26,7 +26,7 @@
 }
 
 .landing h3 {
-  font: 600 1.25rem/1.25 var(--text);
+  font: 600 var(--size-large) / 1.25 var(--text);
   letter-spacing: -0.015em;
 }
 
@@ -94,7 +94,7 @@
 
 /* Notes in the margin. The short line ties a note to what it is about. */
 .landing .has-line {
-  max-width: 17rem;
+  max-width: 18rem;
   padding-top: 0.7rem;
   background: linear-gradient(currentColor, currentColor) left top / 2.25rem 1px no-repeat;
 }
@@ -267,7 +267,7 @@
 .landing .cover-text {
   max-width: 24em;
   margin-bottom: 1.75rem;
-  font-size: 1.25rem;
+  font-size: var(--size-large);
 }
 
 .cover-foot .actions {
@@ -305,13 +305,13 @@
 
 .landing .letter-from {
   margin: 0.5rem 0 1.2rem;
-  font: 400 2.1rem/1.05 var(--headline);
+  font: 400 var(--size-title) / 1.02 var(--headline);
 }
 
 .letter-page table {
   width: 100%;
   border-collapse: collapse;
-  font: 400 0.98rem/1.35 var(--figures);
+  font: 400 var(--size-small) / 1.35 var(--figures);
 }
 
 .letter-page th {
@@ -327,7 +327,7 @@
 .letter-page thead th {
   padding-bottom: 0.5rem;
   color: var(--soft);
-  font-size: 0.8125rem;
+  font-size: var(--size-note);
 }
 
 .letter-page tbody :is(th, td) {
@@ -339,6 +339,9 @@
 .letter-note {
   display: table;
   margin-top: 0.35rem;
+  /* The row below the amounts is free, so a note may run under them. */
+  width: max-content;
+  margin-right: -7rem;
   padding: 0.12rem 0.5rem;
   font: italic 1.2rem/1.3 var(--headline);
 }
@@ -368,7 +371,7 @@
 .letter-proof figcaption {
   position: absolute;
   top: 5.5rem;
-  right: calc(100% + 1.5rem);
+  right: calc(100% + 2.25rem);
   display: grid;
   gap: 0.6rem;
   width: 11rem;
@@ -440,7 +443,7 @@
   grid-template-columns: 12.9fr 87.1fr;
   gap: 1.5rem;
   margin-top: 1rem;
-  font-size: 1.2rem;
+  font-size: var(--size-large);
 }
 
 .problem figcaption > p:last-child {
@@ -452,10 +455,14 @@
 }
 
 .landing .problem-more {
-  grid-column: 2 / 6;
-  align-self: end;
-  max-width: 22em;
-  font-size: 1.2rem;
+  grid-column: 1 / 6;
+  max-width: 24em;
+  margin-top: clamp(3rem, 5vw, 5rem);
+  font-size: var(--size-large);
+}
+
+.problem .year {
+  white-space: nowrap;
 }
 
 .problem a {
@@ -463,7 +470,7 @@
   width: fit-content;
   margin-top: 0.5rem;
   color: inherit;
-  font-size: 0.95rem;
+  font-size: var(--size-small);
 }
 
 .problem a:hover {
@@ -481,7 +488,7 @@
   width: 78%;
   padding: 1.3rem 1.6rem 1.6rem;
   color: var(--ink);
-  font: 400 1.6rem/1.25 var(--headline);
+  font: 400 var(--size-quote) / 1.22 var(--headline);
 }
 
 .landing .fragment .note {
@@ -518,6 +525,7 @@
 .ledger mark {
   background: var(--amber);
   color: inherit;
+  white-space: nowrap;
 }
 
 .landing .fragments > .note {
@@ -592,14 +600,14 @@
 
 /* The same width again as a rule: one mark is ₹1,000. */
 .cut-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: 12fr 45fr 30fr;
   padding-top: 14px;
   background: repeating-linear-gradient(90deg, var(--soft) 0 1px, transparent 1px calc(100% / 87))
     top / 100% 8px no-repeat;
 }
 
 .cut-bar button {
-  flex: 1 1 0;
   justify-content: flex-start;
   min-width: 0;
   min-height: 4rem;
@@ -610,17 +618,11 @@
 }
 
 .cut-bar .cut-room {
-  flex-grow: 12;
   padding-left: var(--gutter);
 }
 
 .cut-bar .cut-linked {
-  flex-grow: 45;
-  border-left: 2px solid var(--ivory);
-}
-
-.cut-bar .cut-exempt {
-  flex-grow: 30;
+  box-shadow: inset 2px 0 var(--ivory);
 }
 
 .landing .sample .cut-bar .is-valid {
@@ -688,7 +690,7 @@
 }
 
 .cuts {
-  margin: clamp(3rem, 5vw, 5rem) var(--gutter) 0 calc(100% * 24 / 87);
+  margin: clamp(3rem, 5vw, 5rem) var(--gutter) 0 calc(100% * 24 / 87 + 0.9rem);
 }
 
 .cuts details {
@@ -701,7 +703,7 @@
   gap: 0.4rem 1.5rem;
   align-items: baseline;
   padding: 1.1rem 0;
-  font: 600 1.2rem/1.3 var(--text);
+  font: 600 var(--size-large) / 1.3 var(--text);
   list-style: none;
   cursor: pointer;
 }
@@ -729,7 +731,7 @@
 }
 
 .cuts summary strong {
-  font: 600 1rem/1.3 var(--text);
+  font: 600 var(--size-body) / 1.3 var(--text);
 }
 
 .cuts .amount {
@@ -744,7 +746,7 @@
 }
 
 .cut-body > p {
-  font: italic 1.65rem/1.2 var(--headline);
+  font: italic var(--size-quote) / 1.22 var(--headline);
 }
 
 .cut-body .note {
@@ -758,7 +760,7 @@
   justify-content: space-between;
   padding: 0.55rem 0;
   border-bottom: 1px dotted var(--dots);
-  font: 400 0.95rem/1.4 var(--figures);
+  font: 400 var(--size-small) / 1.4 var(--figures);
 }
 
 .cut-body li > :last-child {
@@ -819,7 +821,7 @@
 .passports h2 {
   position: relative;
   margin-top: 1.5rem;
-  font-size: clamp(5.2rem, 18vw, 18.5rem);
+  font-size: clamp(5.2rem, 14.4vw, 15.5rem);
   line-height: 0.8;
   letter-spacing: -0.03em;
 }
@@ -833,7 +835,7 @@
   position: relative;
   max-width: 24em;
   margin-top: clamp(3rem, 5vw, 5rem);
-  font-size: 1.2rem;
+  font-size: var(--size-large);
 }
 
 .archive {
@@ -853,13 +855,13 @@
 .archive [role='tab'] {
   flex-direction: column;
   align-items: flex-start;
-  justify-content: flex-end;
-  min-height: 7.5rem;
+  justify-content: flex-start;
+  min-height: 6rem;
   padding: 0.7rem 0.6rem;
   border: 0;
   background: transparent;
   color: var(--paper);
-  font: 600 0.95rem/1.2 var(--text);
+  font: 600 var(--size-small) / 1.2 var(--text);
   text-align: left;
 }
 
@@ -879,7 +881,7 @@
 
 .archive-year {
   margin-bottom: 0.35rem;
-  font: 400 0.875rem/1.2 var(--figures);
+  font: 400 var(--size-note) / 1.2 var(--figures);
 }
 
 .archive-time > svg {
@@ -928,7 +930,7 @@
 
 .archive-scale text {
   fill: var(--paper);
-  font: 400 0.875rem var(--figures);
+  font: 400 var(--size-note) var(--figures);
 }
 
 /* The passport hangs over the edge of its section into the one that explains it. */
@@ -963,7 +965,7 @@
 
 .landing .record h3 {
   margin: 1.2rem 0 1rem;
-  font: 400 clamp(2rem, 2.9vw, 2.9rem) / 1 var(--headline);
+  font: 400 var(--size-title) / 1.02 var(--headline);
   letter-spacing: -0.015em;
 }
 
@@ -999,18 +1001,18 @@
 
 .record dt {
   color: var(--soft);
-  font-size: 0.95rem;
+  font-size: var(--size-small);
 }
 
 .record dd {
-  font: 400 0.92rem/1.45 var(--figures);
+  font: 400 var(--size-small) / 1.45 var(--figures);
 }
 
 .record-id {
   display: flex;
   justify-content: space-between;
   max-width: none;
-  font: 500 0.92rem/1.4 var(--figures);
+  font: 500 var(--size-small) / 1.4 var(--figures);
 }
 
 .landing .passports > .note {
@@ -1034,20 +1036,15 @@
 }
 
 .process h2 {
-  max-width: 6.5em;
   margin-top: 1.75rem;
-}
-
-.process h2 em {
-  display: block;
-  margin-left: 0.6em;
+  white-space: nowrap;
 }
 
 .route {
   --drop: 2.5rem;
 
   position: relative;
-  margin-top: clamp(6rem, 8vw, 8rem);
+  margin-top: clamp(5rem, 7vw, 7rem);
 }
 
 .process ol {
@@ -1205,13 +1202,13 @@
 
 .landing .ledger h3 {
   margin: 0.6rem 0 1.5rem;
-  font: 400 clamp(2rem, 3.2vw, 3.2rem) / 1 var(--headline);
+  font: 400 var(--size-title) / 1.02 var(--headline);
   letter-spacing: -0.015em;
 }
 
 .landing .ledger blockquote {
   margin-bottom: 1.5rem;
-  font: 400 1.15rem/1.6 var(--figures);
+  font: 400 var(--size-large) / 1.6 var(--figures);
 }
 
 .landing .ledger dl {
@@ -1231,7 +1228,7 @@
 }
 
 .ledger dd {
-  font: 500 1.15rem/1.5 var(--figures);
+  font: 500 var(--size-large) / 1.5 var(--figures);
 }
 
 .landing .ledger > .note {
@@ -1277,9 +1274,7 @@
 }
 
 .landing .limits h3 {
-  margin-bottom: 0.9rem;
-  font: 400 0.875rem/1.4 var(--figures);
-  letter-spacing: 0;
+  margin-bottom: 1rem;
 }
 
 .limits li {
@@ -1289,7 +1284,8 @@
 
 .limits .can li {
   border-top: 1px solid var(--ink);
-  font: 400 1.75rem/1.15 var(--headline);
+  font: 400 var(--size-quote) / 1.18 var(--headline);
+  text-wrap: balance;
 }
 
 /* The close: the slant returns, and the third pattern stays under the words. */
@@ -1321,7 +1317,7 @@
   gap: 2.5rem 1.5rem;
   align-items: end;
   margin: 0;
-  padding: clamp(7rem, 12vw, 12rem) var(--gutter) clamp(9rem, 16vw, 16rem);
+  padding: clamp(7rem, 12vw, 12rem) var(--gutter) clamp(8rem, 13vw, 13rem);
 }
 
 .closing h2 {
@@ -1345,7 +1341,7 @@
   border-color: var(--amber);
   background: var(--amber);
   color: var(--ink);
-  font-size: 1.15rem;
+  font-size: var(--size-large);
 }
 
 .closing .button:hover {
@@ -1364,7 +1360,7 @@
   gap: 0.5rem 3rem;
   align-items: baseline;
   padding: 1.75rem var(--gutter) 2.25rem;
-  font-size: 0.95rem;
+  font-size: var(--size-small);
 }
 
 .closing .wordmark {
@@ -1382,11 +1378,18 @@
   outline-color: var(--forest);
 }
 
+/* The remark stands beside the button where there is room for both. */
+@media (min-width: 68rem) {
+  .landing .closing section > .note {
+    grid-column: 5 / 10;
+  }
+}
+
 /* Room for the notes between the words and the letter. */
-@media (min-width: 68rem) and (max-width: 88rem) {
+@media (min-width: 68rem) and (max-width: 96rem) {
   .cover-foot {
     grid-column: 1 / 5;
-    padding-right: 1rem;
+    padding-right: 2.25rem;
   }
 }
 
@@ -1534,7 +1537,7 @@
 
   .masthead .button {
     padding-inline: 0.8rem;
-    font-size: 0.95rem;
+    font-size: var(--size-small);
     white-space: nowrap;
   }
 
@@ -1588,7 +1591,7 @@
   }
 
   .letter-page table {
-    font-size: 0.88rem;
+    font-size: var(--size-note);
   }
 
   .letter-page :is(td, thead th:not(:first-child)) {
@@ -1619,7 +1622,6 @@
 
   .landing .fragment {
     width: 94%;
-    font-size: 1.45rem;
   }
 
   .landing .fragment.is-policy,
@@ -1627,9 +1629,12 @@
     margin-left: 6%;
   }
 
-  .sample h2 em,
-  .process h2 em {
+  .sample h2 em {
     margin-left: 0;
+  }
+
+  .process h2 em {
+    display: block;
   }
 
   .sample header > p:last-child {
@@ -1686,7 +1691,7 @@
   }
 
   .cut-body li {
-    font-size: 0.88rem;
+    font-size: var(--size-note);
   }
 
   .engraving {
@@ -1703,7 +1708,7 @@
   }
 
   .archive [role='tab'] {
-    min-height: 5.5rem;
+    min-height: 6rem;
     border-top: 1px solid rgb(255 254 250 / 60%);
   }
 
@@ -1750,12 +1755,9 @@
     padding-top: 0.7rem;
   }
 
-  .limits .can li {
-    font-size: 1.55rem;
-  }
-
   .closing h2 {
     font-size: 21vw;
+    line-height: 0.86;
   }
 
   .closing h2 em {

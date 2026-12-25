@@ -172,8 +172,9 @@ export function ConfirmScreen(props: Props) {
       <div>
         <h1 tabIndex={-1}>Check the facts</h1>
         <p className="lead">
-          Nothing is calculated until you agree with what we read. Compare each fact with the words
-          beside it, change what is wrong, then confirm the rest together.
+          {reading.origin !== 'manual'
+            ? 'Nothing is calculated until you agree with what we read. Compare each fact with the words beside it, change what is wrong, then confirm the rest together.'
+            : 'Copy each fact from your three papers. Nothing is calculated until every question here has an answer.'}
         </p>
       </div>
       {questions.length > 0 && (

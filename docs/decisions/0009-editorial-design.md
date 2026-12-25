@@ -83,3 +83,16 @@ harsha approved this design and asked for continuity between sections and purpos
   lean the cards and light the patterns. Touch screens and reduced motion do without.
 - **The bar at the top stays in view**, because a marked section is of no use in a bar that has gone.
 - **The working screens move less**: headings, buttons and the first demo. A person is checking facts there.
+
+## Final polish, 25 December 2026
+
+harsha asked for a last pass that improves what is there and adds nothing.
+
+- **Four text sizes** (`--size-note`, `--size-small`, `--size-body`, `--size-large`) replace nineteen that
+  differed by a pixel or less. The large face has one size for card titles and one for quotations. Notes
+  went from 13 to 14 px, because some of them carry sources and dates.
+- **The bar under ₹87,000 is now drawn to scale.** The padding of its buttons had moved the edges, so the
+  bar and the figure above it did not agree. A browser test measures it.
+- **"12.9%" is a share of the money claimed**, not of the number of claims. The text said "health claims".
+- **The largest type is on the cover.** "Rule Passport" was larger than the name of the page.
+- **Someone who types the facts in is not asked to compare them with what we read.**
