@@ -18,6 +18,11 @@ const failures: Record<ReadFailure, { status: number; code: string; message: str
     code: 'reading-failed',
     message: 'The reading came back incomplete.',
   },
+  'limit-reached': {
+    status: 503,
+    code: 'reading-limit-reached',
+    message: 'The free reading limit has been reached for now.',
+  },
   'service-failed': {
     status: 502,
     code: 'reading-failed',

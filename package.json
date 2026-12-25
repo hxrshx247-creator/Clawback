@@ -20,6 +20,7 @@
     "art": "node scripts/make-art.ts",
     "packs:check": "vitest run tests/packs",
     "e2e": "playwright test",
+    "reader:live": "vitest run --mode live tests/live",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test"
   },
   "dependencies": {
