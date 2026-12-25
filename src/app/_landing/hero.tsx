@@ -36,9 +36,9 @@ export function Hero() {
         <span className="cover-line is-offset">
           <span>
             made the{' '}
-            <span className="sliced">
+            {/* The lower half is drawn by the style sheet, so the word is in the page only once. */}
+            <span className="sliced" data-word="cut.">
               <span>cut.</span>
-              <span aria-hidden="true">cut.</span>
             </span>
           </span>
         </span>{' '}
@@ -49,17 +49,21 @@ export function Hero() {
 
       <div className="cover-foot">
         <p className="cover-text">
-          An independent second check on your health insurance settlement, line by line, against
-          your policy and the rules.
+          <strong>Upload three PDFs, see which cuts to question.</strong> An independent check of
+          the insurer’s letter against your policy and hospital bill, line by line.
         </p>
         <div className="actions">
           <a className="button" href="/check">
             Check your claim
           </a>
-          <a className="text-link" href="#claim">
-            See a claim taken apart
-          </a>
+          <p className="cover-limit">
+            <strong>Fictional claims only.</strong> This is a prototype. Please do not upload real
+            medical papers.
+          </p>
         </div>
+        <a className="text-link" href="#claim">
+          See a claim taken apart
+        </a>
       </div>
 
       <figure className="letter-proof">
@@ -94,7 +98,6 @@ export function Hero() {
         </div>
         <figcaption>
           <Note>Line 3 is the one we question: ₹30,000.</Note>
-          <p className="note">Fictional insurer, fictional claim</p>
         </figcaption>
       </figure>
     </section>

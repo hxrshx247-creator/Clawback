@@ -11,6 +11,18 @@ for (const width of [360, 1200]) {
   });
 }
 
+test('the headline is in the page once, and the first screen says what this is for', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const cover = page.locator('.cover');
+  const words = 'Your insurer made the cut. We check the math.';
+  await expect(cover.getByRole('heading', { level: 1 })).toHaveText(words);
+  await expect(cover.getByRole('heading', { level: 1, name: words, exact: true })).toBeVisible();
+  await expect(cover).toContainText('Upload three PDFs, see which cuts to question.');
+  await expect(cover).toContainText('Fictional claims only.');
+});
+
 test('the sample claim shows what the real check finds', async ({ page }) => {
   await page.goto('/');
   const shown = await page.locator('.sample dl dd').allTextContents();
@@ -49,7 +61,9 @@ test('the bar under the figure is drawn to scale', async ({ page }) => {
 test('the rule timeline can be used with the keyboard', async ({ page }) => {
   await page.goto('/');
   const record = page.getByRole('tabpanel');
-  await expect(record).toContainText('✗ Superseded');
+  // It opens on a rule that is in force and approved.
+  await expect(record).toContainText('✓ In force');
+  await expect(record.locator('dl > div').last()).toHaveText(/^Approved by.+, \d+ \w+ \d{4}$/);
   // A key pressed before the page's code has loaded does nothing, so it is pressed until it does.
   await expect(async () => {
     await page.getByRole('tab', { selected: true }).press('End');
@@ -58,6 +72,9 @@ test('the rule timeline can be used with the keyboard', async ({ page }) => {
   await page.keyboard.press('Home');
   await expect(page.getByRole('tab', { name: 'Escalation route' })).toBeFocused();
   await expect(record).toContainText('✓ In force');
+  await page.getByRole('tab', { name: 'Ratio limits' }).click();
+  await expect(record).toContainText('✗ Superseded');
+  await expect(record).toContainText('Not approved, so it is never used');
   await expectAccessible(page);
 });
 

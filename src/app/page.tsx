@@ -7,7 +7,7 @@ import { Problem } from './_landing/problem';
 import { Process } from './_landing/process';
 import { RuleArchive } from './_landing/rule-archive';
 import { Reveal } from './_landing/reveal';
-import { ruleRecords } from './_landing/rule-records';
+import { approvedRules, ruleRecords } from './_landing/rule-records';
 import { PointerMotion } from './pointer-motion';
 import './_landing/landing.css';
 import './_landing/motion.css';
@@ -27,6 +27,7 @@ const notYet = [
 ];
 
 export default function HomePage() {
+  const { approved, inUse } = approvedRules();
   return (
     <div className="landing">
       <PointerMotion />
@@ -49,7 +50,10 @@ export default function HomePage() {
             applies and who approved it. Choose one to inspect it.
           </p>
           <RuleArchive records={ruleRecords()} />
-          <Note>An AI compares each rule with its source. Only a named person can approve it.</Note>
+          <Note>
+            A named person has approved {approved} of the {inUse} India rules in use. An AI only
+            compares them with their sources.
+          </Note>
           <a className="text-link" href="/rules">
             Open the full archive
           </a>
@@ -91,7 +95,10 @@ export default function HomePage() {
           <a className="button" href="/check">
             Check your claim
           </a>
-          <Note>About 30 facts to confirm in the first made-up claim. No account needed.</Note>
+          <Note>
+            Fictional claims only. The first made-up claim has about 30 facts to confirm, and needs
+            no account.
+          </Note>
         </section>
         <footer>
           <p className="wordmark">Clawback</p>

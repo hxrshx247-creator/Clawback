@@ -76,7 +76,7 @@
     animation-delay: 0.4s;
   }
 
-  .sliced span:last-child {
+  .sliced::after {
     animation: slice var(--slow) 0.9s var(--ease) backwards;
   }
 
