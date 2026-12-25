@@ -29,3 +29,10 @@ development only: `@electric-sql/pglite`, a PostgreSQL that runs inside the test
 **Known limits:** Supabase limits sign-in tries, but the app itself has no limit. With email confirmation
 off, someone can register an address that is not theirs. The page after sign-up can then tell a new address
 from a used one, because one works and the other does not. The words on the page do not say which it is.
+
+## Tested on the real project, 25 December 2026
+
+Two throwaway accounts went through the app and Supabase itself: sign up, save, check, approve, mark as
+sent, refuse an old copy, read the demo documents, delete. The second account got 404 from the app for the
+first one's case, and nothing when it asked the database directly. A visitor was refused every table. Both
+accounts were deleted afterwards.
