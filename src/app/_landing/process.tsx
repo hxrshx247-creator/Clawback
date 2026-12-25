@@ -157,7 +157,7 @@ export function Process() {
               <dd>₹30,000</dd>
             </div>
           </dl>
-          <p>It uses only the facts you confirmed and rules a named person approved.</p>
+          <p>It uses only the facts you confirmed and rules a person approved.</p>
         </section>
         <Note>If two passages disagree, nobody guesses. You are asked.</Note>
       </div>

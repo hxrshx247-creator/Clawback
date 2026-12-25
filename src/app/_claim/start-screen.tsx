@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { SourceDocument } from '@/schemas';
 
 export interface DemoCard {
@@ -27,6 +27,34 @@ const uploads: { document: SourceDocument; label: string }[] = [
   { document: 'bill', label: 'The itemised hospital bill' },
   { document: 'insurer-letter', label: "The insurer's settlement or rejection letter" },
 ];
+
+/** The papers of the first made-up claim, for anyone who has no fictional PDFs of their own. */
+const samples = '/demos/d1';
+
+/** Puts the three sample PDFs in the form's file fields, as if they had been chosen by hand. */
+async function putSamplesIn(form: HTMLFormElement): Promise<boolean> {
+  try {
+    const files = await Promise.all(
+      uploads.map(async ({ document }) => {
+        const answer = await fetch(`${samples}/${document}.pdf`);
+        if (!answer.ok) throw new Error('A sample is missing');
+        const type = 'application/pdf';
+        return new File([await answer.blob()], `sample-${document}.pdf`, { type });
+      }),
+    );
+    uploads.forEach(({ document }, index) => {
+      const input = form.elements.namedItem(document);
+      const file = files[index];
+      if (!(input instanceof HTMLInputElement) || !file) return;
+      const chosen = new DataTransfer();
+      chosen.items.add(file);
+      input.files = chosen.files;
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 interface Props {
   /** The account part, or null where accounts are not set up. */
@@ -59,6 +87,8 @@ export function StartScreen(props: Props) {
   const { account, needsAccount, demos, busy, failure } = props;
   const { onResume, onForget, onDemo, onUpload, onManual } = props;
   const [isFictional, setFictional] = useState(false);
+  const [sampleNote, setSampleNote] = useState('');
+  const form = useRef<HTMLFormElement>(null);
   const isReady = useReady();
   const general = failure && !failure.files.some(({ document }) => document !== null);
 
@@ -138,11 +168,38 @@ export function StartScreen(props: Props) {
           {needsAccount && (
             <p className="notice">
               You need a free account to have your own PDFs read, 10 times a day.{' '}
-              <a href="#title-saved">Sign in or create one below</a>. The made-up claims and typing
-              the facts in need no account.
+              <a href="#title-saved">Sign in or create one below</a>. The made-up claims, the sample
+              PDFs and typing the facts in need no account.
             </p>
           )}
+          <div className="samples">
+            <p>No fictional PDFs at hand? Use ours.</p>
+            <div className="actions">
+              <button
+                type="button"
+                className="quiet"
+                disabled={busy || !isReady}
+                onClick={() => {
+                  if (!form.current) return;
+                  void putSamplesIn(form.current).then((isIn) => {
+                    setSampleNote(
+                      isIn
+                        ? 'All three are in. Tick the box below, then read them.'
+                        : 'They did not load. Please try again, or download them.',
+                    );
+                  });
+                }}
+              >
+                Put in the three sample PDFs
+              </button>
+              <a href={`${samples}/clawback-sample-pdfs.zip`} download>
+                Download all three
+              </a>
+            </div>
+            <p role="status">{sampleNote}</p>
+          </div>
           <form
+            ref={form}
             className="upload"
             noValidate
             onSubmit={(event) => {

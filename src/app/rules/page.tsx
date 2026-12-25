@@ -92,7 +92,7 @@ export default async function RulesPage() {
         </p>
         <p className="section-actions">
           A changed regulation is added as a new version and the old one is kept. No version affects
-          a result until it is verified against its source and a named person approves it.
+          a result until it is verified against its source and a person approves it.
         </p>
         <ul className="legend">
           {(

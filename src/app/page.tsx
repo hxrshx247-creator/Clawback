@@ -51,8 +51,8 @@ export default function HomePage() {
           </p>
           <RuleArchive records={ruleRecords()} />
           <Note>
-            A named person has approved {approved} of the {inUse} India rules in use. An AI only
-            compares them with their sources.
+            A person has approved {approved} of the {inUse} India rules in use. An AI only compares
+            them with their sources.
           </Note>
           <a className="text-link" href="/rules">
             Open the full archive

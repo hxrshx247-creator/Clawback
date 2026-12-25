@@ -15,7 +15,7 @@ const statusText = {
 const effect = {
   'in-force': 'Used for claims decided on or after its start date.',
   superseded: 'Kept in the history. It never changes a result.',
-  waiting: 'Has no effect until a named person approves it.',
+  waiting: 'Has no effect until a person approves it.',
 } as const;
 
 const years = [2017, 2019, 2021, 2023, 2025];

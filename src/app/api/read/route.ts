@@ -82,7 +82,15 @@ export function POST(request: Request): Promise<Response> {
       );
     }
     // Counted before the reading starts, so sending many at once does not get past the limit.
-    const { data: isAllowed, error } = await (await signedIn())('take_reading', {});
+    const callDatabase = await signedIn().catch((problem: unknown) => {
+      if (demoId && problem instanceof ApiProblem && problem.code === 'not-signed-in') {
+        const message =
+          'These are the sample documents, so you can open their saved reading without an account.';
+        throw new ApiProblem(problem.status, problem.code, message, { demoId });
+      }
+      throw problem;
+    });
+    const { data: isAllowed, error } = await callDatabase('take_reading', {});
     if (error) throw new Error('The reading could not be counted');
     if (isAllowed !== true) {
       throw new ApiProblem(

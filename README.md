@@ -113,7 +113,7 @@ an old one.
 
 1. Add the version with its source, start date and what changed.
 2. Check it against the official source, and record who checked it and when.
-3. A named person approves it: `npm run rules:approve -- --by "Name" --on 2026-12-25 IN-COMMITTEE-01@1`
+3. A person approves it, under their name or title: `npm run rules:approve -- --by "Name" --on 2026-12-25 IN-COMMITTEE-01@1`
 
 An approval is tied to the exact text. Editing an approved version cancels its approval and fails the
 tests. A version that is unverified or unapproved must never change a result.

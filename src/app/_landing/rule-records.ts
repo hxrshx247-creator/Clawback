@@ -77,7 +77,7 @@ export function ruleRecords(): RuleRecord[] {
   });
 }
 
-/** How many of the India rules in use today a named person has approved. */
+/** How many of the India rules in use today a person has approved. */
 export function approvedRules(): { approved: number; inUse: number } {
   const versions = listPacks()
     .filter(({ fictional }) => !fictional)

@@ -1,6 +1,7 @@
 /** Draws the fictional demo documents as PDFs from fixtures/cases. Run: npm run demos:pdf */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { crc32 } from 'node:zlib';
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -102,12 +103,46 @@ function drawPage(
   });
 }
 
+/** Packs the files into one ZIP, uncompressed and with a fixed date, so it always comes out the same. */
+function zip(files: { name: string; bytes: Uint8Array }[]): Buffer {
+  const date = ((2026 - 1980) << 9) | (12 << 5) | 24;
+  const entries: Buffer[] = [];
+  const index: Buffer[] = [];
+  let offset = 0;
+  for (const { name, bytes } of files) {
+    // The fields that the entry and the index have in common.
+    const common = Buffer.alloc(26);
+    common.writeUInt16LE(20, 0);
+    common.writeUInt16LE(date, 8);
+    common.writeUInt32LE(crc32(bytes), 10);
+    common.writeUInt32LE(bytes.length, 14);
+    common.writeUInt32LE(bytes.length, 18);
+    common.writeUInt16LE(name.length, 22);
+    const entry = Buffer.concat([Buffer.from('PK\x03\x04'), common, Buffer.from(name), bytes]);
+    const place = Buffer.alloc(14);
+    place.writeUInt32LE(offset, 10);
+    index.push(
+      Buffer.concat([Buffer.from('PK\x01\x02\x14\x00'), common, place, Buffer.from(name)]),
+    );
+    entries.push(entry);
+    offset += entry.length;
+  }
+  const end = Buffer.alloc(22);
+  end.write('PK\x05\x06');
+  end.writeUInt16LE(files.length, 8);
+  end.writeUInt16LE(files.length, 10);
+  end.writeUInt32LE(Buffer.concat(index).length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...entries, ...index, end]);
+}
+
 for (const id of cases) {
   const source = JSON.parse(
     readFileSync(path.join(root, 'fixtures/cases', id, 'documents.json'), 'utf8'),
   ) as Record<keyof typeof columns, string[]>;
   const folder = path.join(root, 'public/demos', id);
   mkdirSync(folder, { recursive: true });
+  const made: { name: string; bytes: Uint8Array }[] = [];
   for (const kind of ['policy', 'bill', 'insurer-letter'] as const) {
     const pdf = await PDFDocument.create();
     // Fixed dates, so the same text always gives the same file.
@@ -119,6 +154,10 @@ for (const id of cases) {
     source[kind].forEach((text, index) => {
       drawPage(pdf.addPage([width, 842]), text, kind, regular, bold, index === 0);
     });
-    writeFileSync(path.join(folder, `${kind}.pdf`), await pdf.save());
+    const bytes = await pdf.save();
+    writeFileSync(path.join(folder, `${kind}.pdf`), bytes);
+    made.push({ name: `${kind}.pdf`, bytes });
   }
+  // The check page offers the first claim's three papers in one download.
+  if (id === 'd1') writeFileSync(path.join(folder, 'clawback-sample-pdfs.zip'), zip(made));
 }
