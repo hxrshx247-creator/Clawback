@@ -108,3 +108,15 @@ harsha asked for a last pass that improves what is there and adds nothing.
   as the Press Information Bureau says. The page used to call them health complaints.
 - **The first screen says what to upload, and beside the button that only fictional claims belong here.**
 - **The word "cut" is in the headline once.** The style sheet draws its lower half.
+
+Follow-up on 26 December:
+
+- **The complaints figure is health insurance alone**: 1,17,979 in 2025-26, from the Ministry of Finance's
+  answer to Lok Sabha unstarred question 1203 on 27 July 2026. It replaces 1,37,361, which counted general
+  insurance as well.
+- **The report is linked on IRDAI's own site.** The figures were read in the Life Insurance Council's copy
+  of the same report, because IRDAI's site does not allow automated reading.
+- **The three sample PDFs go into the form in one click**, or come as one ZIP file. Someone who is signed
+  out is then offered the saved reading instead of being asked for an account.
+- **The approver is shown as "Rules Editor"**, with no personal name. The site no
+  longer says that a "named" person approves the rules.

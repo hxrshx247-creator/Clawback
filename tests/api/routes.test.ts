@@ -153,7 +153,14 @@ describe('POST /api/read', () => {
     expect([over.status, (await errorOf(over)).code]).toEqual([429, 'daily-limit']);
     const signedOut = new ApiProblem(401, 'not-signed-in', 'Please sign in first.');
     vi.spyOn(session, 'signedIn').mockRejectedValue(signedOut);
-    expect((await read(uploadRequest(demoFiles('d1')))).status).toBe(401);
+    const samples = await read(uploadRequest(demoFiles('d1')));
+    const own = await read(
+      uploadRequest({ ...demoFiles('d1'), policy: await makePdf(['Another policy']) }),
+    );
+    expect([samples.status, own.status]).toEqual([401, 401]);
+    // The sample documents have a saved reading, which needs no account.
+    expect((await errorOf(samples)).details).toEqual({ demoId: 'd1' });
+    expect((await errorOf(own)).message).toBe('Please sign in first.');
     expect(asked).toEqual([]);
   });
 

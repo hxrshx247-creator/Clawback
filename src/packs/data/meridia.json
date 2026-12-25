@@ -33,7 +33,7 @@
             "note": "The source is the clause in your own policy that you confirmed."
           },
           "approval": {
-            "by": "harsha",
+            "by": "Rules Editor",
             "on": "2026-12-24",
             "fingerprint": "fe8091cee9b7e2fe7b29fa6823610c17307ab3f6cd885d4517296cb08739e075"
           }
@@ -76,7 +76,7 @@
             "note": "An invented rule for an invented country. It overrides policy wording and shows that a new pack changes the result with no engine change."
           },
           "approval": {
-            "by": "harsha",
+            "by": "Rules Editor",
             "on": "2026-12-24",
             "fingerprint": "0bbe87648d141345404da5a9f08c2da0030ac4b2205a0d1d38e143177857cdbc"
           }
@@ -113,7 +113,7 @@
             "note": "An invented rule for an invented country."
           },
           "approval": {
-            "by": "harsha",
+            "by": "Rules Editor",
             "on": "2026-12-24",
             "fingerprint": "ddbcb3c371fa681ee1312ce5396fb93f2da72c809707561d7fc1eb6e3f1e7ca6"
           }
@@ -181,7 +181,7 @@
             "note": "An invented rule for an invented country."
           },
           "approval": {
-            "by": "harsha",
+            "by": "Rules Editor",
             "on": "2026-12-24",
             "fingerprint": "d1285657f4a43a9bc17df71f913536f7e8d528d2f892a6b634cb0695c655ab1f"
           }
@@ -215,7 +215,7 @@
             "note": "An invented rule for an invented country."
           },
           "approval": {
-            "by": "harsha",
+            "by": "Rules Editor",
             "on": "2026-12-24",
             "fingerprint": "353a5829d50c63d38b4e412556ef3429a40f93e9e4f3d494d12ec02065ec4bd2"
           }

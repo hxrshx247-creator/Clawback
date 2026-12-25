@@ -251,3 +251,28 @@ test('a file that was not chosen is asked for, and the account is mentioned firs
   await expect(page.getByText('Add the policy.')).toBeVisible();
   await expect(page.getByText('is empty')).toHaveCount(0);
 });
+
+test('one click puts the three sample PDFs in, and they can be read without an account', async ({
+  page,
+}) => {
+  await page.goto('/check');
+  await page.getByRole('button', { name: 'Put in the three sample PDFs' }).click();
+  await expect(page.getByRole('status')).toContainText('All three are in');
+  await expectAccessible(page);
+  await page.getByRole('checkbox', { name: /These documents are fictional/ }).check();
+  await page.getByRole('button', { name: 'Read the documents' }).click();
+  await page.getByRole('button', { name: 'Open the saved reading' }).click();
+  await expect(page.getByRole('heading', { name: 'Check the facts' })).toBeFocused();
+  await confirmAll(page);
+  await runCheck(page, 'You can question ₹30,000');
+});
+
+test('the three sample PDFs come in one download', async ({ page }) => {
+  await page.goto('/check');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('link', { name: 'Download all three' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('clawback-sample-pdfs.zip');
+  expect(await download.failure()).toBeNull();
+});
