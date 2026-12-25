@@ -12,7 +12,7 @@ export async function expectAccessible(page: Page) {
 }
 
 export async function openDemo(page: Page, title: string) {
-  await page.goto('/');
+  await page.goto('/check');
   await page.getByRole('button', { name: `Open: ${title}` }).click();
   await expect(page.getByRole('heading', { name: 'Check the facts' })).toBeFocused();
 }

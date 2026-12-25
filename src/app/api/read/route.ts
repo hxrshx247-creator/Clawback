@@ -1,6 +1,7 @@
 import { activeReaderVersion, demoWithPages, readClaim, readUpload } from '@/reader';
 import type { ReadFailure } from '@/reader';
 import { ApiProblem, respond } from '../../_server/respond';
+import { sameSiteOnly, signedIn } from '../../_server/session';
 import { liveReader } from '../../_server/live-reading';
 import { describeUploadProblem } from '../../_server/upload-messages';
 
@@ -18,6 +19,11 @@ const failures: Record<ReadFailure, { status: number; code: string; message: str
     code: 'reading-failed',
     message: 'The reading came back incomplete.',
   },
+  'limit-reached': {
+    status: 503,
+    code: 'reading-limit-reached',
+    message: 'The free reading limit has been reached for now.',
+  },
   'service-failed': {
     status: 502,
     code: 'reading-failed',
@@ -28,6 +34,7 @@ const failures: Record<ReadFailure, { status: number; code: string; message: str
 
 export function POST(request: Request): Promise<Response> {
   return respond('read', async (requestId) => {
+    sameSiteOnly(request);
     // A little room above 4 MB for the form itself. The exact limit is checked on the files.
     if (Number(request.headers.get('content-length') ?? 0) > 4.4 * 1024 * 1024) {
       const large = describeUploadProblem({ code: 'files-too-large', document: null, pages: [] });
@@ -69,6 +76,17 @@ export function POST(request: Request): Promise<Response> {
         demoId
           ? 'Live reading is off. These are demo documents, so you can open their saved reading.'
           : 'Live reading is off. You can type the facts in yourself.',
+        { demoId },
+      );
+    }
+    // Counted before the reading starts, so sending many at once does not get past the limit.
+    const { data: isAllowed, error } = await (await signedIn())('take_reading', {});
+    if (error) throw new Error('The reading could not be counted');
+    if (isAllowed !== true) {
+      throw new ApiProblem(
+        429,
+        'daily-limit',
+        `You have used your 10 readings for today. ${typeItIn}`,
         { demoId },
       );
     }

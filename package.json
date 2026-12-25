@@ -19,10 +19,13 @@
     "demos:pdf": "node scripts/make-demo-pdfs.ts",
     "packs:check": "vitest run tests/packs",
     "e2e": "playwright test",
+    "reader:live": "vitest run --mode live tests/live",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.121.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -31,6 +34,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@electric-sql/pglite": "0.6.4",
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",

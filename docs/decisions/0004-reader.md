@@ -10,8 +10,8 @@
 - **Saved readings pass through the same checks as live ones.** They are stored as raw replies. The
   first set was prepared by hand from the demo documents, because no API key was available.
 
-**Not proven yet:** the tests use a fake AI reply, so they show that code handles a reply correctly. They
-do not show that the AI reads the demo files correctly. That needs a live run of D1 to D6.
+**Later:** a live run on 25 December 2026 read the demo files correctly, and its replies replaced the first
+set. See [0007](0007-gemini-reader.md).
 
 **New packages:** unpdf and the Claude SDK, both named in the contract. For development only: pdf-lib to
 draw the demo PDFs, and Playwright with axe for later browser tests.

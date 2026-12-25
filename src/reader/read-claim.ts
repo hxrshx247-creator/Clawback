@@ -16,12 +16,13 @@ export type ModelReply =
   | { kind: 'completed'; output: unknown }
   | { kind: 'refused' }
   | { kind: 'cut-off' }
-  | { kind: 'schema-failed' };
+  | { kind: 'schema-failed' }
+  | { kind: 'limit-reached' };
 
-/** The only door to the AI service. Tests pass a fake, so no test ever calls the paid service. */
+/** The only door to the AI service. Tests pass a fake, so no test ever calls the real one. */
 export type AskModel = (request: ModelRequest) => Promise<ModelReply>;
 
-export type ReadFailure = 'refused' | 'cut-off' | 'schema-failed' | 'service-failed' | 'timed-out';
+export type ReadFailure = Exclude<ModelReply['kind'], 'completed'> | 'service-failed' | 'timed-out';
 export type ReadOutcome = { ok: true; reading: Reading } | { ok: false; reason: ReadFailure };
 
 const titles = {
@@ -62,10 +63,8 @@ export async function readClaim(
     } catch {
       return { ok: false, reason: signal.aborted ? 'timed-out' : 'service-failed' };
     }
-    if (reply.kind === 'refused' || reply.kind === 'cut-off') {
-      return { ok: false, reason: reply.kind };
-    }
     if (reply.kind === 'schema-failed') continue;
+    if (reply.kind !== 'completed') return { ok: false, reason: reply.kind };
     const output = modelOutputSchema.safeParse(reply.output);
     if (!output.success) continue;
     const draft = toDraftFacts(output.data, pages);

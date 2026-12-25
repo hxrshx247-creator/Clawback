@@ -5,6 +5,8 @@ import { POST as letter } from '@/app/api/letter/route';
 import { GET as packs } from '@/app/api/packs/route';
 import { POST as read } from '@/app/api/read/route';
 import * as live from '@/app/_server/live-reading';
+import { ApiProblem } from '@/app/_server/respond';
+import * as session from '@/app/_server/session';
 import { editFact, markUnknown } from '@/app/_claim/fact-edit';
 import type { CheckReport, ClaimFacts, Reading } from '@/schemas';
 import { readExpected, readFacts } from '../support/demo-cases';
@@ -134,6 +136,35 @@ describe('POST /api/read', () => {
   const useModel = (...replies: Parameters<typeof fakeModel>) => {
     vi.spyOn(live, 'liveReader').mockReturnValue(fakeModel(...replies).ask);
   };
+  const countReadings = (allowed: boolean) => {
+    const call = vi.fn(() => Promise.resolve({ data: allowed, error: null }));
+    vi.spyOn(session, 'signedIn').mockResolvedValue(call);
+    return call;
+  };
+  beforeEach(() => {
+    countReadings(true);
+  });
+
+  it('F12 needs an account, and refuses the eleventh reading of the day', async () => {
+    const { ask, asked } = fakeModel();
+    vi.spyOn(live, 'liveReader').mockReturnValue(ask);
+    countReadings(false);
+    const over = await read(uploadRequest(demoFiles('d1')));
+    expect([over.status, (await errorOf(over)).code]).toEqual([429, 'daily-limit']);
+    const signedOut = new ApiProblem(401, 'not-signed-in', 'Please sign in first.');
+    vi.spyOn(session, 'signedIn').mockRejectedValue(signedOut);
+    expect((await read(uploadRequest(demoFiles('d1')))).status).toBe(401);
+    expect(asked).toEqual([]);
+  });
+
+  it('counts one reading, and none for files that cannot be read', async () => {
+    const call = countReadings(true);
+    useModel({ kind: 'completed', output: savedParts('d1').output });
+    await read(uploadRequest({ policy: demoFiles('d1').policy }));
+    expect(call).not.toHaveBeenCalled();
+    await read(uploadRequest(demoFiles('d1')));
+    expect(call.mock.calls).toEqual([['take_reading', {}]]);
+  });
 
   it('returns draft facts for the three demo files', async () => {
     useModel({ kind: 'completed', output: savedParts('d1').output });
@@ -172,6 +203,9 @@ describe('POST /api/read', () => {
   });
 
   it('answers 502 when the reading fails, and 504 when it takes too long', async () => {
+    useModel({ kind: 'limit-reached' });
+    const limited = await read(uploadRequest(demoFiles('d1')));
+    expect([limited.status, (await errorOf(limited)).code]).toEqual([503, 'reading-limit-reached']);
     useModel({ kind: 'refused' });
     expect((await read(uploadRequest(demoFiles('d1')))).status).toBe(502);
     vi.spyOn(live, 'liveReader').mockReturnValue(() => Promise.reject(new Error('late')));
@@ -191,13 +225,16 @@ describe('POST /api/read', () => {
     expect((await errorOf(own)).details).toEqual({ demoId: null });
   });
 
-  it('keeps live reading off in production and without a key', () => {
+  it('keeps live reading off until it is switched on and has its own key', () => {
     vi.stubEnv('LIVE_READING', 'on');
-    vi.stubEnv('ANTHROPIC_API_KEY', '');
+    vi.stubEnv('GEMINI_API_KEY', '');
+    vi.stubEnv('ANTHROPIC_API_KEY', 'not-the-key-this-version-uses');
     expect(live.liveReader()).toBeNull();
-    vi.stubEnv('ANTHROPIC_API_KEY', 'not-a-real-key');
-    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('GEMINI_API_KEY', 'not-a-real-key');
+    vi.stubEnv('LIVE_READING', '');
     expect(live.liveReader()).toBeNull();
+    vi.stubEnv('LIVE_READING', 'on');
+    expect(live.liveReader()).not.toBeNull();
   });
 
   it('F1.4 logs the id, route, status and time, and nothing from the documents', async () => {
