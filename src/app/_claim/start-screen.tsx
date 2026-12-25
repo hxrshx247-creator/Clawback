@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { SourceDocument } from '@/schemas';
 
 export interface DemoCard {
@@ -29,6 +29,8 @@ const uploads: { document: SourceDocument; label: string }[] = [
 ];
 
 interface Props {
+  /** The account part, or null where accounts are not set up. */
+  account: ReactNode;
   demos: DemoCard[];
   busy: boolean;
   failure: UploadFailure | null;
@@ -48,7 +50,7 @@ function useReady(): boolean {
   );
 }
 
-export function StartScreen({ demos, busy, failure, onDemo, onUpload, onManual }: Props) {
+export function StartScreen({ account, demos, busy, failure, onDemo, onUpload, onManual }: Props) {
   const [isFictional, setFictional] = useState(false);
   const isReady = useReady();
   const general = failure && !failure.files.some(({ document }) => document !== null);
@@ -180,6 +182,7 @@ export function StartScreen({ demos, busy, failure, onDemo, onUpload, onManual }
           </form>
         </section>
       </div>
+      {account}
     </>
   );
 }

@@ -9,3 +9,4 @@ export * from './amount-text';
 export * from './reading';
 export * from './date-text';
 export * from './letter';
+export * from './saved-case';
