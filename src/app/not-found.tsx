@@ -7,9 +7,17 @@ export default function NotFound() {
       <SiteHeader />
       <main>
         <h1>There is no page here</h1>
-        <p>
-          <a href="/">Go to the start</a>
+        <p className="lead">
+          The address may be mistyped, or the page may have moved. Nothing you saved is affected.
         </p>
+        <div className="actions lost">
+          <a className="button" href="/check">
+            Check a claim
+          </a>
+          <a className="button quiet" href="/">
+            Go to the home page
+          </a>
+        </div>
       </main>
       <SiteFooter />
     </>

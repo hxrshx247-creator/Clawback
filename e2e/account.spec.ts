@@ -49,7 +49,7 @@ test('work done signed out is saved after signing up, and the case goes on from 
   await page.getByRole('button', { name: /sent/i }).first().click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Waiting for the insurer');
 
-  await page.goto('/check');
+  await page.getByRole('button', { name: '← Start a new claim' }).click();
   await expect(page.getByText('Waiting for the insurer. Reply due by')).toBeVisible();
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Open: First claim' }).click();
@@ -113,9 +113,11 @@ test('one user cannot reach another’s case, and a deleted account is gone', as
   // Page scripts cannot read the sign-in.
   expect(await page.evaluate(() => document.cookie)).toBe('');
 
-  await page.goto('/check');
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'You left a claim open' })).toBeVisible();
   await page.getByRole('button', { name: 'Delete my account' }).click();
   await page.getByRole('button', { name: 'Delete for good' }).click();
+  await expect(page.getByRole('heading', { name: 'You left a claim open' })).toHaveCount(0);
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();

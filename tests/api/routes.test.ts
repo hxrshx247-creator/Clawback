@@ -157,6 +157,18 @@ describe('POST /api/read', () => {
     expect(asked).toEqual([]);
   });
 
+  it('asks for a file that was not chosen, and names an empty one as empty', async () => {
+    const send = async (file: File) => {
+      const form = new FormData();
+      form.set('fictional', 'yes');
+      form.set('policy', file);
+      const request = new Request('http://localhost/api/read', { method: 'POST', body: form });
+      return (await errorOf(await read(request))).message;
+    };
+    expect(await send(new File([], ''))).toBe('Add the policy.');
+    expect(await send(new File([], 'policy.pdf'))).toContain('is empty');
+  });
+
   it('counts one reading, and none for files that cannot be read', async () => {
     const call = countReadings(true);
     useModel({ kind: 'completed', output: savedParts('d1').output });

@@ -102,7 +102,9 @@ export function expectSameFacts(read: ClaimFacts, expected: ClaimFacts, pages: P
   expect(withoutLabels(read)).toEqual(withoutLabels(expected));
 }
 
-export async function errorOf(response: Response): Promise<{ code: string; details?: unknown }> {
+export async function errorOf(
+  response: Response,
+): Promise<{ code: string; message: string; details?: unknown }> {
   const body = (await response.json()) as { code: string; message: string; requestId: string };
   expect(body.message).toMatch(/\S/);
   expect(body.requestId).toMatch(/^[0-9a-f-]{36}$/);

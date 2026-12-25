@@ -51,6 +51,9 @@ export const ruleStatusNames: Record<RuleStatus, string> = {
   'date-unknown': 'Not used, because a date is not known',
 };
 
+/** Says plainly when an AI did the comparing. A person's approval is a separate line. */
+export const checkerName = (by: string) => (by === 'Claude' ? 'An AI model, Claude,' : by);
+
 export const triggerNames: Record<TriggerDate, string> = {
   'policy-period-start': 'the start of the policy period',
   admission: 'the admission date',

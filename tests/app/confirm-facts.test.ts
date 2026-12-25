@@ -12,7 +12,7 @@ import {
   markUnknown,
   removeRow,
 } from '@/app/_claim/fact-edit';
-import { describeValue, factAt, listFactRows } from '@/app/_claim/fact-list';
+import { clusterRows, describeValue, factAt, listFactRows } from '@/app/_claim/fact-list';
 
 function draft(id: string): ClaimFacts {
   const saved = openSavedDemo(id);
@@ -73,6 +73,38 @@ describe('F3 confirm facts', () => {
       expectedMinor: 23_200_100,
       actualMinor: 23_200_000,
     });
+  });
+
+  it('puts facts read from the same words together, once each', () => {
+    const read = draft('d1');
+    const rows = listFactRows(read);
+    const clusters = clusterRows(rows, read);
+    const paths = clusters.flatMap((cluster) => cluster.rows.map(({ path }) => path));
+    expect([...paths].sort()).toEqual(rows.map(({ path }) => path).sort());
+    const clause = clusters.find(({ source }) => source?.clause === '4.2' && source.page === 2);
+    expect(clause?.rows.map(({ label }) => label)).toEqual([
+      "Surgeon's fees",
+      'Nursing',
+      'Operation theatre',
+    ]);
+  });
+
+  it('keeps the clause that was read beside an answer typed over it', () => {
+    const read = draft('d1');
+    const path = 'policy.roomLimitPerDayMinor';
+    const changed = editFact(read, path, 600_000);
+    if (!changed) throw new Error('The answer was refused');
+    expect(factAt(changed, path).source).toBeNull();
+    const cluster = clusterRows(listFactRows(changed), read).find(({ rows }) =>
+      rows.some((row) => row.path === path),
+    );
+    expect(cluster).toMatchObject({ source: { clause: '4.1' }, isUnmentioned: false });
+  });
+
+  it('never says a document is silent about something the user has to answer', () => {
+    const facts = blankFacts();
+    const clusters = clusterRows(listFactRows(facts), facts);
+    expect(clusters.some(({ isUnmentioned }) => isUnmentioned)).toBe(false);
   });
 
   it('does not change the facts it was given', () => {

@@ -34,6 +34,17 @@ test('no reply leads to a file the user approves before printing', async ({ page
   await expect(page.getByRole('heading', { name: 'Ready to take further' })).toBeHidden();
 });
 
+test('Back from a sent letter goes to the start, where the case can be opened again', async ({
+  page,
+}) => {
+  await sendLetter(page, 'A cut that goes too far', 'You can question ₹30,000', '2026-09-10');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Waiting for the insurer' })).toBeVisible();
+  await page.goBack();
+  await page.getByRole('button', { name: 'Go back to it' }).click();
+  await expect(page.getByRole('heading', { name: 'Waiting for the insurer' })).toBeFocused();
+});
+
 test('a reply counts only after the user confirms it', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await sendLetter(page, 'A cut that goes too far', 'You can question ₹30,000', '2026-09-10');

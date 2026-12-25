@@ -2,6 +2,7 @@
 
 import { formatAmount, type CheckReport, type ClaimFacts, type CountryPack } from '@/schemas';
 import { listFactRows } from './fact-list';
+import { OtherRules } from './other-rules';
 import { Quote } from './quote';
 import { findingTitles, proofTexts, resultNames, summarise } from './result-text';
 import { RulePassport } from './rule-passport';
@@ -32,15 +33,21 @@ interface Props {
   report: CheckReport;
   facts: ClaimFacts;
   pack: CountryPack;
+  /** The other countries' rules this claim can be compared with. */
+  others: CountryPack[];
   onLetter: () => void;
 }
 
 /** Shows the report as it is. Nothing is calculated here. */
-export function ResultsScreen({ report, facts, pack, onLetter }: Props) {
+export function ResultsScreen({ report, facts, pack, others, onLetter }: Props) {
   const { totals, deductions, findings, canDispute } = report;
   const money = (minor: number) => formatAmount(minor, pack.currency);
   const { title, detail } = summarise(report, pack.currency);
   const labels = new Map(listFactRows(facts).map(({ path, label }) => [path, label]));
+  // The page opens on what the user can act on. A cut that holds up stays folded.
+  const openFirst = deductions.some(({ result }) => result === 'questionable')
+    ? 'questionable'
+    : 'needs-proof';
   const parts = totals
     ? ([
         ['valid', totals.validMinor],
@@ -109,7 +116,7 @@ export function ResultsScreen({ report, facts, pack, onLetter }: Props) {
             const path = `decision.deductions.${item.deductionId}`;
             const cut = facts.decision.deductions.find(({ id }) => id === item.deductionId);
             return (
-              <details key={item.deductionId} className="result">
+              <details key={item.deductionId} className="result" open={item.result === openFirst}>
                 <summary>
                   <span className="result-name">{labels.get(path) ?? 'Cut'}</span>
                   <Verdict result={item.result} />
@@ -168,7 +175,11 @@ export function ResultsScreen({ report, facts, pack, onLetter }: Props) {
           <h2 id="title-findings">Points about the whole claim</h2>
           {findings.map((finding) => {
             return (
-              <details key={finding.ruleId} className="result">
+              <details
+                key={finding.ruleId}
+                className="result"
+                open={finding.outcome === 'questionable'}
+              >
                 <summary>
                   <span className="result-name">{findingTitles[finding.check]}</span>
                   <Verdict result={finding.outcome} />
@@ -200,6 +211,19 @@ export function ResultsScreen({ report, facts, pack, onLetter }: Props) {
           })}
         </section>
       )}
+
+      {totals &&
+        deductions.length > 0 &&
+        others.map((other) => (
+          <OtherRules
+            key={other.id}
+            report={report}
+            facts={facts}
+            pack={pack}
+            other={other}
+            labels={labels}
+          />
+        ))}
     </>
   );
 }

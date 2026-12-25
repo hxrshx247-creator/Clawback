@@ -30,7 +30,6 @@ for (const demo of ['A bill with no breakdown', 'A policy that does not say']) {
     await openDemo(page, demo);
     await confirmAll(page);
     await runCheck(page, 'still needs proof');
-    await page.locator('details', { hasText: 'Needs proof' }).first().locator('summary').click();
     await expect(page.locator('details[open] .next').first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Write the letter' })).toHaveCount(0);
   });
@@ -59,8 +58,13 @@ test('every cut opens to a quote with its page, a passport and steps', async ({ 
   await runCheck(page, 'You can question ₹30,000');
   const cuts = page.locator('details.result');
   await expect(cuts).toHaveCount(3);
+  await expect(page.locator('details.result[open]')).toHaveCount(1);
+  await expect(page.locator('details.result[open] summary')).toContainText('Questionable');
   for (const cut of await cuts.all()) {
-    await cut.locator('summary').click();
+    // The questionable cut is open already.
+    if (!(await cut.evaluate((node) => (node as HTMLDetailsElement).open))) {
+      await cut.locator('summary').click();
+    }
     await expect(cut.locator('.source q').first()).toBeVisible();
     await expect(cut.locator('.source').first()).toContainText(/page \d/);
     await expect(cut.locator('.passport').first()).toContainText('IN-ROOM-RATIO-01');
@@ -165,3 +169,79 @@ for (const width of [360, 1200]) {
     await expectAccessible(page);
   });
 }
+
+test('Back, Forward and a reload keep the open claim', async ({ page }) => {
+  const facts = page.getByRole('heading', { name: 'Check the facts' });
+  const result = page.getByRole('heading', { name: 'You can question ₹30,000' });
+  await openDemo(page, 'A cut that goes too far');
+  // A jump within the page is a step in the history too, and must not close the claim.
+  await page.getByRole('link', { name: 'Next: What the policy says' }).click();
+  await expect(facts).toBeVisible();
+  await page.goBack();
+  await expect(facts).toBeVisible();
+  await confirmAll(page);
+  await page.reload();
+  await expect(page.getByText('31 of 31 answered')).toBeVisible();
+  await runCheck(page, 'You can question ₹30,000');
+  await page.getByRole('button', { name: 'Write the letter' }).click();
+  await expect(page.getByRole('heading', { name: 'Your letter' })).toBeFocused();
+  await page.goBack();
+  await expect(result).toBeFocused();
+  await page.goBack();
+  await expect(facts).toBeFocused();
+  await expect(page.getByText('31 of 31 answered')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'You left a claim open' })).toBeVisible();
+  await expectAccessible(page);
+  await page.goForward();
+  await expect(facts).toBeFocused();
+  await page.goForward();
+  await expect(result).toBeFocused();
+  await page.getByRole('link', { name: 'Rules', exact: true }).click();
+  await page.goBack();
+  await expect(result).toBeVisible();
+  await page.getByRole('button', { name: '← Back to the facts' }).click();
+  await page.getByRole('button', { name: '← Start again' }).click();
+  await expect(page.getByRole('heading', { name: 'Try a made-up claim' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'You left a claim open' })).toHaveCount(0);
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+});
+
+test('a changed fact takes the old result away', async ({ page }) => {
+  await openDemo(page, 'A cut that goes too far');
+  await confirmAll(page);
+  await runCheck(page, 'You can question ₹30,000');
+  await page.goBack();
+  const start = page.locator('#fact-policy-periodStart');
+  await start.getByRole('button', { name: 'Change' }).click();
+  await start.getByRole('button', { name: 'I don’t know' }).click();
+  await expect(start).toBeFocused();
+  await expect(start).toContainText("You don't know");
+  await page.goForward();
+  await expect(page.getByRole('heading', { name: 'Check the facts' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Check this decision' })).toBeEnabled();
+});
+
+test('the same claim can be compared under another country’s rules', async ({ page }) => {
+  await openDemo(page, 'A cut that goes too far');
+  await confirmAll(page);
+  await runCheck(page, 'You can question ₹30,000');
+  await page.getByRole('button', { name: /^Check it with the rules of Meridia/ }).click();
+  const rows = page.locator('.compare li');
+  await expect(rows.first()).toContainText('Questionable ₹30,000');
+  await expect(rows.last()).toContainText('Questionable Mc 75,000');
+  await expect(page.locator('.other-rules')).toContainText('goes from valid to questionable');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('You can question ₹30,000');
+  await expectAccessible(page);
+});
+
+test('a file that was not chosen is asked for, and the account is mentioned first', async ({
+  page,
+}) => {
+  await page.goto('/check');
+  await expect(page.getByText('You need a free account to have your own PDFs read')).toBeVisible();
+  await page.getByRole('checkbox', { name: /These documents are fictional/ }).check();
+  await page.getByRole('button', { name: 'Read the documents' }).click();
+  await expect(page.getByText('Add the policy.')).toBeVisible();
+  await expect(page.getByText('is empty')).toHaveCount(0);
+});

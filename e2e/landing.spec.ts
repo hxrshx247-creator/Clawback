@@ -11,19 +11,42 @@ for (const width of [360, 1200]) {
   });
 }
 
-for (const [country, demo, title] of [
-  ['India', 'A cut that goes too far', 'You can question ₹30,000'],
-  ['Meridia (made up)', 'The same claim in another country', 'You can question Mc 75,000'],
-] as const) {
-  test(`the sample claim shows what the real check finds in ${country}`, async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: country }).click();
-    const shown = await page.locator('.scale-key dd').allTextContents();
-    await openDemo(page, demo);
-    await confirmAll(page);
-    await runCheck(page, title);
-    await expect(page.locator('.paid-amount')).toHaveText(shown[0] ?? '');
-    await expect(page.locator('.totals dd').nth(0)).toHaveText(shown[1] ?? '');
-    await expect(page.locator('.totals dd').nth(1)).toHaveText(shown[2] ?? '');
-  });
-}
+test('the sample claim shows what the real check finds', async ({ page }) => {
+  await page.goto('/');
+  const shown = await page.locator('.sample dl dd').allTextContents();
+  const cuts = await page.locator('.cuts .amount').allTextContents();
+  await openDemo(page, 'A cut that goes too far');
+  await confirmAll(page);
+  await runCheck(page, 'You can question ₹30,000');
+  await expect(page.locator('.split-head p')).toContainText(`Cut ${shown[0] ?? ''}.`);
+  await expect(page.locator('.totals dd')).toHaveText([...shown.slice(1), '₹0']);
+  await expect(page.locator('.result summary .amount')).toHaveText(cuts);
+});
+
+test('choosing a part of the bar opens the working behind that cut', async ({ page }) => {
+  await page.goto('/');
+  const bar = page.getByRole('group', { name: 'Choose a cut to see its working' });
+  await bar.getByRole('button', { name: 'Room' }).click();
+  await expect(page.locator('.cuts details[open]')).toHaveCount(1);
+  await expect(page.locator('.cuts details[open]')).toContainText('4 days at ₹5,000');
+  await page.locator('.cuts summary').nth(1).click();
+  await expect(bar.getByRole('button', { name: 'Surgeon' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+test('the rule timeline can be used with the keyboard', async ({ page }) => {
+  await page.goto('/');
+  const record = page.getByRole('tabpanel');
+  await expect(record).toContainText('✗ Superseded');
+  // A key pressed before the page's code has loaded does nothing, so it is pressed until it does.
+  await expect(async () => {
+    await page.getByRole('tab', { selected: true }).press('End');
+    await expect(record).toContainText('answering a complaint', { timeout: 500 });
+  }).toPass();
+  await page.keyboard.press('Home');
+  await expect(page.getByRole('tab', { name: 'Escalation route' })).toBeFocused();
+  await expect(record).toContainText('✓ In force');
+  await expectAccessible(page);
+});

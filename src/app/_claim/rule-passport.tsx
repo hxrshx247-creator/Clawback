@@ -1,5 +1,5 @@
 import { formatDate, type CountryPack, type RuleUse, type RuleVersion } from '@/schemas';
-import { ruleStatusNames, triggerNames } from './result-text';
+import { checkerName, ruleStatusNames, triggerNames } from './result-text';
 
 const sourceTypes = {
   official: 'Official source',
@@ -41,9 +41,12 @@ export function Passport({ ruleId, version, fictional, status, used, showChange 
   rows.push(
     [
       'Checked',
-      `${verification.verified ? '✓ Verified' : '✗ Not verified'} by ${verification.by} on ${formatDate(verification.checkedOn)}. ${verification.note}`,
+      `${verification.verified ? '✓ Matches its source' : '✗ Not confirmed'}. ${checkerName(verification.by)} compared it on ${formatDate(verification.checkedOn)}. ${verification.note}`,
     ],
-    ['Approved', approval ? `✓ By ${approval.by} on ${formatDate(approval.on)}` : '✗ Not approved'],
+    [
+      'Approved',
+      approval ? `✓ By ${approval.by}, a person, on ${formatDate(approval.on)}` : '✗ Not approved',
+    ],
   );
   return (
     <section

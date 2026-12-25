@@ -18,7 +18,8 @@ export interface Work {
   progress: CaseProgress;
   report: CheckReport | null;
   letter: LetterWork | null;
-  writing: boolean;
+  /** The screen that is open. A letter that was sent has a screen of its own. */
+  place: 'facts' | 'results' | 'letter';
   /** The copy in the user's account, as last seen. Null until the user saves the case. */
   saved: SavedCase | null;
 }
@@ -134,7 +135,7 @@ export async function openSaved(id: string): Promise<Answer<Work>> {
     progress: item,
     report: item.report,
     letter: null,
-    writing: textOf(item) !== null,
+    place: item.report ? (textOf(item) === null ? 'results' : 'letter') : 'facts',
     saved: item,
   };
   const work = withSaved(base, item);
