@@ -32,10 +32,10 @@ export function Problem() {
         </p>
         <Share />
         <figcaption>
-          <Note>One mark is 1% of claims</Note>
+          <Note>One mark is 1% of the money claimed</Note>
           <p>
-            of health claims, about <span className="figure">₹15,100 crore</span>, was disallowed by
-            insurers in India in 2023-24.{' '}
+            of the money claimed, about <span className="figure">₹15,100 crore</span>, was
+            disallowed by health insurers in India in 2023-24.{' '}
             <a href={sources.cuts}>IRDAI figures, reported by Business Standard</a>
           </p>
         </figcaption>

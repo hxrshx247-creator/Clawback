@@ -114,7 +114,7 @@ export function ResultsScreen({ report, facts, pack, others, onLetter }: Props) 
           <h2 id="title-cuts">Each cut</h2>
           <p className="note">
             {deductions.some(({ result }) => result === 'questionable')
-              ? 'The one to question is open. Open the others to see why they hold up.'
+              ? 'What you can question is open. Open the rest to see how each was worked out.'
               : 'Open a cut to see the words, the steps and the rule behind it.'}
           </p>
           {deductions.map((item) => {

@@ -36,6 +36,16 @@ test('choosing a part of the bar opens the working behind that cut', async ({ pa
   );
 });
 
+test('the bar under the figure is drawn to scale', async ({ page }) => {
+  await page.goto('/');
+  const shares = await page.locator('.cut-bar button').evaluateAll((buttons) => {
+    const widths = buttons.map((button) => button.getBoundingClientRect().width);
+    const all = widths.reduce((sum, width) => sum + width, 0);
+    return widths.map((width) => Math.round((width / all) * 87));
+  });
+  expect(shares).toEqual([12, 45, 30]);
+});
+
 test('the rule timeline can be used with the keyboard', async ({ page }) => {
   await page.goto('/');
   const record = page.getByRole('tabpanel');
