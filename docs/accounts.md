@@ -1,8 +1,8 @@
-# 0010 Accounts and saved cases
+# Accounts and saved cases
 
 25 December 2026
 
-Supabase holds the accounts and the saved cases, as the contract names it. The tables, access rules and
+Supabase holds the accounts and the saved cases. The tables, access rules and
 functions are in `supabase/migrations`.
 
 - **The database itself refuses.** Every table has row-level security, and a visitor who is not signed in

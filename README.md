@@ -3,23 +3,36 @@
 An independent second check on health insurance claim decisions. AI reads the documents, fixed code
 checks the math, and every rule shows its source, dates and status.
 
-> **Prototype in progress.** It uses fictional claims only. No real cases, legal review,
-> data-protection check or independent security test has been done. Clawback gives information, not
-> legal or medical advice, and does not guarantee payment. Do not upload real documents.
+**Live app:** https://clawback-sigma-two.vercel.app
 
-## Status
+> **This is a prototype.** It uses fictional claims only. No legal review, data-protection check or
+> independent security test has been done. Clawback gives information, not legal or medical advice, and
+> does not guarantee payment. Do not upload real documents.
 
-| Phase                      | State                                    |
-| -------------------------- | ---------------------------------------- |
-| P0 Rules and setup         | Done, answers and rules accepted         |
-| P1 Checker                 | Built, matches D1 to D6                  |
-| P2 Reader and confirmation | Built, demos read by the live AI service |
-| P3 Results and letter      | Built and online                         |
-| P4 Accounts and tracking   | Built and online                         |
-| P5 Controlled learning     | Not started                              |
-| P6 Release                 | Not started                              |
+## Try it in two minutes
 
-## Setup
+No account is needed.
+
+1. Open [the check page](https://clawback-sigma-two.vercel.app/check) and choose "A cut that goes too far".
+2. Confirm the facts, then choose "Check this decision". The insurer cut ₹87,000. Clawback finds that
+   ₹57,000 holds up and ₹30,000 can be questioned.
+3. Open a cut to see the quotes, the working and the rule passport, then write the letter.
+4. Compare it with "A fair cut", where there is nothing to dispute.
+
+To try the upload, choose "Put in the three sample PDFs" on the same page. Without an account they open a
+saved AI reading. With a free account, the AI reads them live.
+
+## What to look at
+
+| To see                                     | Look at                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| How a cut is judged                        | `src/engine`, in plain code with no AI, network or clock                              |
+| How the AI is kept honest                  | `src/reader` and [how the AI Reader works](docs/ai-reader.md)                         |
+| The rules and their history                | `src/packs/data` and [what was checked for each rule](docs/rule-sources.md)           |
+| Proof that the results are right           | [Answers worked out by hand](docs/hand-worked-answers.md), which the tests must match |
+| How accounts and saved cases are protected | [Accounts](docs/accounts.md) and [browser security](docs/browser-security.md)         |
+
+## Run it
 
 Needs Node 24 or later.
 
@@ -29,7 +42,9 @@ npm run dev
 npm run check
 ```
 
-`npm run check` runs formatting, lint, types and tests. None of them calls a paid service.
+`npm run check` runs formatting, lint, types and tests. `npm run build` and then `npm run e2e` run the
+browser tests in the Chrome on your computer. None of them calls a paid service. Numbers such as F4.5 in
+the test names are the project's own requirement numbers.
 
 ## How it is organised
 
@@ -41,7 +56,8 @@ npm run check
 | `src/engine`     | The Checker: calculation, claim findings and rule dates. No AI, network or clock |
 | `src/app`        | Screens and API routes                                                           |
 | `fixtures/cases` | Fictional demo documents, their facts and the hand-worked answers                |
-| `docs`           | [Hand-worked answers](docs/hand-worked-answers.md) and decision records          |
+| `tests`, `e2e`   | Code tests and browser tests                                                     |
+| `docs`           | The notes linked above                                                           |
 
 `/check` keeps the open claim in the browser tab's own storage, so Back, Forward and a reload do not lose
 it. Closing the tab, "Start again", signing out or deleting the account removes it.
@@ -82,8 +98,6 @@ letter and refuses a request that brings its own amounts. A letter exists only w
 questionable. The user edits it, is warned if an amount changes, and must approve it before copying or
 printing. Clawback never sends it.
 
-`npm run build` and then `npm run e2e` run the browser tests in the Chrome on your computer.
-
 ## Tracking a case
 
 After the letter is approved, the user enters the date they sent it. `src/cases` holds the allowed moves
@@ -104,7 +118,7 @@ Accounts need a free Supabase project. Without one, everything else works and no
 
 The tests never touch that project. They run the same migration in a PostgreSQL of their own, and
 `e2e/fake-supabase.ts` stands in for the sign-in service. The reasons are in
-[docs/decisions/0010-accounts.md](docs/decisions/0010-accounts.md).
+[docs/accounts.md](docs/accounts.md).
 
 ## Changing a rule
 

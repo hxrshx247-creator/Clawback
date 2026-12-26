@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 const src = path.resolve(import.meta.dirname, '../../src');
 
-/** The module table in section 2 of the contract. Every module may also import itself. */
+/** Which module may import which. Every module may also import itself. */
 const allowed: Record<string, readonly string[]> = {
   schemas: [],
   engine: ['schemas'],

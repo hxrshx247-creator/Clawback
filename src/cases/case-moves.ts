@@ -9,7 +9,7 @@ import type {
   ReplyType,
 } from '@/schemas';
 
-/** The table in F9. A move that is not here is refused. */
+/** Every move a case can make. A move that is not here is refused. */
 export const nextStates: Record<CaseState, readonly CaseState[]> = {
   draft: ['checked'],
   checked: ['letter-approved', 'closed'],
