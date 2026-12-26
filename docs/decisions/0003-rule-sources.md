@@ -32,6 +32,18 @@ accurate, current and cross-checked.
 Nothing had to be removed. The 2020 circular stays as background only. It is unverified and unapproved,
 so it can never change a result.
 
+## Third check and approval, 26 December 2026
+
+harsha was asked to read the eight approved Indian rules against their sources, answered "I agree with
+every rule", and asked that they still be current. Their approval date is now 26 December 2026.
+
+- **IRDAI:** its "What's New" page lists nothing after 23 December 2026, and no new circular about claims
+  this month. The full circulars page did not load that day, so the reading of 24 December stands for
+  earlier months. The 2024 circular is still on IRDAI's site.
+- **Ombudsman Rules:** the Council's site still lists nothing after 9 November 2023, and a search found no
+  notified 2026 amendment.
+- **Press articles of March to May 2026** describe a health "master circular" but give no number or date.
+
 Sources: [2024 circular and annexure](https://irdai.gov.in/document-detail?documentId=4942918),
 [IRDAI circulars](https://irdai.gov.in/circulars),
 [Ombudsman Rules](https://cioins.co.in/OmbudsmanRules2017),
