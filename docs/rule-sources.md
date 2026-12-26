@@ -1,4 +1,4 @@
-# 0003 What was checked for each Indian rule
+# What was checked for each Indian rule
 
 24 December 2026. This is a source check, not a legal review.
 

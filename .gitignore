@@ -10,6 +10,3 @@ playwright-report/
 next-env.d.ts
 .claude/
 .vercel/
-# Private working copies, not part of the public repository
-/Clawback project explanation.docx
-/Clawback Project Build Contract.md

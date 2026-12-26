@@ -39,7 +39,7 @@ interface Input {
   inCourt: boolean | null;
 }
 
-/** F10. Puts the case together for the outside authority, or lists what is missing. */
+/** Puts the case together for the outside authority, or lists what is missing. */
 export function buildEscalationFile(input: Input): EscalationOutcome {
   const { progress, facts, report, pack, today, inCourt } = input;
   const { letterText, letterSentOn: sentOn, state } = progress;

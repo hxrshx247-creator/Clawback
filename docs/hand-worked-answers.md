@@ -3,9 +3,9 @@
 **Status: accepted by harsha on 24 December 2026**, on condition that they were cross-checked. They were
 worked again by hand, and every answer agreed.
 
-These answers were worked out from the contract's formulas before any Checker code existed. No code
+These answers were worked out by hand before any Checker code existed. No code
 produced them. The machine-readable copy is `expected.json` in each folder of `fixtures/cases`, and
-the Checker will be tested against it. Every person, company and hospital here is fictional.
+the Checker is tested against it. Every person, company and hospital here is fictional.
 
 ## The figures D1 to D5 share
 
@@ -22,9 +22,6 @@ The ratio is 5,000 ÷ 8,000 = 0.625.
 | Implants and medical devices | 35,000       |
 | Diagnostic tests             | 15,000       |
 | **Total**                    | **2,32,000** |
-
-The project document gives only the group totals of 1,20,000 and 80,000. The split into single lines
-is invented for the demo and adds up to those totals.
 
 ## D1 Wrong cut
 
@@ -100,7 +97,3 @@ No amount is calculated.
 | D4   | As D3, because the policy is silent                                                                                       |
 | D5   | Payable 232,000 less 12,000 on the room = 220,000. Less 145,000 paid = 75,000                                             |
 | D6   | 1 April 2019 plus 5 years = 1 April 2024, before both dates. The six bill lines add up to 1,48,500                        |
-
-## D7 Unseen claim
-
-Not written yet, on purpose. The contract adds it only after the Checker and the Reader are finished.

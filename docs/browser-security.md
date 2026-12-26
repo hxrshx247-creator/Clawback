@@ -1,4 +1,4 @@
-# 0008 Security rules sent to the browser
+# Security rules sent to the browser
 
 25 December 2026
 

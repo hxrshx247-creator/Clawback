@@ -1,11 +1,19 @@
-# 0007 Gemini reads the documents
+# How the AI Reader is kept honest
 
-25 December 2026
+24 and 25 December 2026
 
-harsha chose a free Gemini key on 24 December 2026, because a paid Claude key was not possible. This
-departs from version 1.1 of the contract, which names Claude. Reader version 1.1.0 uses Gemini Helium, `gemini-helium`.
+- **The model has no place to put a result.** Its reply format holds values, pages and quotes only.
+- **It lists every different statement about a fact.** Code, not the model, decides that two disagree.
+- **A real quote is not enough.** The quote must also contain the amount, date or number read from it.
+- **"The document does not say" and "the reading failed" are different.** The first can be confirmed as
+  it is. The second always becomes a question.
+- **Saved readings pass through the same checks as live ones.** They are stored as raw replies. They
+  are Gemini's own replies to the demo documents.
 
-Checked that day in Google's own documentation:
+## Why Gemini
+
+The prototype uses Gemini Helium (`gemini-helium`), because it can be used without cost. Checked in Google's
+own documentation on 25 December 2026:
 
 - **Price:** Gemini Helium is free of charge on the free tier, for input and output
   ([pricing](https://ai.google.dev/gemini-api/docs/pricing)). The daily limit for a project is shown only
@@ -19,8 +27,8 @@ Checked that day in Google's own documentation:
 
 What follows from that:
 
-- **Fictional documents only.** The free tier must never be used for real claims. Gate G1 has to choose a
-  paid service again.
+- **Fictional documents only.** The free tier must never be used for real claims. Real use
+  needs a paid, private service.
 - **No new package.** The request is one `fetch` call in `src/reader/ask-gemini.ts`.
 - **Nothing else about the Reader changed.** The instructions, reply format and quote checks are the same.
 - **The Claude request stays**, so making version 1.0.0 active in `versions/active.json` brings it back.
